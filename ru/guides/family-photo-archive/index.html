@@ -26,12 +26,9 @@
 <!-- hreflang -->
 <link rel="alternate" hreflang="ru" href="https://albums.ink/ru/guides/family-photo-archive/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -65,14 +62,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Гайды</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ru/guides/">Гайды</a></nav>
 <article>
 <h1>Семейный фотоархив онлайн: собираем фото и голоса нескольких поколений</h1>
 <p class="lead">Старые фотографии лежат в коробках у бабушки, свежие — в телефонах у каждого, а истории о прадедах помнят двое-трое старших. Онлайн-фотоархив помогает собрать всё в одном месте и сохранить главное — рассказы о том, кто изображён на снимках.</p>
+<aside class="guide-next"><a href="/editor.html?lang=ru">Создать альбом бесплатно →</a><span>Сначала альбом виден только вам. Перед сохранением вы сможете выбрать, кому его показать.</span></aside>
 <h2>С чего начать</h2>
 <ol>
 <li><b>Соберите фото</b> у всех родственников: альбомы, конверты, рамки.</li>
@@ -94,7 +93,7 @@
 <div class="cta cta-big">
   <h2>Соберите семейный архив с голосами</h2>
   <p>Альбомы-истории с главами и голосовыми заметками. Бесплатно и без рекламы.</p>
-  <a class="btn btn-big" href="/social/?lang=ru">Создать архив бесплатно →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ru">Создать архив бесплатно →</a>
 </div>
 <h2>Кто увидит архив</h2>
 <p>Альбом может быть публичным, для друзей или приватным, с исключениями для отдельных людей и видимостью для каждого файла. Публичный альбом открывается по ссылке без входа. Весь альбом можно скачать ZIP-архивом в любой момент.</p>
@@ -103,7 +102,7 @@
 <div class="cta cta-big">
   <h2>Начните, пока есть кому рассказать</h2>
   <p>Безлимитные бесплатные альбомы, ссылка для родственников.</p>
-  <a class="btn btn-big" href="/social/?lang=ru">Начать →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ru">Начать →</a>
 </div>
 <section class="faq">
 <h2>Частые вопросы</h2>
@@ -122,6 +121,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

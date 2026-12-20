@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/qr-code-for-photos-at-party/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/qr-code-for-photos-at-party/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Руководства</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ru/guides/">Руководства</a></nav>
 <article>
 <h1>QR-код для фото на вечеринке: как собрать все фотографии гостей</h1>
 <p class="lead">QR-код для фото на вечеринке решает проблему, знакомую каждому хозяину праздника: десятки гостей делают отличные фотографии, и почти ни одна до вас не доходит. Распечатайте один код, поставьте его на столы — и каждый гость сможет загрузить фото прямо с камеры телефона в общий альбом. Без приложения, без аккаунта и без «скинь мне ту фотку» на следующее утро.</p>
+<aside class="guide-next"><a href="/?lang=ru#demo">Как работает QR-альбом →</a><span>Для демо не нужны регистрация и оплата.</span></aside>
 <p>В этом руководстве — как работает QR-код для фото с праздника, как настроить его за несколько минут, куда его поставить, чтобы его действительно сканировали, что написать на табличке, идеи для дней рождения в любом возрасте и сколько это стоит по сравнению с бесплатными вариантами.</p>
 <h2>Почему фотографии с праздника теряются</h2>
 <p>На большинстве праздников хозяин — единственный, у кого нет времени фотографировать. Тем временем гости фотографируют торт, тосты и танцпол — и эти фото так и остаются в их галереях. Несколько попадают в общий чат в сжатом виде, несколько — в соцсети, остальные забываются.</p>
@@ -121,7 +120,7 @@
 <div class="cta cta-big">
   <h2>Создайте QR-фотоальбом для вашего праздника</h2>
   <p>Название, приветствие и табличка с QR-кодом для печати — за пару минут. Гости загружают фото из браузера телефона, без приложения и регистрации.</p>
-  <a class="btn btn-big" href="https://albums.ink/">Создать QR-фотоальбом →</a>
+  <a class="btn btn-big" href="/?lang=ru#demo">Попробовать →</a>
 </div>
 <h2>Куда поставить QR-код на празднике</h2>
 <p>Место важнее дизайна. Код у входной двери увидят один раз — когда ещё никто ничего не сфотографировал. Ставьте его там, где достают телефоны:</p>
@@ -186,7 +185,7 @@
 <div class="cta cta-big">
   <h2>Готовы собрать все фото с праздника?</h2>
   <p>Один QR-код, один альбом, все фото и видео ваших гостей. Разовая цена за событие от $39.99; гости никогда не платят.</p>
-  <a class="btn btn-big" href="https://albums.ink/">Создать QR-альбом →</a>
+  <a class="btn btn-big" href="/?lang=ru#buy">Тарифы →</a>
 </div>
 <section class="faq">
 <h2>Частые вопросы</h2>
@@ -206,6 +205,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

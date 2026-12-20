@@ -1,17 +1,17 @@
 // Страница альбома: обложка, главы, медиа, голосовые заметки, сайдбар, комментарии.
-import { sb, currentUser } from './sb.js';
+import { sb, currentUser } from './sb.js?v=ink261220';
 import {
   el, $, clear, mountShell, signUrls, attachMediaRefresh, icon, playTriangle, toast, needAuth,
   composition, fmtCount, timeAgo, dur, avatarImg, emptyState, albumCard, t,
   modal, thumbEl, moreButton, proSet, rejectedBadge,
-} from './ui.js';
+} from './ui.js?v=ink261220';
 
 // am_id кадров события, отклонённых модератором (060)
 const REJECTED = new Set();
-import { mountComments } from './comments.js';
-import { trackAlbumView } from './stats.js';
-import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js';
-import { downloadAlbumArchive } from './export.js';
+import { mountComments } from './comments.js?v=ink261220';
+import { trackAlbumView } from './stats.js?v=ink261220';
+import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261220';
+import { downloadAlbumArchive } from './export.js?v=ink261220';
 
 const app = $('#app');
 const id = new URLSearchParams(location.search).get('id');
@@ -55,7 +55,21 @@ async function render(d) {
   }
 
   clear(app);
-  app.appendChild(el('a', { class: 'back', href: '/social/' }, icon('back', 16, { sw: 2 }), t('back_to_feed')));
+  const mine = d.is_author && !a.is_event;
+  app.appendChild(el('a', { class: 'back', href: mine ? '/start.html' : '/social/' },
+    icon('back', 16, { sw: 2 }), t(mine ? 'my_albums' : 'back_to_feed')));
+  const sharedDraft = !a.is_event && !a.published_at && a.visibility === 'friends';
+  const canShare = !!a.published_at && ['friends', 'public'].includes(a.visibility) && a.moderation_status === 'approved';
+  if (d.is_author && (!canShare || a.visibility === 'friends')) {
+    const status = sharedDraft ? 'shared_access' : !a.published_at ? (a.visibility === 'private' ? 'status_draft' : 'draft') : a.moderation_status === 'rejected' ? 'album_rejected'
+      : a.moderation_status === 'pending' ? 'status_review' : a.visibility === 'friends' ? 'editor_friends'
+      : a.is_event ? 'ev_st_private' : 'editor_private';
+    const href = (a.is_event ? '/event.html?id=' : '/editor.html?id=') + encodeURIComponent(a.id);
+    app.appendChild(el('aside', { class: 'album-access' },
+      el('span', {}, t(status)), el('a', {
+        href: href + (a.published_at && !a.is_event ? '#audience' : ''),
+      }, t(a.is_event ? 'et_slow_cta' : a.published_at ? 'step_share' : 'draft_resume'), ' →')));
+  }
 
   /* ---- hero ---- */
   const hero = el('div', { class: 'album-hero' });
@@ -68,7 +82,8 @@ async function render(d) {
   const actions = el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap' });
   const watchBtn = el('button', { class: 'btn btn-primary', style: 'height:50px', onclick: watch },
     playTriangle(14), t('watch_album'));
-  actions.append(watchBtn, likeBtn(a, d.liked), saveBtn(a, d.saved), shareBtn());
+  actions.append(watchBtn, likeBtn(a, d.liked), saveBtn(a, d.saved));
+  if (canShare || (d.is_author && sharedDraft)) actions.appendChild(shareBtn());
 
   // Пост можно собрать только из СВОИХ файлов: в совместном альбоме каждый
   // публикует лишь то, что залил сам. Правило проверяется ещё и в базе.
@@ -192,7 +207,7 @@ async function render(d) {
 async function mountStoryEntry(host, d, a, all, urls) {
   const wantVoices = a.story_mode === 'voices' || (!a.story_mode && d.has_voices);
   if (wantVoices && d.has_voices) {
-    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js');
+    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261220');
     const { segments, total, voiced } = buildVoiceSegments(d, urls);
     if (voiced > 0 && total > 0) {
       clear(host).append(el('div', {
@@ -207,7 +222,7 @@ async function mountStoryEntry(host, d, a, all, urls) {
     }
   }
   if (d.has_narration) {
-    const { mountNarrationPlayer } = await import('./narration.js');
+    const { mountNarrationPlayer } = await import('./narration.js?v=ink261220');
     mountNarrationPlayer(host, a.id, all.filter(m => m.kind !== 'audio'), urls);
     return;
   }
@@ -223,10 +238,11 @@ function openAlbumComposer(own, urls, album) {
     const strip = el('div', { class: 'picked-strip' });
     const grid = el('div', { class: 'lib-grid' });
     const caption = el('textarea', { class: 'textarea', placeholder: t('caption_ph'), maxlength: '2200' });
-    const vis = el('select', { class: 'select' },
+    const vis = el('select', { class: 'select', 'aria-label': t('who_can_see') },
       el('option', { value: 'public' }, t('vis_public')),
       el('option', { value: 'friends' }, t('friends_only')),
       el('option', { value: 'private' }, t('only_me')));
+    if (!album.published_at || album.visibility !== 'public') vis.value = 'private';
     const share = el('button', { class: 'btn btn-primary', style: 'width:100%;margin-top:18px' }, t('share'));
 
     const redraw = () => {
@@ -502,9 +518,9 @@ function saveBtn(a, saved) {
 }
 
 function shareBtn() {
-  const shareUrl = `${location.origin}${location.pathname}?id=${id}`;
+  const shareUrl = `${location.origin}${location.pathname}?id=${encodeURIComponent(id)}`;
   return el('button', {
-    class: 'btn-round',
+    class: 'btn-round', 'aria-label': t('share'),
     onclick: async () => {
       if (navigator.share) { try { await navigator.share({ url: shareUrl }); } catch (_) { /* отмена */ } return; }
       try {

@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Condivisione privata delle foto di famiglia spiegata: confronta chat di gruppo, album nel cloud e album privati e crea album di famiglia gratuiti che solo i parenti possono vedere.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual è il modo migliore per condividere le foto in privato con la famiglia?","acceptedAnswer":{"@type":"Answer","text":"Usa album con vere impostazioni di privacy. Su Albums.ink ogni album può essere privato o solo per amici, con eccezioni per parenti specifici e visibilità per foto."}},{"@type":"Question","name":"I familiari hanno bisogno di un’app?","acceptedAnswer":{"@type":"Answer","text":"No. Albums.ink è un sito web. I parenti accedono con Google nel browser del telefono o del computer."}},{"@type":"Question","name":"La condivisione privata delle foto di famiglia è gratuita?","acceptedAnswer":{"@type":"Answer","text":"Sì. Album e post illimitati sono gratuiti su Albums.ink e restano finché ti servono."}},{"@type":"Question","name":"Due genitori possono aggiungere foto allo stesso album?","acceptedAnswer":{"@type":"Answer","text":"Sì. Ogni album gratuito può avere un coautore tra i tuoi amici. Pro ne consente fino a 10."}},{"@type":"Question","name":"Posso nascondere alcune foto a certi parenti?","acceptedAnswer":{"@type":"Answer","text":"Sì. Usa le eccezioni per persona sull’album e la visibilità per file per le singole foto o i singoli video."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual è il modo migliore per condividere le foto in privato con la famiglia?","acceptedAnswer":{"@type":"Answer","text":"Con “Solo io”, soltanto chi ha creato l’album può aprirlo. Anche i collaboratori perdono l’accesso. Scegli “Amici, tranne…” per nascondere l’album pubblicato ad alcuni amici. Seleziona chi non deve vederlo. I collaboratori invitati conservano l’accesso."}},{"@type":"Question","name":"I familiari hanno bisogno di un’app?","acceptedAnswer":{"@type":"Answer","text":"No. Albums.ink è un sito web. I parenti accedono con Google nel browser del telefono o del computer."}},{"@type":"Question","name":"La condivisione privata delle foto di famiglia è gratuita?","acceptedAnswer":{"@type":"Answer","text":"Sì. Album e post illimitati sono gratuiti su Albums.ink e restano finché ti servono."}},{"@type":"Question","name":"Due genitori possono aggiungere foto allo stesso album?","acceptedAnswer":{"@type":"Answer","text":"Sì. Ogni album gratuito può avere un coautore tra i tuoi amici. Pro ne consente fino a 10."}},{"@type":"Question","name":"Posso nascondere alcune foto a certi parenti?","acceptedAnswer":{"@type":"Answer","text":"Scegli “Amici, tranne…” per nascondere l’album pubblicato ad alcuni amici. Seleziona chi non deve vederlo. I collaboratori invitati conservano l’accesso."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Condividere le foto di famiglia in privato: una soluzione gratuita e semplice","mainEntityOfPage":"https://albums.ink/it/guides/private-photo-sharing-for-family/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"inLanguage":"it"}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/private-photo-sharing-for-family/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/private-photo-sharing-for-family/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Guide</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/it/guides/">Guide</a></nav>
 <article>
 <h1>Condividere le foto di famiglia in privato: una soluzione gratuita e semplice</h1>
 <p class="lead">Vuoi che i nonni vedano i bambini, che i cugini vedano la vacanza e che nessun altro veda né l’uno né l’altra. La condivisione privata delle foto di famiglia sembra semplice, eppure la maggior parte delle famiglie finisce con foto sparse tra chat di gruppo, link nel cloud e il vecchio telefono di qualcuno. Questa guida confronta i modi più comuni in cui le famiglie condividono le foto in privato, spiega quali impostazioni di privacy contano davvero e mostra una configurazione gratuita che mantiene le foto di famiglia private, organizzate e facili da trovare.</p>
+<aside class="guide-next"><a href="/editor.html?lang=it">Crea un album gratis →</a><span>All’inizio l’album è privato. Prima di condividerlo puoi scegliere chi lo vedrà.</span></aside>
 <h2>Cosa serve alle famiglie per una condivisione privata delle foto</h2>
 <ul>
 <li><b>Solo le persone invitate vedono le foto.</b> Nessun profilo pubblico, nessun motore di ricerca.</li>
@@ -109,7 +108,7 @@
 <h2>Le impostazioni di privacy che contano davvero</h2>
 <ol>
 <li><b>Privacy a livello di album.</b> Pubblico, solo amici o privato.</li>
-<li><b>Eccezioni per persona.</b> Condividi un album privato con la nonna e una zia, oppure nascondi un album solo per amici a una persona.</li>
+<li>Scegli “Amici, tranne…” per nascondere l’album pubblicato ad alcuni amici. Seleziona chi non deve vederlo. I collaboratori invitati conservano l’accesso.</li>
 <li><b>Visibilità per file.</b> All’interno di un album, tieni alcune foto o video visibili solo a te.</li>
 <li><b>Controllo della condivisione tramite link.</b> Sapere se il solo link apre l’album.</li>
 </ol>
@@ -117,14 +116,14 @@
 <div class="cta cta-big">
   <h2>Crea un album privato di famiglia</h2>
   <p>Album gratuiti e illimitati, conservati finché ti servono. Scegli esattamente chi della famiglia vede ciascuno.</p>
-  <a class="btn btn-big" href="/social/?lang=it">Inizia gratis →</a>
+  <a class="btn btn-big" href="/editor.html?lang=it">Inizia gratis →</a>
 </div>
 <h2>Una configurazione semplice per la famiglia in 15 minuti</h2>
 <ol>
 <li><b>Accedi</b> ad Albums.ink con il tuo account Google.</li>
 <li><b>Aggiungi i familiari come amici.</b> Manda loro un link; accedono con Google e accettano.</li>
 <li><b>Crea album per tema:</b> “Il primo anno di Sofia”, “Estate al lago”, “Natale 2026”.</li>
-<li><b>Imposta la privacy.</b> La maggior parte degli album di famiglia funziona bene come solo amici, oppure privato con eccezioni nominali.</li>
+<li>Controlla chi può vedere l’album prima di condividerlo. Anche gli amici che aggiungerai in futuro vedranno gli album per gli amici, a meno che tu non li escluda.</li>
 <li><b>Invita un coautore.</b> Ogni album gratuito può avere un coautore tra i tuoi amici, per esempio il tuo partner, così entrambi potete aggiungere foto.</li>
 <li><b>Aggiungi capitoli e note vocali,</b> così l’album racconta la storia, non si limita a mostrarla.</li>
 <li><b>Lascia che il feed faccia il resto.</b> I nuovi album compaiono nel feed dei tuoi parenti; possono mettere “mi piace” e commentare.</li>
@@ -158,15 +157,15 @@
 <div class="cta cta-big">
   <h2>Tieni le foto di famiglia private e insieme</h2>
   <p>Album gratuiti illimitati, vera privacy e note vocali. Funziona in qualsiasi browser.</p>
-  <a class="btn btn-big" href="/social/?lang=it">Crea un album gratis →</a>
+  <a class="btn btn-big" href="/editor.html?lang=it">Crea un album gratis →</a>
 </div>
 <section class="faq">
 <h2>Domande frequenti</h2>
-  <div><b>Qual è il modo migliore per condividere le foto in privato con la famiglia?</b><p>Usa album con vere impostazioni di privacy. Su Albums.ink ogni album può essere privato o solo per amici, con eccezioni per parenti specifici e visibilità per foto.</p></div>
+  <div><b>Qual è il modo migliore per condividere le foto in privato con la famiglia?</b><p>Con “Solo io”, soltanto chi ha creato l’album può aprirlo. Anche i collaboratori perdono l’accesso. Scegli “Amici, tranne…” per nascondere l’album pubblicato ad alcuni amici. Seleziona chi non deve vederlo. I collaboratori invitati conservano l’accesso.</p></div>
   <div><b>I familiari hanno bisogno di un’app?</b><p>No. Albums.ink è un sito web. I parenti accedono con Google nel browser del telefono o del computer.</p></div>
   <div><b>La condivisione privata delle foto di famiglia è gratuita?</b><p>Sì. Album e post illimitati sono gratuiti su Albums.ink e restano finché ti servono.</p></div>
   <div><b>Due genitori possono aggiungere foto allo stesso album?</b><p>Sì. Ogni album gratuito può avere un coautore tra i tuoi amici. Pro ne consente fino a 10.</p></div>
-  <div><b>Posso nascondere alcune foto a certi parenti?</b><p>Sì. Usa le eccezioni per persona sull’album e la visibilità per file per le singole foto o i singoli video.</p></div>
+  <div><b>Posso nascondere alcune foto a certi parenti?</b><p>Scegli “Amici, tranne…” per nascondere l’album pubblicato ad alcuni amici. Seleziona chi non deve vederlo. I collaboratori invitati conservano l’accesso.</p></div>
 </section>
 </article>
 <section class="related">
@@ -178,6 +177,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

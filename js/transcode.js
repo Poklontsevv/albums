@@ -14,8 +14,8 @@
 // Разбираем только ISOBMFF (.mp4/.m4v/.mov). Прочее вернёт null — вызывающий
 // код тогда грузит файл как есть.
 
-const MP4BOX_URL = 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/+esm';
-const MUXER_URL = 'https://cdn.jsdelivr.net/npm/mp4-muxer@5.2.1/+esm';
+const MP4BOX_URL = './vendor/mp4box.js';
+const MUXER_URL = './vendor/mp4-muxer.js';
 const MAX_EDGE = 1920;
 const KEYFRAME_EVERY = 60;
 
@@ -93,7 +93,7 @@ function codecDescription(MP4Box, mp4, trackId) {
   for (const entry of trak.mdia.minf.stbl.stsd.entries) {
     const box = entry.avcC || entry.hvcC || entry.vpcC || entry.av1C;
     if (box) {
-      const s = new MP4Box.DataStream(undefined, 0, MP4Box.DataStream.BIG_ENDIAN);
+      const s = new MP4Box.DataStream(undefined, 0, MP4Box.Endianness.BIG_ENDIAN);
       box.write(s);
       return new Uint8Array(s.buffer, 8);      // без заголовка бокса
     }

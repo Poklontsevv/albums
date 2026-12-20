@@ -1,0 +1,84 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile, readdir } from 'node:fs/promises';
+import { LANGS } from '../../js/i18n.js';
+import { articlePage } from '../guide-pages.mjs';
+import en from '../../js/i18n/en.js';
+
+const root = new URL('../../', import.meta.url);
+const read = file => readFile(new URL(file, root), 'utf8');
+const dirs = Object.keys(LANGS);
+const pathFor = lang => lang === 'en' ? 'guides/' : lang + '/guides/';
+const links = (await read('sitemap.xml')).match(/(?<=<loc>)[^<]+/g);
+const sitemap = new Set(links);
+const placeholder = v => String(v).match(/\{\w+\}/g)?.sort() || [];
+
+test('site map has unique canonical addresses and all supported locales', async () => {
+  assert.equal(sitemap.size, links.length);
+  assert.deepEqual((await readdir(new URL('js/i18n/', root))).filter(f => f.endsWith('.js')).sort(),
+    dirs.map(l => l + '.js').sort());
+  for (const lang of dirs) assert(sitemap.has('https://albums.ink/' + pathFor(lang)));
+});
+
+const keys = new Set((await read('js/i18n/en.js')).split('/* Guest demo and first album */')[1]
+  .split('/* End first album */')[0].match(/(?<=^  )[\w]+(?=:)/gm));
+for (const file of ['index.html','pricing.html','event-thanks.html','pro-thanks.html']) {
+  const html = await read(file);
+  for (const match of html.matchAll(/data-i18n(?:-aria|-n)?="([^"]+)"/g)) keys.add(match[1]);
+}
+
+for (const lang of dirs) {
+  const dict = (await import('../../js/i18n/' + lang + '.js')).default;
+  test(lang + ' has all product text and the same placeholders', () => {
+    assert.ok(keys.size > 100);
+    for (const k of keys) {
+      assert.ok(Object.hasOwn(dict, k) && String(dict[k]).trim(), k);
+      assert.deepEqual(placeholder(dict[k]), placeholder(en[k]), k);
+    }
+  });
+  test(lang + ' static guide links, translations and schema', async () => {
+    const dir = pathFor(lang);
+    const index = await read(dir + 'index.html');
+    const slugs = (await readdir(new URL(dir, root), {withFileTypes:true})).filter(e => e.isDirectory()).map(e => e.name);
+    assert.ok(slugs.length >= 104);
+    assert.equal(index.match(/class="directory-card"/g).length, slugs.length);
+    for (const slug of ['', ...slugs]) {
+      const path = dir + (slug ? slug + '/' : '');
+      const canonical = 'https://albums.ink/' + path;
+      const html = slug ? await read(path + 'index.html') : index;
+      assert.ok(sitemap.has(canonical), path);
+      assert.ok(html.includes('<html lang="' + lang + '"'), path);
+      assert.ok(html.includes('rel="canonical" href="' + canonical + '"'), path);
+      // Independently written local topics deliberately only refer to themselves.
+      for (const {1: language, 2: href} of html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)) {
+        assert(sitemap.has(href), 'broken alternate ' + path + ' → ' + language);
+      }
+      const required = !slug || slug === 'qr-code-for-photo-sharing' ? dirs : [lang];
+      for (const l of required) {
+        assert.ok(html.includes('hreflang="' + l + '" href="https://albums.ink/' + pathFor(l) + (slug ? slug + '/' : '') + '"'), path + ' → ' + l);
+      }
+      if (!slug) continue;
+      assert.ok(index.includes('href="/' + path + '"'), path);
+      for (const match of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(match[1]);
+      assert.equal(html.match(/<aside class="guide-next">/g)?.length, 1, path);
+      assert.ok(articlePage(html, lang, dict).html === html, 'rebuild changed ' + path);
+      const buttons = [...html.matchAll(/<a class="btn[^"]*" href="([^"]+)">/g)].map(m => m[1]);
+      assert.ok(buttons.length, path);
+      for (const link of buttons) {
+        assert.ok(['/?lang=' + lang + '#demo', '/?lang=' + lang + '#buy', '/editor.html?lang=' + lang].includes(link), path + ' : ' + link);
+      }
+      if (slug === 'qr-code-for-photo-sharing') assert.deepEqual(buttons, ['/?lang=' + lang + '#demo', '/?lang=' + lang + '#buy']);
+      if (slug === 'private-social-network-for-family') assert.equal(buttons[0], '/editor.html?lang=' + lang);
+    }
+  });
+}
+
+test('sensitive pages avoid remote dependencies, code eval, framing via meta and referrer disclosures', async () => {
+  for (const page of ['index', 'event-thanks', 'pro-thanks', 'pricing', 'editor', 'join', 'start', 'album', 'event']) {
+    const html = await read(page + '.html');
+    assert.match(html, /Content-Security-Policy/i, page);
+    assert.doesNotMatch(html, /cdn\.jsdelivr|unpkg\.com|['"]unsafe-eval['"]|frame-ancestors|cdn\.paddle\.com/, page);
+    assert.match(html, /base-uri 'none'/, page);
+    if (page === 'join' || page.endsWith('thanks')) assert.match(html, /name="referrer" content="no-referrer"/, page);
+  }
+});

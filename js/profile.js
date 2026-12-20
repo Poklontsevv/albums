@@ -1,12 +1,12 @@
 // Профиль: шапка, дружба, редактирование своего профиля, сетка альбомов.
-import { sb, currentProfile, isAuthed, signOut } from './sb.js';
-import { CATEGORIES, SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { sb, currentProfile, isAuthed, signOut } from './sb.js?v=ink261220';
+import { CATEGORIES, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261220';
 import {
   el, $, clear, mountShell, signUrls, albumCard, avatarImg, fmtCount, icon,
   toast, needAuth, emptyState, modal, skeletonGrid, composition, t, catLabel, moreButton, proSet,
-} from './ui.js';
-import { uploadAvatar } from './upload.js';
-import { trackButton } from './stats.js';
+} from './ui.js?v=ink261220';
+import { uploadAvatar } from './upload.js?v=ink261220';
+import { trackButton } from './stats.js?v=ink261220';
 
 const app = $('#app');
 let username = new URLSearchParams(location.search).get('u');
@@ -116,7 +116,7 @@ async function render() {
   const grid = el('div', { class: 'grid' });
   const draftHead = el('div', { class: 'section-head' },
     el('h2', { text: t('drafts_title') }),
-    el('span', { class: 'muted', style: 'font-size:14.5px', text: t('drafts_hint') }));
+    el('span', { class: 'muted', style: 'font-size:14.5px', text: t('drafts_audience') }));
   const draftGrid = el('div', { class: 'grid' });
 
   const makeCard = (a) => {
@@ -142,7 +142,7 @@ async function render() {
     }
 
     card.appendChild(el('div', { style: 'margin-top:8px;display:flex;gap:8px' },
-      el('a', { class: 'mini', href: `editor.html?id=${a.id}`, style: 'display:inline-flex;align-items:center' }, t('edit')),
+      a.role === 'editor' && el('a', { class: 'mini', href: `editor.html?id=${a.id}`, style: 'display:inline-flex;align-items:center' }, t('edit')),
       el('button', {
         class: 'mini', onclick: async () => {
           const next = !a.is_pinned;
@@ -253,7 +253,7 @@ function editButtons() {
 /* ---------------- совместные альбомы (где я соавтор) ---------------- */
 async function renderShared(host) {
   const { data, error } = await sb.rpc('my_shared_albums');
-  const list = error ? [] : (data || []);
+  const list = error ? [] : (data || []).filter(a => a.role !== 'editor' || a.visibility !== 'private');
   if (!list.length) return;
 
   const urls = await signUrls(list.flatMap(a => [a.cover_path, a.thumb1, a.thumb2]));
@@ -264,7 +264,7 @@ async function renderShared(host) {
     }, urls, { hideAuthor: true });
     card.appendChild(el('div', { style: 'margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap' },
       el('span', { class: 'card-stat', text: t('owner_label', { name: a.owner_name || a.owner_username }) }),
-      el('a', { class: 'mini', href: `editor.html?id=${a.id}`, style: 'display:inline-flex;align-items:center' }, t('edit'))));
+      a.role === 'editor' && el('a', { class: 'mini', href: `editor.html?id=${a.id}`, style: 'display:inline-flex;align-items:center' }, t('edit'))));
     grid.appendChild(card);
   });
 

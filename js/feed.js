@@ -1,11 +1,11 @@
 // Главная: лента рекомендаций альбомов + режим поиска (?q=).
-import { sb, currentProfile } from './sb.js';
-import { CATEGORIES } from './config.js';
+import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261220';
+import { CATEGORIES } from './config.js?v=ink261220';
 import {
   el, $, clear, mountShell, albumCard, skeletonGrid, signUrls, emptyState,
   composition, fmtCount, timeAgo, avatarImg, icon, playTriangle, t, catLabel, proSet,
-} from './ui.js';
-import { observeImpressions } from './stats.js';
+} from './ui.js?v=ink261220';
+import { observeImpressions } from './stats.js?v=ink261220';
 
 const app = $('#app');
 const PAGE = 24;
@@ -34,7 +34,11 @@ const seed = /^[a-z0-9]{1,16}$/.test(ssrSeed || '') ? ssrSeed : Math.random().to
 let category = null, offset = 0, loading = false, done = false, grid = null;
 
 // Режим ленты: for-you (персональная), trending (в тренде), fresh (как было — всё подряд).
-let mode = localStorage.getItem('feedMode') || 'for-you';
+let mode = 'for-you';
+try {
+  const saved = localStorage.getItem('feedMode');
+  if (['for-you', 'trending', 'fresh'].includes(saved)) mode = saved;
+} catch { /* storage disabled */ }
 let trendPeriod = 'week';
 
 (async function main() {
@@ -60,6 +64,18 @@ let trendPeriod = 'week';
 
   if (q) return renderSearch(q);
   renderFeed();
+  if (currentUser() && !isGuest()) {
+    const welcome = el('div', { class: 'feed-start' },
+      el('a', { href: '/start.html', class: 'btn btn-ghost' }, icon('grid', 16), t('my_albums')),
+      el('a', { href: '/editor.html', class: 'btn btn-primary' }, icon('plus', 17), t('new_album_title')));
+    app.prepend(welcome);
+    const { data } = await sb.from('albums').select('id').eq('author_id', currentUser().id)
+      .eq('is_event', false).is('event_source_id', null).is('published_at', null)
+      .order('created_at', { ascending: false }).limit(1);
+    if (data?.length) {
+      welcome.lastChild.replaceWith(el('a', { class: 'btn btn-primary', href: '/editor.html?id=' + encodeURIComponent(data[0].id) }, t('draft_resume'), icon('chevR', 16)));
+    }
+  }
 })();
 
 // Узлы карточки события из index.html (см. main).
@@ -107,7 +123,7 @@ function renderFeed() {
     [['for-you', t('feed_for_you')], ['trending', t('feed_trending')], ['fresh', t('feed_fresh')]]
       .forEach(([m, label]) => tabs.appendChild(el('button', {
         class: mode === m ? 'on' : '', 'data-mode': m,
-        onclick: () => { if (mode !== m) { mode = m; localStorage.setItem('feedMode', m); reset(); } },
+        onclick: () => { if (mode !== m) { mode = m; try { localStorage.setItem('feedMode', m); } catch { /* optional */ } reset(); } },
       }, label)));
   };
 

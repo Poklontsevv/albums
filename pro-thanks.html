@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- seo -->
-<title>Payment received — Albums.ink</title>
-<meta name="description" content="Your Albums Pro subscription is active.">
+<title>Albums Pro · PayPal — Albums.ink</title>
+<meta name="description" content="Check the status of your Albums Pro subscription.">
 <link rel="canonical" href="https://albums.ink/pro-thanks.html">
 <meta name="robots" content="noindex,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Albums.ink">
 <meta property="og:url" content="https://albums.ink/pro-thanks.html">
-<meta property="og:title" content="Payment received — Albums.ink">
-<meta property="og:description" content="Your Albums Pro subscription is active.">
+<meta property="og:title" content="Albums Pro · PayPal — Albums.ink">
+<meta property="og:description" content="Check the status of your Albums Pro subscription.">
 <meta property="og:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta property="og:image:secure_url" content="https://albums.ink/img/og/og-home.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,77 +21,50 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Payment received — Albums.ink">
-<meta name="twitter:description" content="Your Albums Pro subscription is active.">
+<meta name="twitter:title" content="Albums Pro · PayPal — Albums.ink">
+<meta name="twitter:description" content="Check the status of your Albums Pro subscription.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
 <!-- /seo -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; base-uri 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; object-src 'none'; form-action 'self'; base-uri 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<style>
-  :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#7A7265; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
-  .card{background:#fff;border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;padding:44px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.06);}
-  .badge{width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:rgba(201,162,39,.1);display:flex;align-items:center;justify-content:center;}
-  .badge svg{width:32px;height:32px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px;}
-  p{color:var(--soft);font-size:16px;margin:0 0 10px;}
-  .cta{display:inline-block;margin-top:24px;text-decoration:none;font-weight:700;font-size:15.5px;padding:12px 26px;border-radius:12px;background:var(--accent);color:#fff;}
-  .cta:hover{background:var(--accent-dark);}
-  .small{font-size:13.5px;margin-top:20px;}
-  .cta.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);}
-  .cta.ghost:hover{background:transparent;border-color:var(--accent);color:var(--accent);}
-  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:6px auto 18px;animation:r 1s linear infinite;}
-  @keyframes r{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion:reduce){ .spin{animation:none} }
-
-  /* редизайн: дисплейные заголовки серифом */
-  h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:0}
-</style>
+<link rel="stylesheet" href="/css/thanks.css?v=ink261220">
 </head>
 <body>
-  <div class="card">
-    <!-- ждём, пока вебхук PayPal включит тариф -->
+  <main class="card" aria-live="polite">
     <div data-state="loading">
       <div class="spin"></div>
-      <h1 data-i18n="pt_wait_t">Thank you — activating Pro</h1>
-      <p data-i18n="pt_wait_d">Your payment went through. We're switching your account to Albums Pro; this usually takes under a minute.</p>
+      <h1 data-i18n="et_wait_t">Finishing up…</h1>
+      <p data-i18n="et_wait_d">We’re checking your payment.</p>
       <p class="small" data-i18n="pt_wait_small">Keep this page open — it updates by itself.</p>
     </div>
 
-    <!-- тариф уже стоит в профиле -->
     <div data-state="ok" hidden>
       <div class="badge"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
       <h1 data-i18n="pt_ok_t">Albums Pro is active</h1>
       <p data-i18n="pt_ok_d">Everything Pro is unlocked on your account right now.</p>
       <p hidden><span data-i18n="pt_paid_until">Your subscription is paid until</span> <b id="until"></b>.</p>
       <a class="cta" href="profile.html" data-i18n="pt_ok_cta">Go to my profile</a>
-      <p class="small"><span data-i18n="pt_q">Questions about your subscription?</span> <br><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink" style="color:var(--accent)">sales@albums.ink</a></p>
+      <p class="small"><span data-i18n="pt_q">Questions about your subscription?</span> <br><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink">sales@albums.ink</a></p>
     </div>
 
-    <!-- две минуты прошло, подтверждения всё нет -->
     <div data-state="pending" hidden>
       <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16.5v.01M12 3l9 17H3z"/></svg></div>
-      <h1 data-i18n="pt_late_t">Payment received — activation is running late</h1>
+      <h1 data-i18n="et_err_t">Couldn’t confirm automatically</h1>
       <p data-i18n="pt_late_d">PayPal has not confirmed the subscription yet. Nothing is lost: as soon as the confirmation arrives, Pro switches on by itself.</p>
       <p data-i18n="pt_late_d2">Reload this page in a couple of minutes, or write to us and we'll sort it out.</p>
       <a class="cta" href="pro-thanks.html" data-i18n="pt_late_cta">Check again</a>
-      <p class="small"><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink" style="color:var(--accent)">sales@albums.ink</a></p>
+      <p class="small"><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink">sales@albums.ink</a></p>
     </div>
 
-    <!-- вернулись без сессии: проверить нечего -->
     <div data-state="manual" hidden>
-      <div class="badge"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
-      <h1 data-i18n="pt_anon_t">Thank you for your payment</h1>
+
+      <h1 data-i18n="et_err_t">Couldn’t confirm automatically</h1>
       <p data-i18n="pt_anon_d">Sign in to Albums to see your Pro status — the subscription is tied to the account you paid with.</p>
-      <a class="cta" href="index.html">Sign in</a>
-      <p class="small"><span data-i18n="pt_q">Questions about your subscription?</span> <br><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink" style="color:var(--accent)">sales@albums.ink</a></p>
+      <a class="cta" href="/start.html" data-i18n="sign_in">Sign in</a>
+      <p class="small"><span data-i18n="pt_q">Questions about your subscription?</span> <br><span data-i18n="pt_write">Write to</span> <a href="mailto:sales@albums.ink">sales@albums.ink</a></p>
     </div>
-  </div>
-  <script type="module" src="js/pro-thanks.js"></script>
+  </main>
+  <script type="module" src="js/pro-thanks.js?v=ink261220"></script>
 </body>
 </html>

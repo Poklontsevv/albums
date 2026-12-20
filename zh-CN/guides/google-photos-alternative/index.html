@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/google-photos-alternative/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/google-photos-alternative/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>Google 相册替代：可分享、可讲述、可留存的相册</h1>
 <p class="lead">Google 相册最擅长的一件事，就是把手机里的一切备份下来，并让你轻松找回。但很多人还是在找 Google 相册替代品：免费空间要和 Gmail、云端硬盘共用；想要更有个人味道的相册；或者希望家人朋友真正对照片有所回应。本指南介绍 Google 相册的优点、主要的替代方案类型，以及什么时候免费的社交相册更合适。</p>
+<aside class="guide-next"><a href="/editor.html?lang=zh-CN">免费创建相册 →</a><span>新相册默认仅自己可见。分享前可以调整查看权限。</span></aside>
 <h2>Google 相册的优点</h2>
 <p>客观地说，Google 相册是最好的照片备份工具之一：</p>
 <ul>
@@ -127,7 +126,7 @@
 <div class="cta cta-big">
   <h2>为你的相册试试免费替代品</h2>
   <p>相册和帖子不限数量，只要你需要就会保存。用 Google 登录，一分钟即可开始。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费开始 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费开始 →</a>
 </div>
 <h2>什么时候继续用 Google 相册</h2>
 <p>如果你需要自动备份所有照片、按人脸或物体搜索，或者冲印照片，就继续使用 Google 相册（或其他备份云）。Albums.ink 没有自动同步、AI 搜索、人脸识别，也不提供冲印。很多人两个都用：Google 相册负责备份，Albums.ink 用来存放想分享、想珍藏的相册。</p>
@@ -162,7 +161,7 @@
 <div class="cta cta-big">
   <h2>把精选照片变成大家爱看的相册</h2>
   <p>创建带章节和语音备注的免费相册。无需安装应用。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费创建相册 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费创建相册 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -182,6 +181,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

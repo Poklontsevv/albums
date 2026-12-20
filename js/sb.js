@@ -1,8 +1,9 @@
 // Supabase-клиент, авторизация (Google и почта) и профиль текущего пользователя.
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { detectLang } from './i18n.js';
-import { sendFirstTouch } from './first-touch.js';
+import { authReturnUrl } from './auth-return.js?v=ink261220';
+import { createClient } from './vendor/supabase.js?v=ink261220';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261220';
+import { detectLang } from './i18n.js?v=ink261220';
+import { sendFirstTouch } from './first-touch.js?v=ink261220';
 
 /**
  * Запрос, который не висит вечно.
@@ -28,6 +29,13 @@ function timedFetch(input, init = {}) {
   const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
   return fetch(input, { ...init, signal: ctrl.signal })
     .finally(() => clearTimeout(timer));
+}
+
+// Refuse to initialize authentication and payment actions in a frame.
+// Header-level frame restrictions belong at the edge.
+if (typeof window !== 'undefined' && window.self !== window.top) {
+  document.documentElement.hidden = true;
+  throw new Error('Embedded sign-in disabled');
 }
 
 export const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
@@ -98,7 +106,7 @@ export async function signInAnonymously() {
 }
 
 export async function signIn() {
-  const redirectTo = location.origin + location.pathname + location.search;
+  const redirectTo = authReturnUrl();
   const { error } = await sb.auth.signInWithOAuth({
     provider: 'google',
     options: { redirectTo, queryParams: { prompt: 'select_account' } },
@@ -112,7 +120,7 @@ const YANDEX_START = `${SUPABASE_URL}/functions/v1/yandex-auth/start`;
 
 /** Уводит на страницу согласия Яндекса. Возврат обрабатывает finishExternalAuth. */
 export function signInYandex() {
-  const back = location.origin + location.pathname + location.search;
+  const back = authReturnUrl();
   location.href = `${YANDEX_START}?redirect_to=${encodeURIComponent(back)}`;
 }
 

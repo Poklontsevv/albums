@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/collect-wedding-photos-from-guests/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/collect-wedding-photos-from-guests/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -77,14 +74,16 @@
   .card:hover{border-color:var(--accent)} .card h2{font-size:25px;margin:0 0 6px} .card p{margin:0;font-size:15.5px}
   @media (max-width:720px){ h1{font-size:33px} h2{font-size:25px} body{font-size:16.5px} }
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">가이드</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ko/guides/">가이드</a></nav>
 <article>
 <h1>앱 없이 하객에게서 결혼식 사진 모으는 방법</h1>
 <p class="lead">하객들은 사진작가보다 더 많은 사진을 찍습니다. 테이블에서의 자연스러운 순간, 댄스 플로어, 준비 과정의 소란스러움까지요. 하지만 그 사진 대부분은 신랑 신부에게 닿지 않습니다. 하객 사진을 실제로 모으는 방법을 단계별로 알려 드립니다.</p>
+<aside class="guide-next"><a href="/?lang=ko#demo">QR 앨범 사용법 보기 →</a><span>회원 가입이나 결제 없이 체험할 수 있어요.</span></aside>
 <h2>하객 사진이 신랑 신부에게 닿지 않는 이유</h2>
 <p>결혼식이 끝나면 다들 "사진은 나중에 보낼게"라고 말합니다. 실제로 보내는 사람은 몇 명뿐입니다. 나머지는 보내는 일이 번거롭고, 일주일 뒤에 먼저 재촉하고 싶은 사람도 없어서 휴대폰에 그대로 남습니다. 흔히 쓰는 대안들은 저마다 다른 지점에서 막힙니다.</p>
 <ul>
@@ -139,7 +138,7 @@
 <div class="cta">
   <h2>QR 코드 하나로 모든 하객 사진 모으기</h2>
   <p>하객이 코드를 스캔해 휴대폰 브라우저에서 사진과 동영상을 올립니다. 앱도 가입도 필요 없습니다. 행사당 한 번 결제 39.99달러부터, 하객은 무료입니다. 무료 스토리 앨범으로 시작할 수도 있습니다.</p>
-  <a class="btn" href="https://albums.ink/">이벤트 앨범 보기</a><a class="btn ghost" href="/editor.html">무료 앨범 만들기</a>
+  <a class="btn" href="/?lang=ko#demo">체험하기 →</a><a class="btn ghost" href="/editor.html?lang=ko">무료 앨범 만들기</a>
 </div>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
@@ -158,6 +157,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

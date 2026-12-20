@@ -1,13 +1,14 @@
 // Общие UI-помощники: безопасный DOM, шапка, подписанные URL, карточки, модалки.
+import { authReturnUrl } from './auth-return.js?v=ink261220';
 import {
   sb, ready, currentUser, currentProfile, isAuthed, isGuest, signIn, signOut,
   takeAuthError, TG_CALLBACK,
-} from './sb.js';
-import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js';
+} from './sb.js?v=ink261220';
+import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261220';
 import {
   t, initI18n, fmtNumber, fmtTimeAgo, composition, catLabel,
   LANGS, currentLang, setLang,
-} from './i18n.js';
+} from './i18n.js?v=ink261220';
 
 // Форматирование и склонения живут в i18n, но исторически импортируются отсюда.
 export { t, composition, catLabel, LANGS, currentLang, setLang };
@@ -199,7 +200,7 @@ export function attachMediaRefresh(mediaEl, path) {
 let toastTimer = null;
 export function toast(msg) {
   const old = $('.toast'); if (old) old.remove();
-  const t = el('div', { class: 'toast', text: msg });
+  const t = el('div', { class: 'toast', role: 'status', text: msg });
   document.body.appendChild(t);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.remove(), 3200);
@@ -209,11 +210,39 @@ export function toast(msg) {
 export function modal(build, opts = {}) {
   const box = el('div', { class: 'modal' + (opts.wide ? ' wide' : '') });
   const bg = el('div', { class: 'modal-bg', onclick: (e) => { if (e.target === bg) close(); } }, box);
-  function close() { bg.remove(); document.removeEventListener('keydown', onKey); }
-  function onKey(e) { if (e.key === 'Escape') close(); }
-  document.addEventListener('keydown', onKey);
+  const previous = document.activeElement;
+  const focusable = () => [...box.querySelectorAll('button,a[href],input,select,textarea,iframe,[tabindex]')]
+    .filter(n => n.tabIndex >= 0 && !n.disabled && n.getClientRects().length);
+  function close() {
+    if (!bg.isConnected) return;
+    bg.remove();
+    document.removeEventListener('keydown', onKey);
+    if (previous?.isConnected) previous.focus({ preventScroll: true });
+  }
+  function onKey(e) {
+    if (e.defaultPrevented || document.querySelector('dialog[open]') ||
+        [...document.querySelectorAll('.modal-bg')].at(-1) !== bg) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+    if (e.key !== 'Tab') return;
+    const nodes = focusable();
+    if (!nodes.length) { e.preventDefault(); box.focus(); return; }
+    if (e.shiftKey && [box, nodes[0]].includes(document.activeElement)) {
+      e.preventDefault();
+      nodes.at(-1).focus();
+    } else if (!e.shiftKey && document.activeElement === nodes.at(-1)) {
+      e.preventDefault();
+      nodes[0].focus();
+    }
+  }
   build(box, close);
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
+  const heading = box.querySelector('h1,h2,h3');
+  if (heading) box.setAttribute('aria-label', heading.textContent);
+  box.tabIndex = -1;
+  document.addEventListener('keydown', onKey);
   document.body.appendChild(bg);
+  box.focus({ preventScroll: true });
   return close;
 }
 
@@ -230,8 +259,9 @@ export function showLogin(reason) {
       el('button', {
         class: 'btn btn-primary', style: 'width:100%',
         onclick: async (e) => {
-          e.currentTarget.disabled = true;
-          try { await signIn(); } catch (err) { toast(err.message || t('signin_failed')); e.currentTarget.disabled = false; }
+          const google = e.currentTarget;
+          google.disabled = true;
+          try { await signIn(); } catch (err) { toast(t('signin_failed')); google.disabled = false; }
         },
       }, t('continue_google')));
 
@@ -249,7 +279,7 @@ export function showLogin(reason) {
  */
 export function telegramButton() {
   const host = el('div', { style: 'display:flex;justify-content:center;margin-top:10px;min-height:48px' });
-  const back = location.origin + location.pathname + location.search;
+  const back = authReturnUrl();
   const s = document.createElement('script');
   s.async = true;
   s.src = 'https://telegram.org/js/telegram-widget.js?22';
@@ -350,10 +380,30 @@ export async function mountShell(active, opts = {}) {
 
   const host = $('#shell');
   if (!host) return;
-  const me = currentProfile();
+  const me = isGuest() ? null : currentProfile();
+  if (opts.compact || opts.focused) {
+    // Creation and guest upload have one primary task. Do not compete with it
+    // by showing the feed, promotion, notifications and a second sign-in.
+    const account = me && !opts.focused && !opts.action;
+    const destination = active === 'workspace' && me
+      ? '/profile.html?u=' + encodeURIComponent(me.username) : '/start.html';
+    const lang = el('div', { class: 'compact-language' },
+      el('span', { 'aria-hidden': 'true', text: currentLang().split('-')[0].toUpperCase() }), langPicker());
+    clear(host).append(el('header', { class: 'compact-header' },
+      el('a', { class: 'logo', href: '/' }, 'albums.ink'),
+      lang,
+      opts.action && el('a', { class: 'compact-cta', href: opts.action.href }, t(opts.action.label)),
+      account && el('a', { class: 'compact-account', href: destination },
+        icon('user', 18), el('span', {}, t(active === 'workspace' ? 'nav_profile' : 'my_albums'))),
+    ));
+    document.querySelector('.mobnav')?.remove();
+    document.body.classList.remove('has-mobnav');
+    if (opts.footer !== false) mountFooter();
+    return;
+  }
 
   const searchInput = el('input', {
-    placeholder: t('search_ph'),
+    placeholder: t('search_ph'), 'aria-label': t('search_ph'),
     value: new URLSearchParams(location.search).get('q') || '',
     onkeydown: (e) => {
       if (e.key === 'Enter') {
@@ -393,19 +443,19 @@ export async function mountShell(active, opts = {}) {
       el('span', { class: 'qr-short', text: t('qr_album') })),
     // hide-sm: на телефоне ту же страницу открывает золотой «+» в нижней
     // панели, и вторая кнопка рядом только занимала строку.
-    el('a', { class: 'btn btn-ghost hide-sm', href: '/editor.html' }, icon('plus', 18, { sw: 2.4 }), t('new_album')),
+    el('a', { class: 'btn btn-ghost hide-sm', href: me ? '/start.html' : '/editor.html' }, icon(me ? 'grid' : 'plus', 18, { sw: 2.4 }), t(me ? 'my_albums' : 'new_album')),
     langPicker(),
   );
 
   if (me) {
-    const { notifButton } = await import('./notifications.js');
+    const { notifButton } = await import('./notifications.js?v=ink261220');
     right.append(
       notifButton(),
       el('a', { href: `/profile.html?u=${encodeURIComponent(me.username)}`, style: 'flex-shrink:0' },
         avatarImg(me.avatar_url, me.display_name, 38)));
   } else {
-    right.append(el('button', {
-      class: 'btn btn-ghost', onclick: () => showLogin(t('signin_to_create')),
+    right.append(el('a', {
+      class: 'btn btn-ghost', href: '/start.html',
     }, t('sign_in')));
   }
 
@@ -416,15 +466,7 @@ export async function mountShell(active, opts = {}) {
     right,
   ));
 
-  // Анонимная сессия — это тоже «без регистрации»: человек нажал «продолжить
-  // без входа», аккаунта у него нет.
-  const realAccount = isAuthed() && !isGuest();
-  if (opts.focused && !realAccount) {
-    document.querySelector('.mobnav')?.remove();
-    document.body.classList.remove('has-mobnav');
-  } else {
-    mountMobileNav(active, me);
-  }
+  mountMobileNav(active, me);
   if (opts.footer !== false) mountFooter();
 }
 
@@ -434,7 +476,7 @@ function mountFooter() {
   document.querySelector('.site-foot')?.remove();
   document.body.appendChild(el('footer', {
     class: 'site-foot',
-    style: 'text-align:center;padding:28px 16px 96px;color:#A69D8E;font-size:12.5px;line-height:1.7',
+    style: 'text-align:center;padding:28px 16px 56px;color:var(--muted);font-size:12.5px;line-height:1.7',
   },
     // flex с переносом: el() кладёт ссылки без пробельных узлов, и nowrap-цепочка
     // иначе слипается в одну строку шире телефона — страницу распирало вбок.
@@ -442,16 +484,16 @@ function mountFooter() {
       // Ссылка на блог (BLOG_URL, ключ foot_blog) вернётся, когда появится
       // /blog/ — старый поддомен blog.albums.ink не существует в DNS.
       // Лендинг QR-альбомов живёт на / (раньше /events/ и event-album.html).
-      ['/|foot_events', '/guides/|foot_guides', `/pricing.html|foot_pricing`,
+      ['/|foot_events', (currentLang() === 'en' ? '' : '/' + currentLang()) + '/guides/|foot_guides', `/pricing.html|foot_pricing`,
         '/terms.html|foot_terms', '/privacy.html|foot_privacy', '/refunds.html|foot_refunds']
         .map(s => s.split('|'))
         .map(([href, key]) => el('a', {
-          href, style: 'color:#A69D8E;text-decoration:underline;white-space:nowrap',
+          href, style: 'color:var(--muted);text-decoration:underline;white-space:nowrap',
         }, t(key)))),
     el('div', {}, t('foot_support') + ': ',
-      el('a', { href: 'mailto:support@albums.ink', style: 'color:#A69D8E;text-decoration:underline' }, 'support@albums.ink')),
+      el('a', { href: 'mailto:support@albums.ink', style: 'color:var(--muted);text-decoration:underline' }, 'support@albums.ink')),
     el('div', {}, t('foot_partnership') + ': ',
-      el('a', { href: 'mailto:partners@albums.ink', style: 'color:#A69D8E;text-decoration:underline' }, 'partners@albums.ink')),
+      el('a', { href: 'mailto:partners@albums.ink', style: 'color:var(--muted);text-decoration:underline' }, 'partners@albums.ink')),
   ));
 }
 
@@ -480,14 +522,14 @@ function mountMobileNav(active, me) {
       : item('pricing', '/pricing.html', 'qr', t('foot_pricing')),
     me
       ? item('profile', `/profile.html?u=${encodeURIComponent(me.username)}`, 'user', t('nav_profile'))
-      : el('button', { class: 'mobnav-item', onclick: () => showLogin(t('signin_to_create')) },
+      : el('a', { class: 'mobnav-item', href: '/start.html' },
           icon('user', 22), el('span', { text: t('sign_in') })),
   ));
   document.body.classList.add('has-mobnav');
 }
 
 /** Переключатель языка. Выбор запоминается и применяется перезагрузкой страницы. */
-function langPicker() {
+export function langPicker() {
   const sel = el('select', {
     class: 'lang-select', title: t('language'), 'aria-label': t('language'),
     onchange: (e) => setLang(e.currentTarget.value),

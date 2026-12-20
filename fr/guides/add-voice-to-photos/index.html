@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Comment ajouter du son et votre voix à des photos en ligne gratuitement : notes vocales, albums narrés avec chapitres, idées famille et voyage.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment ajouter gratuitement une voix à des photos en ligne ?","acceptedAnswer":{"@type":"Answer","text":"Créez un album-récit sur Albums.ink, importez les photos et ajoutez des notes vocales à côté, plus une narration pour chaque chapitre. C'est gratuit."}},{"@type":"Question","name":"Faut-il créer une vidéo pour ajouter du son à des photos ?","acceptedAnswer":{"@type":"Answer","text":"Non. Sur Albums.ink, les notes vocales sont placées à côté des photos dans l'album : rien à monter ni à exporter."}},{"@type":"Question","name":"Puis-je enregistrer ma voix sur mon téléphone ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Enregistrez des notes vocales ou une narration directement dans le navigateur du téléphone, ou importez un fichier audio. Aucune appli à installer."}},{"@type":"Question","name":"Puis-je garder privés des albums de famille narrés ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Rendez l'album privé ou réservé aux amis et ajoutez des exceptions pour certains proches."}},{"@type":"Question","name":"Albums.ink utilise-t-il des voix générées par IA ?","acceptedAnswer":{"@type":"Answer","text":"Non. Albums.ink n'a aucune fonction d'IA ; les voix sont celles que vous enregistrez."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment ajouter gratuitement une voix à des photos en ligne ?","acceptedAnswer":{"@type":"Answer","text":"Créez un album-récit sur Albums.ink, importez les photos et ajoutez des notes vocales à côté, plus une narration pour chaque chapitre. C'est gratuit."}},{"@type":"Question","name":"Faut-il créer une vidéo pour ajouter du son à des photos ?","acceptedAnswer":{"@type":"Answer","text":"Non. Sur Albums.ink, les notes vocales sont placées à côté des photos dans l'album : rien à monter ni à exporter."}},{"@type":"Question","name":"Puis-je enregistrer ma voix sur mon téléphone ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Enregistrez des notes vocales ou une narration directement dans le navigateur du téléphone, ou importez un fichier audio. Aucune appli à installer."}},{"@type":"Question","name":"Puis-je garder privés des albums de famille narrés ?","acceptedAnswer":{"@type":"Answer","text":"Avec « Moi seulement », seule la personne qui a créé l’album peut l’ouvrir. Même les collaborateurs perdent leur accès. Avec « Amis, sauf… », cochez les amis à qui vous souhaitez masquer l’album publié. Les collaborateurs invités conservent leur accès."}},{"@type":"Question","name":"Albums.ink utilise-t-il des voix générées par IA ?","acceptedAnswer":{"@type":"Answer","text":"Non. Albums.ink n'a aucune fonction d'IA ; les voix sont celles que vous enregistrez."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Ajouter du son à une photo : des albums racontés par votre voix","mainEntityOfPage":"https://albums.ink/fr/guides/add-voice-to-photos/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"inLanguage":"fr"}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/add-voice-to-photos/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/add-voice-to-photos/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Guides</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/fr/guides/">Guides</a></nav>
 <article>
 <h1>Ajouter du son à une photo : des albums racontés par votre voix</h1>
 <p class="lead">Une photo montre ce qui s'est passé. Une voix raconte ce qu'on a ressenti. Ajouter une voix à des photos transforme une galerie muette en histoire : une grand-mère qui explique qui figure sur une photo des années 1970, un enfant qui décrit sa journée préférée des vacances, un ami qui rit du voyage où tout a mal tourné. Ce guide présente les façons d'ajouter du son à des photos, du montage vidéo aux albums narrés, et montre comment le faire en ligne gratuitement avec des notes vocales et une narration sur Albums.ink.</p>
+<aside class="guide-next"><a href="/editor.html?lang=fr">Créer un album gratuit →</a><span>Au départ, vous seul voyez l’album. Vous pouvez choisir qui y aura accès avant de le partager.</span></aside>
 <h2>Les façons d'ajouter une voix à des photos</h2>
 <h3>Transformer les photos en vidéo</h3>
 <p>Les logiciels de montage et les applis de diaporama permettent de placer des photos sur une ligne de temps et d'enregistrer une voix off. Le résultat est un fichier vidéo. Parfait pour un film fini, mais le montage prend du temps, et modifier une photo plus tard oblige à tout réexporter.</p>
@@ -118,7 +117,7 @@
 <div class="cta cta-big">
   <h2>Ajoutez votre voix à vos photos</h2>
   <p>Albums-récits gratuits avec notes vocales, narration et chapitres. Aucune appli nécessaire.</p>
-  <a class="btn btn-big" href="/social/?lang=fr">Commencer gratuitement →</a>
+  <a class="btn btn-big" href="/editor.html?lang=fr">Commencer gratuitement →</a>
 </div>
 <h2>Que dire dans une note vocale</h2>
 <p>Rester muet devant un micro, c'est fréquent. Ces amorces aident :</p>
@@ -164,14 +163,14 @@
 <div class="cta cta-big">
   <h2>Créez un album narré dès aujourd'hui</h2>
   <p>Photos, vidéos et votre voix dans un album gratuit, conservé aussi longtemps que vous en avez besoin.</p>
-  <a class="btn btn-big" href="/social/?lang=fr">Créer un album gratuit →</a>
+  <a class="btn btn-big" href="/editor.html?lang=fr">Créer un album gratuit →</a>
 </div>
 <section class="faq">
 <h2>Questions fréquentes</h2>
   <div><b>Comment ajouter gratuitement une voix à des photos en ligne ?</b><p>Créez un album-récit sur Albums.ink, importez les photos et ajoutez des notes vocales à côté, plus une narration pour chaque chapitre. C'est gratuit.</p></div>
   <div><b>Faut-il créer une vidéo pour ajouter du son à des photos ?</b><p>Non. Sur Albums.ink, les notes vocales sont placées à côté des photos dans l'album : rien à monter ni à exporter.</p></div>
   <div><b>Puis-je enregistrer ma voix sur mon téléphone ?</b><p>Oui. Enregistrez des notes vocales ou une narration directement dans le navigateur du téléphone, ou importez un fichier audio. Aucune appli à installer.</p></div>
-  <div><b>Puis-je garder privés des albums de famille narrés ?</b><p>Oui. Rendez l'album privé ou réservé aux amis et ajoutez des exceptions pour certains proches.</p></div>
+  <div><b>Puis-je garder privés des albums de famille narrés ?</b><p>Avec « Moi seulement », seule la personne qui a créé l’album peut l’ouvrir. Même les collaborateurs perdent leur accès. Avec « Amis, sauf… », cochez les amis à qui vous souhaitez masquer l’album publié. Les collaborateurs invités conservent leur accès.</p></div>
   <div><b>Albums.ink utilise-t-il des voix générées par IA ?</b><p>Non. Albums.ink n'a aucune fonction d'IA ; les voix sont celles que vous enregistrez.</p></div>
 </section>
 </article>
@@ -184,6 +183,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

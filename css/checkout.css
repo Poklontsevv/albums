@@ -1,0 +1,20 @@
+body:has(.pay-dialog[open]) { overflow:hidden }
+.pay-dialog {
+  box-sizing:border-box; border:none; padding:clamp(22px,5vw,38px); margin:auto;
+  max-width:min(440px,92vw); width:100%; max-height:90dvh; overflow:auto; border-radius:24px;
+  color:#20231e; background:#fffdf8; box-shadow:0 24px 90px #161c1340;
+  text-align:left; font:500 16px/1.55 'Manrope',system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.pay-dialog::backdrop,.demo::backdrop { background:rgb(25 25 20 / 58%); backdrop-filter:blur(5px) }
+.pay-dialog .pay-brand { font-size:14px; font-weight:800; color:#a33720; margin-bottom:12px }
+.pay-dialog h2 { margin:0; font:800 26px/1.25 'Manrope',system-ui,sans-serif; letter-spacing:-.035em }
+.pay-dialog p { color:#575a52; margin:12px 0 24px; font-size:16px }
+.pay-dialog button,.pay-dialog .pay-support {
+  display:block; width:100%; font:750 15px/1.4 'Manrope',system-ui,sans-serif;
+  border:none; border-radius:99px; text-align:center; box-sizing:border-box;
+  cursor:pointer; background:none; padding:14px 16px; color:inherit; margin-top:8px;
+}
+.pay-dialog .pay-primary,.pay-dialog .pay-support { background:#252822; color:#fff }
+.pay-dialog .pay-primary:hover,.pay-dialog .pay-support:hover { background:#44463f }
+.pay-dialog .pay-cancel:hover { background:#eceae2 }
+.pay-dialog :focus-visible { outline:3px solid #166a9f; outline-offset:3px }

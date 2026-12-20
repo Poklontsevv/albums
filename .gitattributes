@@ -1,0 +1,5 @@
+# Generated npm distributions contain long single lines and literal whitespace.
+js/vendor/*.js -diff linguist-vendored
+assets/fonts/*.woff2 binary
+tools/tests/*.heic binary
+tools/tests/*.mp4 binary

@@ -7,15 +7,15 @@
 //
 // Право на событие даёт квота event_quota.credits (её выдаёт админ после
 // оплаты). Без квоты страница объясняет, что это, и ведёт на тариф.
-import { sb, isAuthed } from './sb.js';
+import { sb, isAuthed, isGuest } from './sb.js?v=ink261220';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t,
   dur, modal, avatarImg,
-} from './ui.js';
-import { qrSvg, qrDownload } from './qr.js';
-import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js';
-import { downloadAlbumArchive } from './export.js';
-import { uploadMedia } from './upload.js';
+} from './ui.js?v=ink261220';
+import { qrSvg, qrDownload } from './qr.js?v=ink261220';
+import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261220';
+import { downloadAlbumArchive } from './export.js?v=ink261220';
+import { uploadMedia } from './upload.js?v=ink261220';
 
 const app = $('#app');
 const albumId = new URLSearchParams(location.search).get('id');
@@ -26,54 +26,77 @@ const albumId = new URLSearchParams(location.search).get('id');
 let repaintCover = () => {};
 
 (async function main() {
-  await mountShell('profile');
+  await mountShell('events', { compact: true });
   document.title = `${t('ev_title')} — Albums`;
 
-  if (!isAuthed()) {
+  if (!isAuthed() || isGuest()) {
     app.appendChild(emptyState(t('ev_title'), t('ev_signin_text'),
       el('button', { class: 'btn btn-primary', onclick: () => showLogin(t('ev_signin_text')) }, t('sign_in'))));
     return;
   }
   if (albumId) await renderOne();
-  else await renderList();
+  else {
+    addEventListener('hashchange', () => {
+      if (location.hash === '#create') {
+        history.replaceState(null, '', location.pathname + location.search);
+        document.getElementById('create-event')?.click();
+      }
+    });
+    await renderList();
+  }
 })();
 
 /* ================================================================ список */
 
 async function renderList() {
   clear(app);
-  const [{ data: cr }, { data: list }, tiers] = await Promise.all([
+  const [balance, events, tiers] = await Promise.all([
     sb.rpc('my_event_credits'),
     sb.rpc('my_event_albums'),
     loadTierSplit(),
   ]);
+  // Never suggest buying another album if the balance could not be read.
+  if (balance.error || balance.data == null || events.error || !Array.isArray(events.data)) {
+    app.appendChild(emptyState(t('net_error_title'), t('net_error_text'),
+      el('button', { class:'btn btn-ghost', onclick:() => location.reload() }, t('net_error_retry'))));
+    return;
+  }
+  const cr = balance.data;
+  const list = events.data;
   const split = tiers || { small: Number(cr) || 0, medium: 0, large: 0, live: false };
   const credits = split.live ? split.small + split.medium + split.large : (Number(cr) || 0);
   const albums = list || [];
 
   app.appendChild(el('div', { class: 'section-head', style: 'margin:0 0 6px' },
     el('h1', { style: 'font-size:30px;letter-spacing:-.02em', text: t('ev_title') })));
-  app.appendChild(el('p', { class: 'lede', style: 'margin:0 0 24px;max-width:720px', text: t('ev_lede') }));
+  if (!albums.length) app.appendChild(el('p', { class: 'lede', style: 'margin:0 0 24px;max-width:720px',
+    text: t(credits > 0 ? 'ea_s1_d' : 'home_intro') }));
 
-  const quota = el('div', { class: 'side-card', style: 'max-width:720px' });
+  const quota = el('div', { class: 'side-card event-balance' });
   if (credits > 0) {
     quota.append(
-      el('div', { class: 'label', text: t('ev_available') }),
-      el('div', { style: 'font-size:32px;font-weight:800;letter-spacing:-.02em;margin-top:4px', text: String(credits) }),
-      el('div', { class: 'muted', style: 'font-size:14.5px;margin-top:4px', text: t('ev_available_hint') }),
-      tierTiles(split),
-      el('button', { class: 'btn btn-primary', style: 'margin-top:16px', onclick: () => openCreate(split) },
-        icon('plus', 16, { sw: 2.4 }), t('ev_create')));
-  } else {
+      el('div', { class: 'available-events' }, t('ev_available'), el('strong', {}, String(credits))),
+      el('button', { class: 'btn btn-primary', id:'create-event', onclick: () => openCreate(split) },
+        icon('plus', 16, { sw: 2.4 }), t('ev_create')),
+      el('p', { class: 'muted', text: t('ev_available_hint') }),
+      el('details', {}, el('summary', {}, t('ea_all_plans')), tierTiles(split)));
+    if (location.hash === '#create') {
+      history.replaceState(null, '', location.pathname + location.search);
+      openCreate(split);
+    }
+  } else if (!albums.length) {
     quota.append(
       el('div', { class: 'label', text: t('ev_none_title') }),
       el('div', { class: 'muted', style: 'font-size:15px;line-height:1.6;margin-top:8px', text: t('ev_none_text') }),
-      el('a', { class: 'btn btn-primary', style: 'margin-top:16px', href: '/' }, t('ev_see_pricing')));
+      el('a', { class: 'btn btn-primary', href: '/#demo' }, t('try_demo')),
+      el('a', { class: 'btn btn-ghost', href: '/#buy' }, t('ev_see_pricing')));
+  } else {
+    quota.append(el('a', { class: 'btn btn-ghost', href: '/#buy' }, t('ev_see_pricing')));
   }
-  app.appendChild(quota);
+  if (credits || !albums.length) app.appendChild(quota);
 
-  app.appendChild(el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px;max-width:1080px' },
-    featureCard('ev_f1_t', 'ev_f1_d'), featureCard('ev_f2_t', 'ev_f2_d'), featureCard('ev_f3_t', 'ev_f3_d')));
+  if (!albums.length && !credits) app.appendChild(el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:22px;max-width:1080px' },
+    featureCard('how_sign', 'how_sign_body'), featureCard('how_guest', 'how_guest_body'), featureCard('how_keep', 'how_keep_body')));
 
   if (!albums.length) return;
 
@@ -102,6 +125,7 @@ async function renderList() {
     grid.appendChild(card);
   });
   app.appendChild(grid);
+  if (!credits) app.appendChild(quota);
 }
 
 /* ---------------------------------------------------------------- тарифы */
@@ -176,33 +200,46 @@ function openCreate(split) {
   // Кредиты каких тарифов есть. Если больше одного — человек выбирает сам;
   // по умолчанию самый маленький, чтобы крупный не ушёл случайно.
   const avail = TIERS.filter(k => (split?.[k] || 0) > 0);
+  if (!avail.length || document.querySelector('.event-create-form')) return;
   let tier = avail[0] || 'small';
   modal((box, close) => {
+    box.classList.add('event-create-form');
     box.appendChild(el('h2', { text: t('ev_create') }));
     box.appendChild(el('p', { class: 'muted', style: 'margin:0 0 14px;font-size:14.5px', text: t('ev_create_hint') }));
 
-    const title = el('input', { class: 'input', placeholder: t('ev_f_title'), maxlength: '120' });
+    const title = el('input', { class: 'input', 'aria-label': t('ev_f_title'), placeholder: t('ev_f_title'), maxlength: '120' });
     const desc = el('textarea', { class: 'input', rows: '3', style: 'margin-top:10px;height:auto;padding:10px 14px',
-      placeholder: t('ev_f_desc'), maxlength: '600' });
+      'aria-label': t('ev_f_desc'), placeholder: t('ev_f_desc'), maxlength: '600' });
 
     let vis = 'private';
     const wrap = visPicker('evvis', vis, (v) => { vis = v; });
 
-    const go = el('button', { class: 'btn btn-primary', style: 'width:100%;margin-top:18px' }, t('ev_create_go'));
+    const go = el('button', { id: 'confirm-event', class: 'btn btn-primary', style: 'width:100%;margin-top:18px' }, t('ev_create_go'));
     go.onclick = async () => {
-      if (!title.value.trim()) { toast(t('ev_need_title')); return; }
+      if (go.disabled) return;
+      if (!title.value.trim()) { toast(t('ev_need_title')); title.focus(); return; }
+      if (vis !== 'private' && !confirm(t(vis === 'public' ? 'editor_confirm' : 'friends_warning'))) return;
       go.disabled = true;
       const args = { p_title: title.value.trim(), p_visibility: vis, p_description: desc.value.trim() || null };
       // p_tier понимает только функция из 054; до неё — прежний вызов
       if (split?.live) args.p_tier = tier;
       const { data, error } = await sb.rpc('event_album_create', args);
-      if (error) { go.disabled = false; toast(error.message); return; }
+      if (error || !data?.album_id) {
+        // An interrupted request may still have spent the credit. Reload the
+        // server balance and list before offering another create action.
+        close();
+        toast(t('save_error'));
+        await renderList();
+        return;
+      }
       close();
-      location.href = `event.html?id=${data.album_id}`;
+      location.href = '/event.html?id=' + encodeURIComponent(data.album_id);
     };
 
     const picker = avail.length > 1 ? tierPicker(avail, split, tier, (k) => { tier = k; }) : null;
-    box.append(title, desc, picker, wrap, go,
+    box.append(title, desc);
+    if (picker) box.append(picker);
+    box.append(wrap, go,
       el('button', { class: 'btn btn-ghost', style: 'width:100%;margin-top:10px', onclick: close }, t('cancel')));
   });
 }
@@ -267,15 +304,23 @@ async function renderOne() {
       exportButton(data),
       el('a', { class: 'btn btn-ghost btn-sm', href: `album.html?id=${a.id}` }, t('ev_open_album')))));
 
-  const cols = el('div', { class: 'album-cols' });
-  const left = el('div', { style: 'min-width:0' });
-  const right = el('aside', {});
-  cols.append(left, right);
+  const cols = el('div', { class: 'album-cols event-layout' });
+  const left = el('div', { class: 'event-content' });
+  const right = el('aside', { class: 'event-controls' });
+  cols.append(right, left);
   app.appendChild(cols);
-
-  await coverBox(left, a);
-  right.append(await linkBox(a, data), settingsBox(a), await guestsBox(a));
+  const qr = linkBox(a, data);
+  const guests = guestsBox(a);
+  const fold = (key, content) => el('details', { class:'event-more' }, el('summary',{}, t(key)), content);
+  right.append(await qr, fold('ev_settings', settingsBox(a)));
+  if (a.cover_path) await coverBox(left, a);
+  else {
+    const cover = el('details', { class: 'cover-optional' }, el('summary', {}, t('ev_cover_upload')));
+    left.append(cover);
+    await coverBox(cover, a);
+  }
   await mediaBox(left, data);
+  right.append(fold('ev_guests', await guests));
 }
 
 /* ---------------------------------------------------------------- обложка */
@@ -355,14 +400,14 @@ async function linkBox(a, albumData) {
   const media = [...(albumData?.chapters || []).flatMap(c => c.media || []), ...(albumData?.loose || [])];
   const box = el('div', { class: 'side-card' },
     el('div', { class: 'label', text: t('ev_link_title') }),
-    el('div', { class: 'muted', style: 'font-size:14px;line-height:1.5;margin-top:6px', text: t('ev_link_hint') }));
+    el('div', { class: 'muted', style: 'font-size:14px;line-height:1.5;margin-top:6px', text: t('invite_link') }));
   const body = el('div', { style: 'margin-top:14px' });
   box.appendChild(body);
 
   const draw = (tok) => {
     token = tok;
     clear(body);
-    const url = `${location.origin}${location.pathname.replace(/[^/]*$/, '')}join.html?t=${token}`;
+    const url = location.origin + '/join.html?t=' + encodeURIComponent(token);
 
     // сохранённая табличка — показываем её дизайн; не сохраняли — просто код
     const qrWrap = saved
@@ -382,7 +427,7 @@ async function linkBox(a, albumData) {
     });
     copyBtn.appendChild(el('span', { text: t('copy_short') }));
     body.appendChild(el('div', { class: 'ev-link-row' },
-      el('input', { class: 'input', readonly: 'readonly', value: url, onclick: (e) => e.currentTarget.select() }),
+      el('input', { class: 'input', readonly: 'readonly', 'aria-label': t('ev_link_title'), value: url, onclick: (e) => e.currentTarget.select() }),
       copyBtn));
 
     // Кнопки: «Изменить табличку» во всю ширину, ниже пары «скачать» и «печать».
@@ -399,9 +444,12 @@ async function linkBox(a, albumData) {
       el('button', { class: 'mini', 'data-act': 'qs-print', onclick: () => printSign(sign, { title: a.title, url }) }, t('qs_print_design'))));
   };
 
+  box.classList.add('event-link-box');
   const { data, error } = await sb.rpc('event_link', { p_album: a.id });
-  if (error) body.appendChild(el('div', { class: 'muted', text: error.message }));
-  else draw(data.token);
+  if (error || !data?.token) {
+    body.append(el('p', { role:'alert' }, t('net_error_title')),
+      el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry')));
+  } else draw(data.token);
   return box;
 }
 
@@ -423,13 +471,13 @@ function settingsBox(a) {
   const box = el('div', { class: 'side-card', style: 'margin-top:18px' },
     el('div', { class: 'label', text: t('ev_settings') }));
 
-  const title = el('input', { class: 'input', style: 'margin-top:10px', value: a.title, maxlength: '120' });
+  const title = el('input', { class: 'input', 'aria-label': t('ev_f_title'), style: 'margin-top:10px', value: a.title, maxlength: '120' });
   const desc = el('textarea', { class: 'input', rows: '3', style: 'margin-top:10px;height:auto;padding:10px 14px',
-    maxlength: '600', placeholder: t('ev_f_desc') });
+    maxlength: '600', 'aria-label': t('ev_f_desc'), placeholder: t('ev_f_desc') });
   desc.value = a.description || '';
 
   const greet = el('textarea', { class: 'input', rows: '4', style: 'margin-top:6px;height:auto;padding:10px 14px',
-    maxlength: '1200', placeholder: t('ev_greeting_ph') });
+    maxlength: '1200', 'aria-label': t('ev_greeting'), placeholder: t('ev_greeting_ph') });
   greet.value = a.event_greeting || '';
 
   let vis = a.visibility;
@@ -443,6 +491,10 @@ function settingsBox(a) {
   const save = el('button', { class: 'btn btn-primary', style: 'width:100%;margin-top:16px' }, t('save_changes'));
   save.onclick = async () => {
     save.disabled = true;
+    if (vis !== a.visibility && vis !== 'private' && !confirm(t(vis === 'public' ? 'editor_confirm' : 'friends_warning'))) {
+      save.disabled = false;
+      return;
+    }
     const patch = {
       title: title.value.trim() || a.title,
       description: desc.value.trim() || null,
@@ -455,9 +507,9 @@ function settingsBox(a) {
     if (vis === 'private') patch.published_at = null;
     else if (!a.published_at) patch.published_at = new Date().toISOString();
 
-    const { error } = await sb.from('albums').update(patch).eq('id', a.id);
+    const { error } = await sb.from('albums').update(patch).eq('id', a.id).select('id').single();
     save.disabled = false;
-    if (error) { toast(error.message); return; }
+    if (error) { toast(t('save_error')); return; }
     toast(t('changes_saved'));
     location.reload();
   };

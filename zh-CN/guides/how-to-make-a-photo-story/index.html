@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/how-to-make-a-photo-story/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/how-to-make-a-photo-story/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>如何做照片故事：从一堆照片到一个故事</h1>
 <p class="lead">每个人的手机图库里都塞满了照片，但很少有人拥有照片故事。照片故事是一小组经过编排、能讲述些什么的照片：一次旅行、一天、一个人、一场变化。Instagram 和 Facebook 的限时动态一天后就会消失；而做成相册的照片故事只要你需要就能随时回看。本指南会一步步介绍如何做照片故事、如何搭建结构、如何加入语音旁白，以及如何在 Albums.ink 上免费分享给朋友。</p>
+<aside class="guide-next"><a href="/editor.html?lang=zh-CN">免费创建相册 →</a><span>新相册默认仅自己可见。分享前可以调整查看权限。</span></aside>
 <h2>照片故事和相册有什么不同</h2>
 <p>相册是把照片收集在一起。照片故事则是挑选并排列照片，让每一张都有所贡献。它有交代场景的开头、包含主要瞬间的中段，以及让故事收尾的结尾。图片说明和声音把这些串联起来。</p>
 <h2>第 1 步：确定故事讲什么</h2>
@@ -121,7 +120,7 @@
 <div class="cta cta-big">
   <h2>免费制作你的第一个照片故事</h2>
   <p>带章节、语音旁白和视频的故事相册。不限数量，只要你需要就会保存。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费开始 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费开始 →</a>
 </div>
 <h2>第 5 步：加入文字和声音</h2>
 <ul>
@@ -163,7 +162,7 @@
 <div class="cta cta-big">
   <h2>用照片和声音讲你的故事</h2>
   <p>免费的故事相册。任何浏览器都能用。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费创建相册 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费创建相册 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -183,6 +182,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

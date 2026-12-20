@@ -10,7 +10,7 @@
  * Английская версия остаётся на /guides/<slug>/ и служит x-default. Каждая
  * версия получает self-canonical и hreflang на все языки. Ссылки на другие
  * гайды ведут на ту же языковую версию, если она есть; CTA событий ведут
- * на / или /?lang=<код>, CTA соцсети — на /social/ или /social/?lang=<код>.
+ * на демо и цены, CTA личных альбомов — в редактор (guide-pages.mjs).
  * Язык запоминается в localStorage/cookie; Worker 301 снимает ?lang= с URL.
  * Самостоятельные гайды (без английского оригинала): <lang>.json с "standalone": true —
  * пишутся под спрос конкретной страны/языка и есть только на этом языке
@@ -22,6 +22,7 @@
  * build.mjs вызывает этот скрипт после build-head.mjs (тот переписывает
  * <!-- seo --> и sitemap.xml, а блоки <!-- hreflang --> не трогает).
  */
+import { buildDirectories } from './guide-pages.mjs';
 import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -262,6 +263,7 @@ async function build() {
   }), '  <!-- /guides-i18n -->'].join('\n');
   sm = sm.replace('</urlset>', `${block}\n</urlset>`);
   await writeFile(smPath, sm);
+  await buildDirectories();
   console.log(`guides-i18n: ${urls.length} pages`);
 }
 

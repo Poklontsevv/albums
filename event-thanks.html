@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- seo -->
-<title>Event Album ready — Albums.ink</title>
-<meta name="description" content="Your Event Album is paid and ready — invite guests with the QR code.">
+<title>Event Album · PayPal — Albums.ink</title>
+<meta name="description" content="Check the status of your Event Album order.">
 <link rel="canonical" href="https://albums.ink/event-thanks.html">
 <meta name="robots" content="noindex,follow">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Albums.ink">
 <meta property="og:url" content="https://albums.ink/event-thanks.html">
-<meta property="og:title" content="Event Album ready — Albums.ink">
-<meta property="og:description" content="Your Event Album is paid and ready — invite guests with the QR code.">
+<meta property="og:title" content="Event Album · PayPal — Albums.ink">
+<meta property="og:description" content="Check the status of your Event Album order.">
 <meta property="og:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta property="og:image:secure_url" content="https://albums.ink/img/og/og-home.jpg">
 <meta property="og:image:type" content="image/jpeg">
@@ -20,69 +21,38 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Event Album ready — Albums.ink">
-<meta name="twitter:description" content="Your Event Album is paid and ready — invite guests with the QR code.">
+<meta name="twitter:title" content="Event Album · PayPal — Albums.ink">
+<meta name="twitter:description" content="Check the status of your Event Album order.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
 <!-- /seo -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; base-uri 'none'; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; object-src 'none'; form-action 'self'; base-uri 'none'">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<style>
-  :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#7A7265; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
-  .card{background:#fff;border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;padding:44px 36px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.06);}
-  .badge{width:64px;height:64px;margin:0 auto 22px;border-radius:50%;background:rgba(201,162,39,.1);display:flex;align-items:center;justify-content:center;}
-  .badge svg{width:32px;height:32px;stroke:var(--accent);fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
-  h1{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:0 0 12px;}
-  p{color:var(--soft);font-size:16px;margin:0 0 10px;}
-  .cta{display:inline-block;margin-top:24px;text-decoration:none;font-weight:700;font-size:15.5px;padding:12px 26px;border-radius:12px;background:var(--accent);color:#fff;}
-  .cta:hover{background:var(--accent-dark);}
-  .small{font-size:13.5px;margin-top:20px;}
-  .spin{width:34px;height:34px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;margin:6px auto 18px;animation:r 1s linear infinite;}
-  @keyframes r{to{transform:rotate(360deg)}}
-
-  /* редизайн: дисплейные заголовки серифом */
-  h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:0}
-</style>
+<link rel="stylesheet" href="/css/thanks.css?v=ink261220">
 </head>
 <body>
-  <div class="card">
-    <!-- пока идёт захват платежа -->
+  <main class="card" aria-live="polite">
     <div data-state="loading">
       <div class="spin"></div>
       <h1 data-i18n="et_wait_t">Finishing up…</h1>
       <p data-i18n="et_wait_d">We're confirming your payment. This takes a few seconds.</p>
     </div>
 
-    <!-- успех -->
     <div data-state="ok" hidden>
       <div class="badge"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></div>
       <h1 data-i18n="et_ok_t">Your Event Album is ready</h1>
       <p data-i18n="et_ok_d">Payment received. Your Event Album is ready — create your shared event and share the link or QR code with your guests.</p>
-      <a class="cta" href="event.html" data-i18n="et_ok_cta">Create the event</a>
+      <a class="cta" href="/event.html#create" data-i18n="et_ok_cta">Create the event</a>
     </div>
 
-    <!-- оплата прошла, но подтверждение задерживается -->
-    <div data-state="pending" hidden>
-      <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
-      <h1 data-i18n="et_slow_t">Payment received — almost there</h1>
-      <p data-i18n="et_slow_d">Your payment went through and your Event Album is being added to your account. If it isn't there in a minute, refresh this page.</p>
-      <a class="cta" href="event.html" data-i18n="et_slow_cta">Go to my events</a>
-    </div>
-
-    <!-- нет данных заказа/сессии -->
     <div data-state="manual" hidden>
-      <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 8v4m0 4h.01"/><circle cx="12" cy="12" r="9"/></svg></div>
+
       <h1 data-i18n="et_err_t">Couldn't confirm automatically</h1>
       <p data-i18n="et_err_d">If you completed the payment, sign in and open your events — your purchased album should be there. Otherwise write to us and we'll sort it out.</p>
-      <a class="cta" href="index.html" data-i18n="et_err_cta">Back to Albums</a>
-      <p class="small"><span data-i18n="et_help">Need help?</span> <a href="mailto:sales@albums.ink" style="color:var(--accent)">sales@albums.ink</a></p>
+      <a class="cta" href="/event.html" data-i18n="et_slow_cta">Go to my events</a>
+      <p class="small"><span data-i18n="et_help">Need help?</span> <a href="mailto:sales@albums.ink">sales@albums.ink</a></p>
     </div>
-  </div>
-  <script type="module" src="js/event-thanks.js"></script>
+  </main>
+  <script type="module" src="js/event-thanks.js?v=ink261220"></script>
 </body>
 </html>

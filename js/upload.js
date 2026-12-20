@@ -7,11 +7,11 @@
 //   HEIC  — конвертируется в браузере через WASM (libheif), статус «в обработке»;
 //   GIF   — заливается как есть (анимация сохраняется), превью — первый кадр;
 //   видео — пока как есть + постер; перекодирование в MP4 через WebCodecs — следующий шаг.
-import { sb, currentUser } from './sb.js';
-import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js';
-import { readCaptureDate } from './exif.js';
-import { t } from './i18n.js';
+import { sb, currentUser } from './sb.js?v=ink261220';
+import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261220';
+import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js?v=ink261220';
+import { readCaptureDate } from './exif.js?v=ink261220';
+import { t } from './i18n.js?v=ink261220';
 
 const MAX_EDGE = 2048;
 const MAX_EDGE_PRO = 3840;      // 4K по длинной стороне — возможность тарифа Pro
@@ -125,27 +125,25 @@ async function webpSupported() {
   return _webp;
 }
 
-let _heic = null;
-async function heicToJpeg(file) {
-  if (!_heic) _heic = import('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/+esm');
-  const mod = await _heic;
-  const convert = mod.default || mod;
-  const out = await convert({ blob: file, toType: 'image/jpeg', quality: 0.92 });
-  return Array.isArray(out) ? out[0] : out;
-}
-
-/** Декодирует файл в ImageBitmap с учётом EXIF-поворота (иначе фото с телефона лягут набок). */
+// Prefer native decoding. The fallback uses a separate, CSP-compatible
+// worker and returns a bitmap directly, avoiding an extra lossy JPEG pass.
 async function decode(file, onStage) {
-  let src = file;
-  if (isHeic(file)) {
-    onStage && onStage('converting');
-    try {
-      src = await heicToJpeg(file);
-    } catch (e) {
-      throw new Error(t('err_heic'));
-    }
-  }
-  return createImageBitmap(src, { imageOrientation: 'from-image' });
+  const options = { imageOrientation: 'from-image' };
+  if (!isHeic(file)) return createImageBitmap(file, options);
+  onStage?.('converting');
+  let timer;
+  try {
+    try { return await createImageBitmap(file, options); }
+    catch { /* common in Chromium and Firefox */ }
+    const fallback = import('./vendor/heic-to.js?v=ink261220')
+      .then(({ heicTo }) => heicTo({ blob: file, type: 'bitmap', options }));
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('timeout')), 45000);
+    });
+    return await Promise.race([fallback, timeout]);
+  } catch {
+    throw new Error(t('err_heic'));
+  } finally { clearTimeout(timer); }
 }
 
 /** Ужимает до maxEdge (никогда не увеличивает) и кодирует в WebP, если браузер умеет. */
@@ -226,7 +224,7 @@ export async function uploadMedia(file, onStage, opts = {}) {
   const user = currentUser();
   if (!user) throw new Error(t('err_signin_first'));
   const kind = kindOf(file);
-  if (!kind) throw new Error(t('err_unsupported', { name: file.name }));
+  if (!kind || !file.size || file.type === 'image/svg+xml') throw new Error(t('err_unsupported', { name: file.name }));
   const myPlan = await plan();
   const cap = limitFor(kind, myPlan);
   if (file.size > cap) {

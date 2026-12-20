@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/photo-diary/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/photo-diary/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>照片日记：真正能坚持下去的在线照片日记</h1>
 <p class="lead">文字日记很难坚持。照片日记就容易多了：每天一张照片，一行文字或几秒语音，几个月下来，就有了一份安静记录你生活的档案。很多人在找照片日记应用，但其实什么都不用装。本指南介绍如何免费在线写照片日记、容易坚持的形式、平淡日子里的灵感提示，以及如何在 Albums.ink 上私密地开始。</p>
+<aside class="guide-next"><a href="/editor.html?lang=zh-CN">免费创建相册 →</a><span>新相册默认仅自己可见。分享前可以调整查看权限。</span></aside>
 <h2>照片日记为什么有效</h2>
 <ul>
 <li><b>很快：</b>每天一分钟。</li>
@@ -119,7 +118,7 @@
 <div class="cta cta-big">
   <h2>免费开始写照片日记</h2>
   <p>相册、章节和语音备注不限数量，可设为“仅自己”。用 Google 登录。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费开始 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费开始 →</a>
 </div>
 <h2>平淡日子的灵感提示</h2>
 <ul>
@@ -167,7 +166,7 @@
 <div class="cta cta-big">
   <h2>今天就写下第一条</h2>
   <p>免费、私密的照片日记，有语音备注和按月章节。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费创建相册 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费创建相册 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -183,10 +182,10 @@
 <div class="cards">
   <a class="card" href="/zh-CN/guides/travel-diary-online/"><h2>旅行日记：用照片和声音记录的免费旅途日志</h2><p>免费在线写旅行日记：每天一篇，配照片、视频和语音备注，按天分章节，可设隐私并用链接分享。</p></a>
   <a class="card" href="/zh-CN/guides/digital-scrapbook/"><h2>电子手账：用照片、文字和声音做纪念册</h2><p>免费制作电子手账式纪念册：各类网站有何不同，如何用照片、语音备注和章节讲故事，以及页面创意。</p></a>
-  <a class="card" href="/zh-CN/guides/private-photo-sharing-for-couples/"><h2>情侣相册：属于你们故事的私密相册</h2><p>情侣相册：两人都能上传的共享相册，可设为“仅自己”，带语音备注和章节。免费，无需应用。</p></a>
+  <a class="card" href="/zh-CN/guides/private-photo-sharing-for-couples/"><h2>情侣相册：属于你们故事的私密相册</h2><p>把两部手机里的照片放进同一本情侣相册。邀请伴侣加入共享草稿，照片、视频和语音笔记就不会出现在动态中。</p></a>
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

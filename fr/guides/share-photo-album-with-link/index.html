@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Partager un album photo par lien avec Google Photos, iCloud et Albums.ink : confidentialité, aperçu, qui peut l’ouvrir et comment arrêter le partage.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment partager un album photo par lien ?","acceptedAnswer":{"@type":"Answer","text":"Créez un album, choisissez sa confidentialité, copiez le lien de partage et envoyez-le. Sur Albums.ink, le lien d'un album Public affiche un aperçu de la couverture dans les conversations."}},{"@type":"Question","name":"Toute personne disposant du lien peut-elle voir mon album ?","acceptedAnswer":{"@type":"Answer","text":"Seulement s'il est public. Sur Albums.ink, les albums réservés aux amis et les albums privés ne sont visibles que par vos amis ou par les personnes que vous ajoutez en exception."}},{"@type":"Question","name":"Puis-je partager un album avec des utilisateurs d'Android et d'iPhone ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Albums.ink fonctionne dans tous les navigateurs, donc le lien s'ouvre sur iPhone, Android et ordinateur."}},{"@type":"Question","name":"Puis-je arrêter le partage plus tard ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Passez l'album en privé, retirez des exceptions ou masquez des photos individuelles."}},{"@type":"Question","name":"Le partage d'albums par lien est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Les albums illimités et le partage par lien sont gratuits sur Albums.ink."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Comment partager un album photo par lien ?","acceptedAnswer":{"@type":"Answer","text":"Créez un album, choisissez sa confidentialité, copiez le lien de partage et envoyez-le. Sur Albums.ink, le lien d'un album Public affiche un aperçu de la couverture dans les conversations."}},{"@type":"Question","name":"Toute personne disposant du lien peut-elle voir mon album ?","acceptedAnswer":{"@type":"Answer","text":"Le lien ne modifie pas les droits d’accès. Tout le monde peut ouvrir un album public. Sinon, connectez-vous à un compte qui a déjà accès à l’album."}},{"@type":"Question","name":"Puis-je partager un album avec des utilisateurs d'Android et d'iPhone ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Albums.ink fonctionne dans tous les navigateurs, donc le lien s'ouvre sur iPhone, Android et ordinateur."}},{"@type":"Question","name":"Puis-je arrêter le partage plus tard ?","acceptedAnswer":{"@type":"Answer","text":"Avec « Moi seulement », seule la personne qui a créé l’album peut l’ouvrir. Même les collaborateurs perdent leur accès."}},{"@type":"Question","name":"Le partage d'albums par lien est-il gratuit ?","acceptedAnswer":{"@type":"Answer","text":"Oui. Les albums illimités et le partage par lien sont gratuits sur Albums.ink."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Partager un album photo par lien : gratuit, privé et facile à ouvrir","mainEntityOfPage":"https://albums.ink/fr/guides/share-photo-album-with-link/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"inLanguage":"fr"}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/share-photo-album-with-link/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/share-photo-album-with-link/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Guides</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/fr/guides/">Guides</a></nav>
 <article>
 <h1>Partager un album photo par lien : gratuit, privé et facile à ouvrir</h1>
 <p class="lead">Envoyer 80 photos une par une dans une conversation est lent, les compresse et les noie sous les messages. Partager un album photo par lien est plus propre : un seul message, et tout le monde voit l'album entier. Mais les liens soulèvent des questions. Qui peut l'ouvrir ? Affichera-t-il un bel aperçu ? Les gens peuvent-ils télécharger les photos ? Peut-on arrêter le partage plus tard ? Ce guide répond à ces questions pour les services les plus courants et montre comment fonctionne le partage par lien sur Albums.ink.</p>
+<aside class="guide-next"><a href="/editor.html?lang=fr">Créer un album gratuit →</a><span>Au départ, vous seul voyez l’album. Vous pouvez choisir qui y aura accès avant de le partager.</span></aside>
 <h2>Pourquoi partager un album par lien</h2>
 <ul>
 <li><b>Un seul message</b> au lieu de dizaines de pièces jointes.</li>
@@ -117,15 +116,15 @@
 <p>C'est la question la plus importante, et la réponse dépend des réglages de confidentialité :</p>
 <ul>
 <li><b>Album public :</b> toute personne disposant du lien peut le voir, sans connexion. Pour aimer, commenter ou l'enregistrer, il faut se connecter avec Google.</li>
-<li><b>Album réservé aux amis :</b> uniquement vos amis sur Albums.ink, plus les personnes ajoutées en exception.</li>
-<li><b>Album privé :</b> uniquement vous et les personnes précises que vous ajoutez en exception.</li>
+<li>Avec « Amis, sauf… », cochez les amis à qui vous souhaitez masquer l’album publié. Les collaborateurs invités conservent leur accès.</li>
+<li>Avec « Moi seulement », seule la personne qui a créé l’album peut l’ouvrir. Même les collaborateurs perdent leur accès.</li>
 <li><b>Visibilité par fichier :</b> dans n'importe quel album, certaines photos ou vidéos peuvent être masquées aux visiteurs.</li>
 </ul>
 <p>Vous pouvez donc envoyer le même lien dans un grand groupe de discussion tout en étant sûr que seules les bonnes personnes voient l'album.</p>
 <div class="cta cta-big">
   <h2>Partagez votre prochain album avec un seul lien</h2>
   <p>Albums gratuits et illimités avec aperçu de couverture et vraie confidentialité. Connexion avec Google.</p>
-  <a class="btn btn-big" href="/social/?lang=fr">Commencer gratuitement →</a>
+  <a class="btn btn-big" href="/editor.html?lang=fr">Commencer gratuitement →</a>
 </div>
 <h2>Soigner l'apparence d'un lien dans les conversations</h2>
 <ul>
@@ -138,7 +137,7 @@
 <h2>Peut-on télécharger les photos d'un album partagé ?</h2>
 <p>En tant que propriétaire, vous pouvez télécharger un album entier à tout moment. Partez du principe que tout ce qu'un visiteur voit à l'écran peut être enregistré par capture d'écran, quel que soit le service. Gardez les photos sensibles privées ou masquez-les avec la visibilité par fichier.</p>
 <h2>Comment arrêter le partage</h2>
-<p>Sur la plupart des services, vous pouvez désactiver le lien ou modifier la confidentialité de l'album. Sur Albums.ink, passez l'album en privé ou en amis seulement, ou retirez l'exception d'une personne. Les photos masquées le restent, même pour ceux qui peuvent ouvrir l'album.</p>
+<p>Le lien ne modifie pas les droits d’accès. Tout le monde peut ouvrir un album public. Sinon, connectez-vous à un compte qui a déjà accès à l’album.</p>
 <h2>Partage par lien ou photos envoyées dans une conversation</h2>
 <ul>
 <li>Les conversations sont instantanées, mais les photos y sont compressées, mêlées aux messages et perdues au changement de téléphone.</li>
@@ -170,14 +169,14 @@
 <div class="cta cta-big">
   <h2>Créez un album et copiez son lien</h2>
   <p>Gratuit, avec chapitres, notes vocales et aperçu de couverture.</p>
-  <a class="btn btn-big" href="/social/?lang=fr">Créer un album gratuit →</a>
+  <a class="btn btn-big" href="/editor.html?lang=fr">Créer un album gratuit →</a>
 </div>
 <section class="faq">
 <h2>Questions fréquentes</h2>
   <div><b>Comment partager un album photo par lien ?</b><p>Créez un album, choisissez sa confidentialité, copiez le lien de partage et envoyez-le. Sur Albums.ink, le lien d'un album Public affiche un aperçu de la couverture dans les conversations.</p></div>
-  <div><b>Toute personne disposant du lien peut-elle voir mon album ?</b><p>Seulement s'il est public. Sur Albums.ink, les albums réservés aux amis et les albums privés ne sont visibles que par vos amis ou par les personnes que vous ajoutez en exception.</p></div>
+  <div><b>Toute personne disposant du lien peut-elle voir mon album ?</b><p>Le lien ne modifie pas les droits d’accès. Tout le monde peut ouvrir un album public. Sinon, connectez-vous à un compte qui a déjà accès à l’album.</p></div>
   <div><b>Puis-je partager un album avec des utilisateurs d'Android et d'iPhone ?</b><p>Oui. Albums.ink fonctionne dans tous les navigateurs, donc le lien s'ouvre sur iPhone, Android et ordinateur.</p></div>
-  <div><b>Puis-je arrêter le partage plus tard ?</b><p>Oui. Passez l'album en privé, retirez des exceptions ou masquez des photos individuelles.</p></div>
+  <div><b>Puis-je arrêter le partage plus tard ?</b><p>Avec « Moi seulement », seule la personne qui a créé l’album peut l’ouvrir. Même les collaborateurs perdent leur accès.</p></div>
   <div><b>Le partage d'albums par lien est-il gratuit ?</b><p>Oui. Les albums illimités et le partage par lien sont gratuits sur Albums.ink.</p></div>
 </section>
 </article>
@@ -190,6 +189,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

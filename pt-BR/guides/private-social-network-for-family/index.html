@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="Uma rede social privada para a família: do que ela precisa, opções comparadas e como montar um espaço familiar gratuito com álbuns, feed, comentários e privacidade.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual é a melhor rede social privada para a família?","acceptedAnswer":{"@type":"Answer","text":"Procure compartilhamento só por convite, feed, comentários, álbuns e privacidade detalhada. O Albums.ink oferece tudo isso de graça na web."}},{"@type":"Question","name":"Os parentes precisam instalar um app?","acceptedAnswer":{"@type":"Answer","text":"Não. O Albums.ink é um site; os parentes entram com o Google no navegador."}},{"@type":"Question","name":"Posso manter as fotos das crianças longe de desconhecidos?","acceptedAnswer":{"@type":"Answer","text":"Sim. Use álbuns só para amigos ou privados, adicione exceções apenas para parentes de confiança e oculte fotos individuais se for preciso."}},{"@type":"Question","name":"Há algum custo?","acceptedAnswer":{"@type":"Answer","text":"Álbuns e publicações ilimitados são gratuitos, e os seus álbuns ficam guardados pelo tempo que você precisar. O Pro é opcional."}},{"@type":"Question","name":"Parentes em outros países podem usar?","acceptedAnswer":{"@type":"Answer","text":"Sim. Funciona em qualquer navegador e a interface está disponível em 12 idiomas."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Qual é a melhor rede social privada para a família?","acceptedAnswer":{"@type":"Answer","text":"Procure compartilhamento só por convite, feed, comentários, álbuns e privacidade detalhada. O Albums.ink oferece tudo isso de graça na web."}},{"@type":"Question","name":"Os parentes precisam instalar um app?","acceptedAnswer":{"@type":"Answer","text":"Não. O Albums.ink é um site; os parentes entram com o Google no navegador."}},{"@type":"Question","name":"Posso manter as fotos das crianças longe de desconhecidos?","acceptedAnswer":{"@type":"Answer","text":"Escolha “Amigos, exceto…” para ocultar um álbum publicado de alguns amigos. Marque quem não deve vê-lo. Os colaboradores convidados mantêm o acesso."}},{"@type":"Question","name":"Há algum custo?","acceptedAnswer":{"@type":"Answer","text":"Álbuns e publicações ilimitados são gratuitos, e os seus álbuns ficam guardados pelo tempo que você precisar. O Pro é opcional."}},{"@type":"Question","name":"Parentes em outros países podem usar?","acceptedAnswer":{"@type":"Answer","text":"Sim. Funciona em qualquer navegador e a interface está disponível em 12 idiomas."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Rede social privada para a família: um espaço gratuito só para as suas pessoas","mainEntityOfPage":"https://albums.ink/pt-BR/guides/private-social-network-for-family/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"inLanguage":"pt-BR"}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/private-social-network-for-family/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/private-social-network-for-family/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Guias</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/pt-BR/guides/">Guias</a></nav>
 <article>
 <h1>Rede social privada para a família: um espaço gratuito só para as suas pessoas</h1>
 <p class="lead">As famílias costumavam compartilhar novidades em grandes redes sociais e depois foram parar em uma dúzia de grupos de chat. Nenhum dos dois parece certo: as redes públicas mostram os seus filhos a desconhecidos e anunciantes, e os chats perdem tudo depois de uma semana. Uma rede social privada para a família fica no meio do caminho: um feed, comentários e curtidas como nas redes que você conhece, mas só para as pessoas que você convida, com as fotos guardadas em álbuns em vez de sumirem. Este guia explica o que uma rede familiar precisa ter, as opções e como montar uma de graça no Albums.ink.</p>
+<aside class="guide-next"><a href="/editor.html?lang=pt-BR">Criar álbum grátis →</a><span>O álbum começa privado. Você pode escolher quem vai vê-lo antes de compartilhar.</span></aside>
 <h2>O que uma rede social familiar deve fazer</h2>
 <ul>
 <li><b>Público só por convite.</b> Parentes e amigos próximos, mais ninguém.</li>
@@ -121,7 +120,7 @@
 <div class="cta cta-big">
   <h2>Comece a sua rede familiar de graça</h2>
   <p>Convide parentes, compartilhe álbuns e mantenha tudo privado. Entre com o Google.</p>
-  <a class="btn btn-big" href="/social/?lang=pt-BR">Começar de graça →</a>
+  <a class="btn btn-big" href="/editor.html?lang=pt-BR">Começar de graça →</a>
 </div>
 <h2>Montando tudo numa noite</h2>
 <ol>
@@ -134,7 +133,7 @@
 <li><b>Incentive os comentários.</b> Os primeiros comentários fazem os outros participarem.</li>
 </ol>
 <h2>Mantendo tudo privado</h2>
-<p>Os álbuns só para amigos são visíveis aos seus amigos no Albums.ink, exceto quem você excluir. Os álbuns privados são visíveis só para você e para as pessoas que você adicionar como exceção. Dentro de qualquer álbum, fotos e vídeos individuais podem ser ocultados. Isso permite compartilhar um álbum de aniversário com a família toda e guardar algumas fotos só para os pais.</p>
+<p>Com a opção “Só eu”, apenas quem criou o álbum pode abri-lo. Até os colaboradores perdem o acesso. Escolha “Amigos, exceto…” para ocultar um álbum publicado de alguns amigos. Marque quem não deve vê-lo. Os colaboradores convidados mantêm o acesso.</p>
 <h2>Trazendo os avós para o grupo</h2>
 <ul>
 <li>Sente-se com eles uma vez e entrem juntos pelo navegador do celular deles.</li>
@@ -168,13 +167,13 @@
 <div class="cta cta-big">
   <h2>Reúna a sua família em um só lugar</h2>
   <p>Álbuns, feed e comentários só para as pessoas que você escolher. Grátis para começar.</p>
-  <a class="btn btn-big" href="/social/?lang=pt-BR">Criar um álbum grátis →</a>
+  <a class="btn btn-big" href="/editor.html?lang=pt-BR">Criar um álbum grátis →</a>
 </div>
 <section class="faq">
 <h2>Perguntas frequentes</h2>
   <div><b>Qual é a melhor rede social privada para a família?</b><p>Procure compartilhamento só por convite, feed, comentários, álbuns e privacidade detalhada. O Albums.ink oferece tudo isso de graça na web.</p></div>
   <div><b>Os parentes precisam instalar um app?</b><p>Não. O Albums.ink é um site; os parentes entram com o Google no navegador.</p></div>
-  <div><b>Posso manter as fotos das crianças longe de desconhecidos?</b><p>Sim. Use álbuns só para amigos ou privados, adicione exceções apenas para parentes de confiança e oculte fotos individuais se for preciso.</p></div>
+  <div><b>Posso manter as fotos das crianças longe de desconhecidos?</b><p>Escolha “Amigos, exceto…” para ocultar um álbum publicado de alguns amigos. Marque quem não deve vê-lo. Os colaboradores convidados mantêm o acesso.</p></div>
   <div><b>Há algum custo?</b><p>Álbuns e publicações ilimitados são gratuitos, e os seus álbuns ficam guardados pelo tempo que você precisar. O Pro é opcional.</p></div>
   <div><b>Parentes em outros países podem usar?</b><p>Sim. Funciona em qualquer navegador e a interface está disponível em 12 idiomas.</p></div>
 </section>
@@ -188,6 +187,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

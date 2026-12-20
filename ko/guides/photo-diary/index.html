@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/photo-diary/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/photo-diary/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">가이드</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ko/guides/">가이드</a></nav>
 <article>
 <h1>사진 일기: 꾸준히 쓰게 되는 무료 온라인 사진 일기</h1>
 <p class="lead">글로 쓰는 일기는 꾸준히 쓰기 어렵습니다. 사진 일기는 더 쉽습니다. 하루 한 장의 사진, 한 줄의 글이나 몇 초의 목소리. 몇 달이 지나면 내 삶의 조용한 기록이 생깁니다. 사진 일기 앱을 찾는 사람이 많지만, 아무것도 설치할 필요가 없습니다. 이 가이드에서는 온라인 사진 일기를 무료로 쓰는 법, 오래가는 형식, 아무 일도 없는 것 같은 날을 위한 질문, 그리고 Albums.ink에서 비공개로 설정하는 법을 설명합니다.</p>
+<aside class="guide-next"><a href="/editor.html?lang=ko">무료 앨범 만들기 →</a><span>새 앨범은 나만 볼 수 있어요. 공유하기 전에 공개 범위를 변경할 수 있어요.</span></aside>
 <h2>사진 일기가 효과적인 이유</h2>
 <ul>
 <li><b>빠릅니다:</b> 하루 1분이면 됩니다.</li>
@@ -119,7 +118,7 @@
 <div class="cta cta-big">
   <h2>사진 일기를 무료로 시작하세요</h2>
   <p>앨범, 챕터, 음성 메모 무제한, 원하면 「나만」으로 설정 가능. Google로 로그인하세요.</p>
-  <a class="btn btn-big" href="/social/?lang=ko">무료로 시작하기 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ko">무료로 시작하기 →</a>
 </div>
 <h2>아무 일도 없는 날을 위한 질문</h2>
 <ul>
@@ -167,7 +166,7 @@
 <div class="cta cta-big">
   <h2>오늘을 첫 기록으로</h2>
   <p>음성 메모와 월별 챕터가 있는 무료 비공개 사진 일기.</p>
-  <a class="btn btn-big" href="/social/?lang=ko">무료 앨범 만들기 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ko">무료 앨범 만들기 →</a>
 </div>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
@@ -183,10 +182,10 @@
 <div class="cards">
   <a class="card" href="/ko/guides/travel-diary-online/"><h2>여행 일기: 사진과 목소리로 남기는 무료 여행 기록</h2><p>여행 일기를 온라인에서 무료로: 사진·영상·음성 메모가 있는 매일의 기록, 날짜별 챕터, 가족을 위한 공개 범위와 링크 공유.</p></a>
   <a class="card" href="/ko/guides/digital-scrapbook/"><h2>디지털 스크랩북: 사진, 글, 목소리로 만드는 기록</h2><p>디지털 스크랩북을 무료로: 스크랩북 사이트의 차이, 사진·음성 메모·챕터로 이야기를 만드는 방법과 페이지 아이디어.</p></a>
-  <a class="card" href="/ko/guides/private-photo-sharing-for-couples/"><h2>커플 사진 공유: 두 사람의 이야기를 위한 비공개 앨범</h2><p>커플 사진 공유는 둘이 함께 올리는 공유 앨범으로. 「나만」으로 설정할 수 있고, 음성 메모와 챕터까지. 무료이며 앱이 필요 없습니다.</p></a>
+  <a class="card" href="/ko/guides/private-photo-sharing-for-couples/"><h2>커플 사진 공유: 두 사람의 이야기를 위한 비공개 앨범</h2><p>두 사람의 휴대폰 사진을 한 앨범에 모아 보세요. 연인을 공동 초안에 초대하면 사진, 동영상, 음성 메모가 피드에 표시되지 않습니다.</p></a>
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

@@ -9,15 +9,16 @@
 // файлы можно забрать себе (guest_claim_start/finish) и, по желанию, подписать.
 // Зарегистрированный участник сам выбирает, как подписывать: своим именем или
 // анонимно (album_media.anon).
-import { sb, isAuthed, isGuest, currentUser, signInAnonymously, signIn, isNetworkError } from './sb.js';
+import { sb, isAuthed, isGuest, currentUser, signInAnonymously, signIn, isNetworkError } from './sb.js?v=ink261220';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t, thumbEl, dur, avatarImg,
   modal, rejectedBadge,
-} from './ui.js';
-import { uploadMedia } from './upload.js';
+} from './ui.js?v=ink261220';
+import { resumeInvitation } from './auth-return.js?v=ink261220';
+import { uploadMedia, kindOf } from './upload.js?v=ink261220';
 
 const app = $('#app');
-const token = new URLSearchParams(location.search).get('t');
+let token;
 
 const CLAIM_KEY = 'albumsClaim';        // {code, pub, ts, album} — переезд гостевых файлов после входа
 const AS_ANON_KEY = 'joinAsAnon';       // выбор подписи зарегистрированного участника
@@ -32,11 +33,10 @@ let satAlbumId = null; // альбом-спутник вызывающего (о
   // focused: гость пришёл по QR за одним делом — загрузить фото. Нижняя
   // панель ему только мешает (см. mountShell).
   await mountShell('home', { focused: true });
+  token = resumeInvitation();
   document.title = t('join_title') + ' — Albums';
 
   if (!token) { app.appendChild(emptyState(t('join_bad_link'), t('join_bad_link_text'))); return; }
-
-  await finishClaimIfAny();
 
   const { data, error } = await sb.rpc('album_invite_peek', { p_token: token });
   // Сеть и «плохая ссылка» — разные беды, и раньше обе показывались как
@@ -57,6 +57,7 @@ let satAlbumId = null; // альбом-спутник вызывающего (о
     return;
   }
   info = data;
+  await finishClaimIfAny();
   render();
 })();
 
@@ -65,12 +66,22 @@ let satAlbumId = null; // альбом-спутник вызывающего (о
  * предъявляем код и забираем файлы себе. Код одноразовый, попытка — тоже:
  * при ошибке ключ выбрасываем, чтобы не дёргать RPC на каждом заходе.
  */
+function rememberClaim(code, pub) {
+  try {
+    sessionStorage.setItem(CLAIM_KEY, JSON.stringify({ code, pub, ts: Date.now(), album: info.album_id }));
+    return true;
+  } catch { return false; }
+}
+
 async function finishClaimIfAny() {
   if (!isAuthed() || isGuest()) return;
   let saved = null;
-  try { saved = JSON.parse(localStorage.getItem(CLAIM_KEY) || 'null'); } catch (_) { /* мусор */ }
-  localStorage.removeItem(CLAIM_KEY);
-  if (!saved?.code || (Date.now() - (saved.ts || 0)) > 7 * 86400e3) return;
+  try {
+    saved = JSON.parse(sessionStorage.getItem(CLAIM_KEY) || localStorage.getItem(CLAIM_KEY) || 'null');
+    sessionStorage.removeItem(CLAIM_KEY);
+  } catch { /* invalid claim */ }
+  try { localStorage.removeItem(CLAIM_KEY); } catch { /* storage disabled */ }
+  if (!saved?.code || saved.album !== info.album_id || (Date.now() - (saved.ts || 0)) > 7 * 86400e3) return;
   const { data, error } = await sb.rpc('guest_claim_finish', {
     p_code: saved.code, p_public: !!saved.pub,
   });
@@ -105,38 +116,47 @@ async function render() {
     el('div', { class: 'join-owner', text: t('join_by', { name: info.owner_name || info.owner_username }) })));
   app.appendChild(hero);
 
-  // Слово автора: зачем гость здесь и что от него нужно. Автор мог ничего не
-  // написать — тогда объясняем сами, иначе страница выглядит как пустая форма.
+  // A host may leave a welcome note. Never tell guests that authentication
+  // is required when the invitation explicitly supports anonymous upload.
   const greet = (info.greeting || '').trim();
-  app.appendChild(el('div', { class: 'join-greet' },
+  if (greet) app.append(el('div', { class: 'join-greet' },
     el('div', { class: 'join-greet-by' },
       avatarImg(info.owner_avatar, info.owner_name, 28),
-      el('span', { text: greet ? (info.owner_name || info.owner_username) : 'Albums' })),
-    el('div', { text: greet || t('join_default_greeting') })));
+      el('span', { text: info.owner_name || info.owner_username })),
+    el('div', { text: greet })));
 
   if (!isAuthed()) {
     const guestBtn = el('button', { class: 'btn btn-primary', style: 'width:100%' }, t('join_guest_btn'));
+    const joinError = el('p', { role: 'alert', class: 'auth-error', hidden: true });
     guestBtn.onclick = async () => {
+      if (guestBtn.disabled) return;
       guestBtn.disabled = true;
+      joinError.hidden = true;
       try { await signInAnonymously(); location.reload(); }
-      catch (err) { toast(err.message || t('signin_failed')); guestBtn.disabled = false; }
+      catch (err) {
+        joinError.textContent = t(err?.status === 429 || err?.code === 'over_request_rate_limit'
+          ? 'guest_rate' : isNetworkError(err) ? 'net_error_text' : 'signin_failed');
+        joinError.hidden = false;
+        guestBtn.disabled = false;
+      }
     };
-    app.appendChild(el('div', { class: 'side-card', style: 'margin-top:24px;max-width:520px' },
-      el('p', { style: 'margin:0 0 16px;font-size:16.5px;line-height:1.6', text: t('join_choice_text') }),
-      guestBtn,
-      el('div', { class: 'muted', style: 'font-size:13.5px;line-height:1.5;margin:8px 0 14px', text: t('join_guest_hint') }),
+    app.append(el('section', { class: 'guest-choice' },
+      el('h2', {}, t('guest_start')),
+      el('p', {}, t('guest_no_account')),
+      guestBtn, joinError,
       el('button', {
-        class: 'btn btn-ghost', style: 'width:100%',
+        class: 'btn btn-ghost', type: 'button',
         onclick: () => showLogin(t('join_signin_reason')),
       }, t('sign_in')),
-      el('div', { class: 'muted', style: 'font-size:13.5px;line-height:1.5;margin-top:8px', text: t('join_signin_hint') })));
+      el('p', { class: 'muted', text: t('guest_signed') })));
     return;
   }
 
   // вход есть — принимаем приглашение (идемпотентно) и открываем загрузку
   const acc = await sb.rpc('album_invite_accept', { p_token: token });
   if (acc.error) {
-    app.appendChild(emptyState(t('join_unavailable'), acc.error.message));
+    app.appendChild(emptyState(t('join_unavailable'), isNetworkError(acc.error) ? t('net_error_text') : t('join_bad_link_text'),
+      el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry'))));
     return;
   }
 
@@ -145,15 +165,12 @@ async function render() {
 
   // Как подписывать файлы. Гость выбора не имеет: без аккаунта подпись ставить
   // не на кого — только анонимно (до переноса после входа).
-  let asAnon = isGuest() ? true : localStorage.getItem(AS_ANON_KEY) === '1';
+  const pendingKey = info.album_id + ':' + currentUser().id;
+  let asAnon = isGuest();
+  try { asAnon ||= localStorage.getItem(AS_ANON_KEY) === '1'; } catch { /* optional */ }
 
   if (isGuest()) {
-    panel.appendChild(el('div', { class: 'side-card', style: 'margin-bottom:18px' },
-      el('div', { style: 'font-size:15px;line-height:1.55', text: t('join_guest_banner') }),
-      el('button', {
-        class: 'btn btn-ghost btn-sm', style: 'margin-top:10px',
-        onclick: () => openClaimModal(),
-      }, t('sign_in'))));
+    panel.append(el('p', { class: 'guest-anon' }, t('join_guest_hint')));
   } else {
     const wrap = el('div', { class: 'vis-opts', style: 'margin-bottom:18px' });
     [[false, t('join_as_public'), t('join_as_public_d')], [true, t('join_as_anon'), t('join_as_anon_d')]]
@@ -162,7 +179,7 @@ async function render() {
           type: 'radio', name: 'joinas', checked: val === asAnon ? 'checked' : null,
           onchange: () => {
             asAnon = val;
-            localStorage.setItem(AS_ANON_KEY, val ? '1' : '0');
+            try { localStorage.setItem(AS_ANON_KEY, val ? '1' : '0'); } catch { /* optional */ }
             wrap.querySelectorAll('.vis-opt').forEach(n => n.classList.toggle('on', n.contains(input)));
           },
         });
@@ -178,22 +195,23 @@ async function render() {
     type: 'file', multiple: 'multiple', class: 'hide', accept: 'image/*,.heic,.heif,video/*',
     onchange: (e) => { addFiles([...e.currentTarget.files]); e.currentTarget.value = ''; },
   });
-  const drop = el('div', {
-    class: 'drop',
+  const drop = el('button', {
+    type: 'button', class: 'drop',
     onclick: () => fileInput.click(),
     ondragover: (e) => { e.preventDefault(); drop.classList.add('over'); },
     ondragleave: () => drop.classList.remove('over'),
     ondrop: (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); },
   },
-    el('div', { style: 'font-size:17px;font-weight:600', text: t('join_drop') }),
-    el('div', { style: 'font-size:14.5px;margin-top:6px', text: t('join_drop_hint') }));
+    el('span', { class: 'upload-plus' }, icon('plus', 24)),
+    el('strong', { text: t('join_drop') }),
+    el('span', { class: 'muted', text: t('join_drop_hint') }));
 
-  const status = el('div', { class: 'muted hide', style: 'margin-top:12px;font-size:14.5px' });
+  const status = el('div', { role: 'status', class: 'muted hide', style: 'margin-top:12px;font-size:14.5px' });
   const listHost = el('div', { style: 'margin-top:24px' });
 
   // После удачной пачки зона загрузки сменяется на «готово»: человек у стола
   // с QR-кодом должен понять, что дело сделано и страницу можно закрывать.
-  const done = el('div', { class: 'side-card hide', style: 'text-align:center' },
+  const done = el('div', { role: 'status', class: 'side-card hide', style: 'text-align:center' },
     el('div', { style: 'font-size:19px;font-weight:700', text: t('join_done_title') }),
     el('div', { class: 'muted', style: 'font-size:14.5px;margin-top:6px', text: t('join_done_text') }),
     el('button', {
@@ -205,7 +223,17 @@ async function render() {
   // либо ссылка на собственный альбом-спутник (вошедшему).
   const saveHost = el('div');
 
-  panel.append(fileInput, drop, done, saveHost, status, listHost);
+  // Accepting the invite grants access through can_view_album. An ordinary
+  // album link never includes the secret guest invitation.
+  const view = el('a', { class: 'btn btn-ghost guest-view', style: 'margin-top:14px',
+    href: '/album.html?id=' + encodeURIComponent(info.album_id),
+  }, t('ev_open_album'), ' →');
+  panel.append(fileInput, drop, done, view, status, saveHost, listHost);
+  if (isGuest()) {
+    panel.append(el('button', {
+      type: 'button', class: 'btn btn-ghost guest-claim', onclick: openClaimModal,
+    }, t('sign_in')));
+  }
   loadMine();
 
   async function loadMine() {
@@ -262,7 +290,7 @@ async function render() {
 
   // Незалитые файлы: на «Повторить» и для продолжения после перезагрузки.
   let failedFiles = [];
-  const retryMsg = el('div', { style: 'font-size:17px;font-weight:700' });
+  const retryMsg = el('div', { role: 'alert', style: 'font-size:17px;font-weight:700' });
   const retryCard = el('div', { class: 'side-card hide', style: 'text-align:center;margin-top:14px' },
     retryMsg,
     el('button', {
@@ -275,7 +303,7 @@ async function render() {
   addEventListener('beforeunload', (e) => { if (busy > 0) { e.preventDefault(); e.returnValue = ''; } });
 
   // Продолжить после перезагрузки: незалитое лежит в IndexedDB этого браузера.
-  pendingAll(token).then((rows) => {
+  pendingAll(pendingKey).then((rows) => {
     if (!rows.length) return;
     const card = el('div', { class: 'side-card', style: 'text-align:center;margin-bottom:14px' },
       el('div', { style: 'font-size:16px;font-weight:600', text: t('join_resume', { count: rows.length }) }));
@@ -286,18 +314,26 @@ async function render() {
       }, t('join_resume_btn')),
       el('button', {
         class: 'btn btn-ghost', style: 'margin-top:12px;margin-left:8px',
-        onclick: () => { card.remove(); pendingClear(token); },
+        onclick: () => { card.remove(); pendingClear(pendingKey); },
       }, t('join_resume_discard')));
     panel.insertBefore(card, drop);
   });
 
   async function addFiles(files) {
-    if (!files.length) return;
+    if (drop.disabled || !files.length) return;
+    drop.disabled = true;
+    view.hidden = true;
+    try { await processBatch(files); }
+    catch { toast(t('upload_failed')); }
+    finally { view.hidden = false; drop.disabled = false; busy = 0; status.classList.add('hide'); }
+  }
+
+  async function processBatch(files) {
     let ok = 0;
     const total = files.length;
     // Кладём пачку в IndexedDB до начала: перезагрузка не теряет файлы.
-    if (busy === 0) await pendingClear(token);
-    const keys = await pendingPut(token, files);
+    if (busy === 0) await pendingClear(pendingKey);
+    const keys = await pendingPut(pendingKey, files);
     // Хвост общей последовательности альбома: редактор держит позиции плотными
     // (0..n), гостевые файлы продолжают их. Один запрос до пачки, дальше
     // локальный инкремент. Если политика чтения не отдала чужих строк —
@@ -311,6 +347,9 @@ async function render() {
       status.classList.remove('hide');
       status.textContent = `${i + 1}/${total} · ` + t('join_uploading', { name: f.name });
       try {
+        if (!['photo', 'video'].includes(kindOf(f)) || !f.size || f.type === 'image/svg+xml') {
+          throw new Error(t('err_unsupported', { name: f.name }));
+        }
         const media = await uploadMedia(f, (stage, p) => {
           const pct = (stage === 'transcoding' && p) ? ` ${Math.round(p * 100)}%` : '';
           status.textContent = `${i + 1}/${total} · ${f.name} — ${t('stage_' + (stage === 'converting' ? 'heic' : stage === 'transcoding' ? 'video' : stage))}${pct}`;
@@ -342,7 +381,9 @@ async function render() {
       if (isGuest()) {
         // Ненавязчиво, карточкой, а не модалкой: загрузка уже удалась, вход —
         // предложение выгоды («сохраните и себе»), а не условие.
-        if (!sessionStorage.getItem(SAT_HIDE_KEY)) showSaveCard();
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem(SAT_HIDE_KEY) === '1'; } catch { /* optional */ }
+        if (!dismissed) showSaveCard();
       } else {
         // Вошедший участник: фото сразу доносятся в его альбом-спутник.
         syncSatellite(info.album_id).then(showSatLink);
@@ -378,9 +419,11 @@ async function render() {
       btn.disabled = true;
       const { data, error } = await sb.rpc('guest_claim_start');
       if (error || !data?.code) { toast(error?.message || t('claim_failed')); btn.disabled = false; return; }
-      localStorage.setItem(CLAIM_KEY, JSON.stringify({
-        code: data.code, pub: !anonCb.checked, ts: Date.now(), album: info.album_id,
-      }));
+      if (!rememberClaim(data.code, !anonCb.checked)) {
+          toast(t('claim_failed'));
+          btn.disabled = false;
+          return;
+        }
       go();
     };
     googleBtn.onclick = () => start(googleBtn, () =>
@@ -391,7 +434,7 @@ async function render() {
       el('button', {
         class: 'btn-icon', 'aria-label': t('not_now'),
         style: 'position:absolute;top:10px;right:10px',
-        onclick: () => { sessionStorage.setItem(SAT_HIDE_KEY, '1'); card.remove(); },
+        onclick: () => { try { sessionStorage.setItem(SAT_HIDE_KEY, '1'); } catch { /* optional */ } card.remove(); },
       }, '×'),
       el('div', { style: 'font-size:17px;font-weight:700', text: t('sat_banner_title') }),
       el('div', { class: 'muted', style: 'font-size:14.5px;line-height:1.55;margin:6px 0 14px', text: t('sat_banner_text') }),
@@ -414,9 +457,11 @@ async function render() {
         btn.disabled = true;
         const { data, error } = await sb.rpc('guest_claim_start');
         if (error || !data?.code) { toast(error?.message || t('claim_failed')); btn.disabled = false; return; }
-        localStorage.setItem(CLAIM_KEY, JSON.stringify({
-          code: data.code, pub: !anonCb.checked, ts: Date.now(), album: info.album_id,
-        }));
+        if (!rememberClaim(data.code, !anonCb.checked)) {
+          toast(t('claim_failed'));
+          btn.disabled = false;
+          return;
+        }
         close();
         go();
       };
@@ -456,18 +501,25 @@ async function tx(mode, fn) {
     const db = await idb();
     return await new Promise((res, rej) => {
       const x = db.transaction('pending', mode); const st = x.objectStore('pending');
-      const out = fn(st); x.oncomplete = () => res(out?.result ?? out); x.onerror = () => rej(x.error);
+      const out = fn(st); x.oncomplete = () => { db.close(); res(out?.result ?? out); };
+      x.onerror = x.onabort = () => { db.close(); rej(x.error); };
     });
   } catch (_) { return null; }   // приватный режим / нет места — просто без кеша
 }
 async function pendingPut(tok, files) {
-  const reqs = await tx('readwrite', st => files.map(f => st.add({ tok, file: f })));
+  const reqs = await tx('readwrite', st => files.map(f => st.add({ tok, file: f, expires: Date.now() + 86400000 })));
   return (reqs || []).map(r => r.result);
 }
 function pendingDel(k) { if (k != null) tx('readwrite', st => st.delete(k)); }
 async function pendingAll(tok) {
   const all = await tx('readonly', st => st.getAll());
-  return (all || []).filter(r => r.tok === tok);
+  const now = Date.now();
+  const expired = (all || []).filter(r => r.expires && r.expires < now);
+  if (expired.length) await tx('readwrite', st => expired.forEach(r => st.delete(r.k)));
+  // Recover unfinished uploads from the previous version on the original
+  // invitation only. New records use the event and signed-in guest ID.
+  return (all || []).filter(r => (!r.expires || r.expires >= now) &&
+    (r.tok === tok || (!r.expires && r.tok === token)));
 }
 async function pendingClear(tok) {
   const rows = await pendingAll(tok);

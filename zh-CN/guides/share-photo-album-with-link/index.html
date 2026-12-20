@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="如何在 Google 相册、iCloud 和 Albums.ink 用链接分享相册：隐私、预览、谁能打开链接以及如何停止分享。">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何用链接分享相册？","acceptedAnswer":{"@type":"Answer","text":"创建相册，选择隐私设置，复制分享链接并发送。在 Albums.ink 上，公开相册的链接在聊天中会显示封面预览。"}},{"@type":"Question","name":"任何拿到链接的人都能看到我的相册吗？","acceptedAnswer":{"@type":"Answer","text":"只有公开相册才是这样。Albums.ink 上的仅好友相册和私密相册，只有好友或你添加为例外的人才能看到。"}},{"@type":"Question","name":"可以把相册分享给 Android 和 iPhone 用户吗？","acceptedAnswer":{"@type":"Answer","text":"可以。Albums.ink 在任何浏览器中都能使用，所以链接在 iPhone、Android 和电脑上都能打开。"}},{"@type":"Question","name":"以后可以取消分享吗？","acceptedAnswer":{"@type":"Answer","text":"可以。把相册改为私密、移除例外，或隐藏单张照片。"}},{"@type":"Question","name":"用链接分享相册免费吗？","acceptedAnswer":{"@type":"Answer","text":"免费。在 Albums.ink 上，不限数量的相册和链接分享都是免费的。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何用链接分享相册？","acceptedAnswer":{"@type":"Answer","text":"创建相册，选择隐私设置，复制分享链接并发送。在 Albums.ink 上，公开相册的链接在聊天中会显示封面预览。"}},{"@type":"Question","name":"任何拿到链接的人都能看到我的相册吗？","acceptedAnswer":{"@type":"Answer","text":"链接不会改变访问权限。公开相册人人可看。其他相册需要使用已有权限的账号登录。"}},{"@type":"Question","name":"可以把相册分享给 Android 和 iPhone 用户吗？","acceptedAnswer":{"@type":"Answer","text":"可以。Albums.ink 在任何浏览器中都能使用，所以链接在 iPhone、Android 和电脑上都能打开。"}},{"@type":"Question","name":"以后可以取消分享吗？","acceptedAnswer":{"@type":"Answer","text":"选择“仅自己”后，只有创建者能打开相册，协作者也将失去访问权限。"}},{"@type":"Question","name":"用链接分享相册免费吗？","acceptedAnswer":{"@type":"Answer","text":"免费。在 Albums.ink 上，不限数量的相册和链接分享都是免费的。"}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"如何用链接分享相册：免费、私密、易打开","mainEntityOfPage":"https://albums.ink/zh-CN/guides/share-photo-album-with-link/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"inLanguage":"zh-CN"}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/share-photo-album-with-link/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/share-photo-album-with-link/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>如何用链接分享相册：免费、私密、易打开</h1>
 <p class="lead">在聊天里一张张发 80 张照片，既慢又会压缩画质，还会被消息淹没。用链接分享相册要清爽得多：一条消息，大家就能看到整本相册。但链接也带来一些问题：谁能打开？预览好不好看？别人能下载照片吗？以后能取消分享吗？本指南针对最常用的服务一一解答，并介绍 Albums.ink 上的链接分享是怎么回事。</p>
+<aside class="guide-next"><a href="/editor.html?lang=zh-CN">免费创建相册 →</a><span>新相册默认仅自己可见。分享前可以调整查看权限。</span></aside>
 <h2>为什么用链接分享相册</h2>
 <ul>
 <li><b>一条消息</b>代替几十个附件。</li>
@@ -117,15 +116,15 @@
 <p>这是最重要的问题，答案取决于隐私设置：</p>
 <ul>
 <li><b>公开相册：</b>任何拿到链接的人都能查看，无需登录。点赞、评论或收藏需要用 Google 登录。</li>
-<li><b>仅好友相册：</b>只有你在 Albums.ink 上的好友，以及你添加为例外的人。</li>
-<li><b>私密相册：</b>只有你和你添加为例外的特定的人。</li>
+<li>如需对部分好友隐藏已发布的相册，请选择“好友，但排除…”，再勾选不应看到相册的人。受邀的协作者仍可查看。</li>
+<li>选择“仅自己”后，只有创建者能打开相册，协作者也将失去访问权限。</li>
 <li><b>按文件设置可见范围：</b>在任何相册里，都可以对观看者隐藏单张照片或单段视频。</li>
 </ul>
 <p>所以，你可以把同一个链接发到一个大群里，同时确保只有该看的人能看到相册。</p>
 <div class="cta cta-big">
   <h2>下一本相册，一个链接就能分享</h2>
   <p>免费、不限数量的相册，带封面预览和真正的隐私。用 Google 登录。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费开始 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费开始 →</a>
 </div>
 <h2>让链接在聊天里更好看</h2>
 <ul>
@@ -138,7 +137,7 @@
 <h2>别人能从共享相册下载照片吗？</h2>
 <p>作为相册主人，你可以随时下载整本相册。无论用哪个服务，都要默认观看者在屏幕上看到的东西都可能被截图保存。敏感照片请设为私密，或用按文件可见范围隐藏起来。</p>
 <h2>如何取消分享</h2>
-<p>大多数服务都可以关闭链接或修改相册的隐私设置。在 Albums.ink 上，把相册改为私密或仅好友，或者移除某个人的例外即可。隐藏的照片即使对能打开相册的人也依然是隐藏的。</p>
+<p>链接不会改变访问权限。公开相册人人可看。其他相册需要使用已有权限的账号登录。</p>
 <h2>链接分享与在聊天里发照片</h2>
 <ul>
 <li>聊天很即时，但照片会被压缩、和消息混在一起，换手机时还会丢失。</li>
@@ -170,14 +169,14 @@
 <div class="cta cta-big">
   <h2>创建相册并复制链接</h2>
   <p>免费，带章节、语音备注和封面预览。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费创建相册 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费创建相册 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
   <div><b>如何用链接分享相册？</b><p>创建相册，选择隐私设置，复制分享链接并发送。在 Albums.ink 上，公开相册的链接在聊天中会显示封面预览。</p></div>
-  <div><b>任何拿到链接的人都能看到我的相册吗？</b><p>只有公开相册才是这样。Albums.ink 上的仅好友相册和私密相册，只有好友或你添加为例外的人才能看到。</p></div>
+  <div><b>任何拿到链接的人都能看到我的相册吗？</b><p>链接不会改变访问权限。公开相册人人可看。其他相册需要使用已有权限的账号登录。</p></div>
   <div><b>可以把相册分享给 Android 和 iPhone 用户吗？</b><p>可以。Albums.ink 在任何浏览器中都能使用，所以链接在 iPhone、Android 和电脑上都能打开。</p></div>
-  <div><b>以后可以取消分享吗？</b><p>可以。把相册改为私密、移除例外，或隐藏单张照片。</p></div>
+  <div><b>以后可以取消分享吗？</b><p>选择“仅自己”后，只有创建者能打开相册，协作者也将失去访问权限。</p></div>
   <div><b>用链接分享相册免费吗？</b><p>免费。在 Albums.ink 上，不限数量的相册和链接分享都是免费的。</p></div>
 </section>
 </article>
@@ -190,6 +189,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

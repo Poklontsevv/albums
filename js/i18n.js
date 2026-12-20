@@ -8,8 +8,8 @@
 // Даты и числа не переводим вручную: Intl.RelativeTimeFormat и NumberFormat
 // сами дают «3 дня назад», «3 days ago», «3日前» и 24K / 2.4万.
 
-import EN from './i18n/en.js';
-import { captureFirstTouch } from './first-touch.js'; // сам вызывает capture при загрузке; импорт — чтобы запускалось на всех страницах
+import EN from './i18n/en.js?v=ink261220';
+import { captureFirstTouch } from './first-touch.js?v=ink261220'; // сам вызывает capture при загрузке; импорт — чтобы запускалось на всех страницах
 void captureFirstTouch;
 
 export const LANGS = {
@@ -44,30 +44,37 @@ function langFromCookie() {
   try {
     const m = document.cookie.match(/(?:^|; )albums_lang=([^;]*)/);
     const v = m && decodeURIComponent(m[1]);
-    return v && LANGS[v] ? v : null;
+    return v && Object.hasOwn(LANGS, v) ? v : null;
   } catch (_) { return null; }
 }
 
 /** Выбор пользователя, иначе язык браузера, иначе английский. */
 export function detectLang() { return detect(); }
 function detect() {
+  // The static guide is written in a specific language. Don't let a stale
+  // cookie give a Portuguese article a German header and English actions.
+  if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(location.pathname)) {
+    const guide = document.documentElement.lang;
+    if (Object.hasOwn(LANGS, guide)) { persistLang(guide); return guide; }
+  }
   // ?lang=de в ссылке (CTA гайдов и старые URL до 301 воркера) — выбор и запоминаем.
   try {
     const q = new URLSearchParams(location.search).get('lang');
-    if (q && LANGS[q]) { persistLang(q); return q; }
+    if (q && Object.hasOwn(LANGS, q)) { persistLang(q); return q; }
   } catch (_) { /* без location — дальше по порядку */ }
   // Cookie ставит Worker при 301 /?lang=xx и /social/?lang=xx на чистый URL.
   const cookie = langFromCookie();
   if (cookie) { persistLang(cookie); return cookie; }
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (saved && LANGS[saved]) return saved;
+  let saved;
+  try { saved = localStorage.getItem(STORAGE_KEY); } catch { /* storage disabled */ }
+  if (saved && Object.hasOwn(LANGS, saved)) return saved;
   // Страница на конкретном языке (/de/guides/…): шапка и подвал на нём же.
   // Запоминаем, только если выбора ещё не было — иначе не перебиваем язык из переключателя.
   const page = document.documentElement.getAttribute('data-lang');
-  if (page && LANGS[page]) { persistLang(page); return page; }
+  if (page && Object.hasOwn(LANGS, page)) { persistLang(page); return page; }
   for (const raw of (navigator.languages || [navigator.language || 'en'])) {
     const l = String(raw);
-    if (LANGS[l]) return l;
+    if (Object.hasOwn(LANGS, l)) return l;
     const base = l.split('-')[0].toLowerCase();
     if (base === 'zh') return 'zh-CN';
     const hit = Object.keys(LANGS).find(k => k.split('-')[0] === base);
@@ -83,7 +90,7 @@ async function doInit() {
   lang = detect();
   if (lang !== 'en') {
     try {
-      const mod = await import(`./i18n/${lang}.js`);
+      const mod = await import(`./i18n/${lang}.js?v=ink261220`);
       dict = { ...EN, ...(mod.default || {}) };   // недостающие ключи падают в английский
     } catch (_) {
       lang = 'en'; dict = EN;
@@ -97,9 +104,19 @@ async function doInit() {
 export function currentLang() { return lang; }
 
 export function setLang(l) {
-  if (!LANGS[l] || l === lang) return;
+  if (!Object.hasOwn(LANGS, l) || l === lang) return;
   persistLang(l);
-  location.reload();
+  if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(location.pathname)) {
+    const alt = document.querySelector('link[rel="alternate"][hreflang="' + l + '"]');
+    const path = alt ? new URL(alt.href).pathname : (l === 'en' ? '' : '/' + l) + '/guides/';
+    if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(path)) {
+      location.assign(path);
+      return;
+    }
+  }
+  const url = new URL(location.href);
+  url.searchParams.set('lang', l);
+  location.replace(url.href);
 }
 
 /**

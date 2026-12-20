@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/qr-code-for-photo-sharing/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/qr-code-for-photo-sharing/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>照片分享二维码：如何制作让宾客上传照片的二维码</h1>
 <p class="lead">照片分享二维码可以让活动现场的任何人扫描打印好的二维码，把照片上传到同一个共享相册。这是收集婚礼、派对、家庭聚会或公司活动照片最简单的方法——前提是设置得当。本指南讲解如何制作二维码，对比免费方案和专用的活动相册，并列出让宾客不愿上传的常见错误。</p>
+<aside class="guide-next"><a href="/?lang=zh-CN#demo">看看二维码相册怎么用 →</a><span>免费体验，无需注册。</span></aside>
 <h2>什么是照片分享二维码？</h2>
 <p>二维码是一种方形条码，里面存着一小段文字，通常是网址。照片分享二维码存的是上传页面的地址。宾客用手机相机对准它，手机会提示打开该页面，宾客挑选照片和视频后上传。</p>
 <p>由此可以得出两点：</p>
@@ -135,7 +134,7 @@
 <div class="cta cta-big">
   <h2>获取现成的照片分享二维码</h2>
   <p>创建一个活动相册，立刻下载可打印的二维码指示牌。宾客用任何手机浏览器上传——无需应用，无需注册。</p>
-  <a class="btn btn-big" href="https://albums.ink/">创建二维码相册 →</a>
+  <a class="btn btn-big" href="/?lang=zh-CN#demo">体验演示 →</a>
 </div>
 <h2>免费还是付费：该选哪个？</h2>
 <div class="tbl"><table><tr><th>需求</th><th>免费生成器 + 文件夹</th><th>活动相册</th></tr><tr><td>宾客无需账号</td><td>取决于服务</td><td>是</td></tr><tr><td>iPhone和安卓都能用</td><td>视情况而定</td><td>是</td></tr><tr><td>二维码持续有效</td><td>仅静态码</td><td>是，只要相册存在</td></tr><tr><td>照片显示前先审核</td><td>否</td><td>是</td></tr><tr><td>在屏幕上幻灯片播放</td><td>否</td><td>是</td></tr><tr><td>费用</td><td>0美元</td><td>每场活动一次性</td></tr></table></div>
@@ -192,7 +191,7 @@
 <div class="cta cta-big">
   <h2>现在就制作你的照片分享二维码</h2>
   <p>一个相册，一个二维码，收齐每位宾客的照片和视频。每场活动一次性付费，起价39.99美元；宾客无需付费。</p>
-  <a class="btn btn-big" href="https://albums.ink/">立即创建你的二维码相册 →</a>
+  <a class="btn btn-big" href="/?lang=zh-CN#buy">查看价格 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -212,6 +211,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

@@ -8,10 +8,10 @@
 //
 // QR всегда тёмный на белой карточке с полем 4 модуля и коррекцией H — какие
 // бы цвета ни выбрал хозяин, код остаётся контрастным и читается.
-import { sb } from './sb.js';
-import { el, clear, toast, t, modal, signUrls, freshSignedUrl } from './ui.js';
-import { qrSvg } from './qr.js';
-import { uploadMedia } from './upload.js';
+import { sb } from './sb.js?v=ink261220';
+import { el, clear, toast, t, modal, signUrls, freshSignedUrl } from './ui.js?v=ink261220';
+import { qrSvg } from './qr.js?v=ink261220';
+import { uploadMedia } from './upload.js?v=ink261220';
 
 const MM = 96 / 25.4;
 // Табличка — ровно лист A4 в CSS-пикселях: фон дизайна печатается в край
@@ -276,10 +276,18 @@ export async function loadSign(albumId) {
 export async function saveSign(albumId, cfg) {
   const clean = normalize(cfg);
   const { error } = await sb.from('albums').update({ event_sign: clean }).eq('id', albumId);
-  if (!error) { localStorage.removeItem(LS_KEY(albumId)); return { ok: true, local: false }; }
+  if (!error) {
+    try { localStorage.removeItem(LS_KEY(albumId)); } catch { /* already saved remotely */ }
+    return { ok: true, local: false };
+  }
   // Колонки ещё нет (миграция не применена) — держим на устройстве.
   const missing = /event_sign|column|schema cache/i.test(error.message || '') || error.code === '42703' || error.code === 'PGRST204';
-  if (missing) { localStorage.setItem(LS_KEY(albumId), JSON.stringify(clean)); return { ok: true, local: true }; }
+  if (missing) {
+    try {
+      localStorage.setItem(LS_KEY(albumId), JSON.stringify(clean));
+      return { ok: true, local: true };
+    } catch { return { ok: false }; }
+  }
   return { ok: false, error };
 }
 
@@ -664,48 +672,76 @@ const loadScript = (src) => new Promise((res, rej) => {
   document.head.appendChild(s);
 });
 
-/**
- * CSS @font-face только под текст таблички: Google Fonts с &text= отдаёт по
- * одному маленькому файлу на начертание — даже для китайского или японского.
- * Семейства берём из шрифтов дизайна и ссылок Google Fonts на странице.
- */
-async function signFontCss(sign) {
-  const params = new Map();
-  for (const f of Object.values(FONTS)) params.set(f.fam, f.q);
-  document.querySelectorAll('link[href*="fonts.googleapis.com/css"]').forEach((l) => {
-    try { new URL(l.href).searchParams.getAll('family').forEach((q) => params.set(q.split(':')[0].replace(/\+/g, ' '), q)); } catch (_) { /* мимо */ }
+// Keep the name, message and their list of characters on this device. Fetch
+// only a family stylesheet and select its relevant Unicode ranges locally.
+// Embedding every subset of a Japanese or Korean font can exhaust mobile RAM.
+function containsText(range, points) {
+  if (!range) return true;
+  return range.split(',').some(part => {
+    const m = /^U\+([\da-f?]{1,6})(?:-([\da-f]{1,6}))?$/i.exec(part.trim());
+    if (!m) return false;
+    const start = parseInt(m[1].replaceAll('?', '0'), 16);
+    const end = parseInt(m[2] || m[1].replaceAll('?', 'F'), 16);
+    return points.some(n => start <= n && n <= end);
   });
+}
+
+async function signFontCss(sign) {
+  const params = new Map(Object.values(FONTS).map(f => [f.fam, f.q]));
   const used = new Set();
-  [sign, ...sign.querySelectorAll('*')].forEach((n) => {
-    getComputedStyle(n).fontFamily.split(',').forEach((x) => { const name = x.trim().replace(/^["']|["']$/g, ''); if (params.has(name)) used.add(name); });
+  [sign, ...sign.querySelectorAll('*')].forEach(n => {
+    getComputedStyle(n).fontFamily.split(',').forEach(x => {
+      const name = x.trim().replace(/^["']|["']$/g, '');
+      if (params.has(name)) used.add(name);
+    });
   });
   if (!used.size) return '';
   const raw = sign.textContent + 'albums.ink';
-  const text = Array.from(new Set(Array.from(raw + raw.toUpperCase() + raw.toLowerCase()))).filter(ch => ch.trim()).join('') + ' ';
-  const qs = [...used].map((n) => 'family=' + params.get(n).replace(/ /g, '+')).join('&');
-  const r = await fetch(`https://fonts.googleapis.com/css2?${qs}&text=${encodeURIComponent(text)}&display=block`);
-  if (!r.ok) throw new Error('fonts css ' + r.status);
-  let css = await r.text();
-  // Шрифты — внутрь CSS как data: URL. SVG-картинка, в которой рисуется снимок,
-  // внешние файлы не грузит; modern-screenshot с готовым cssText их не встраивает
-  // сам — без этого PNG/PDF уходили в системный шрифт (Comic Sans у «cursive» на Windows).
-  const urls = [...new Set([...css.matchAll(/url\((https:\/\/fonts\.gstatic\.com\/[^)]+)\)/g)].map(m => m[1]))];
-  const data = await Promise.all(urls.map(async (u) => {
-    for (let i = 0; i < 2; i++) {
-      try {
-        const fr = await fetch(u, { mode: 'cors', cache: 'no-store', credentials: 'omit' });
-        if (!fr.ok) throw new Error('HTTP ' + fr.status);
-        const b = await fr.arrayBuffer();
-        let bin = ''; const a = new Uint8Array(b);
-        for (let j = 0; j < a.length; j += 0x8000) bin += String.fromCharCode.apply(null, a.subarray(j, j + 0x8000));
-        return 'data:font/woff2;base64,' + btoa(bin);
-      } catch (e) { if (i) throw e; }
+  const points = Array.from(new Set(raw + raw.toUpperCase() + raw.toLowerCase()), ch => ch.codePointAt(0));
+  const qs = [...used].map(n => 'family=' + params.get(n)).join('&');
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 12000);
+  const options = { mode: 'cors', referrerPolicy:'no-referrer', redirect:'error', credentials: 'omit', signal: abort.signal };
+  try {
+    const r = await fetch(`https://fonts.googleapis.com/css2?${qs}&display=swap`, options);
+    if (!r.ok) return '';
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(await r.text());
+    const faces = [];
+    const sources = new Set();
+    for (const rule of sheet.cssRules) {
+      if (rule.type !== CSSRule.FONT_FACE_RULE) continue;
+      const style = rule.style;
+      const family = style.getPropertyValue('font-family').replace(/^["']|["']$/g, '');
+      if (!used.has(family)) continue;
+      const range = style.getPropertyValue('unicode-range');
+      if (!containsText(range, points)) continue;
+      const url = style.getPropertyValue('src').match(/url\(["']?(https:\/\/fonts\.gstatic\.com\/[^"')\s]+)/)?.[1];
+      if (!url) continue;
+      sources.add(url);
+      const weight = style.getPropertyValue('font-weight') || '400';
+      faces.push({url, family, weight, range});
     }
-  }));
-  urls.forEach((u, i) => { css = css.split(u).join(data[i]); });
-  // и в самом документе: раскладка и проверка document.fonts — тем же начертанием
-  await Promise.all([...used].map((fam) => document.fonts.load(`400 40px "${fam}"`, text).catch(() => null)));
-  return css;
+    if (sources.size > 96) return '';
+    const fonts = new Map();
+    let bytes = 0;
+    await Promise.all([...sources].map(async url => {
+      const file = await fetch(url, options);
+      if (!file.ok) return;
+      const a = new Uint8Array(await file.arrayBuffer());
+      bytes += a.byteLength;
+      if (bytes > 6 * 1024 * 1024) { abort.abort(); return; }
+      let bin = '';
+      for (let j = 0; j < a.length; j += 0x8000) bin += String.fromCharCode(...a.subarray(j, j + 0x8000));
+      fonts.set(url, 'data:font/woff2;base64,' + btoa(bin));
+    }));
+    return faces.filter(f => fonts.has(f.url)).map(f =>
+      `@font-face{font-family:"${f.family}";font-weight:${f.weight};src:url(${fonts.get(f.url)});${f.range ? 'unicode-range:' + f.range : ''}}`
+    ).join('\n');
+  } catch {
+    // A blocked web font must not prevent downloading a working QR sign.
+    return '';
+  } finally { clearTimeout(timer); abort.abort(); }
 }
 
 /**
@@ -771,12 +807,12 @@ export async function exportSign(cfgIn, info, fmt) {
       if (!img) throw Object.assign(new Error('banner'), { banner: true });
       try { await inlineImg(img, cfg.photo); } catch (e) { throw Object.assign(e, { banner: true }); }
     }
-    // Шрифты обязательны: без них файл вышел бы другим шрифтом и с другой раскладкой
+    // Embed the selected typeface when available, with system fonts offline.
     const cssText = await signFontCss(sign);
-    const { domToCanvas } = await import('./vendor/modern-screenshot.js');
-    const px = cfg.orient === 'v' ? 2480 : 3508;
+    const { domToCanvas } = await import('./vendor/modern-screenshot.js?v=ink261220');
+    const scale = 3508 / Math.max(W, H); // floor(short side × scale) = 2480
     const canvas = await domToCanvas(sign, {
-      width: W, height: H, scale: px / W, backgroundColor: (cfg.colors || DESIGNS[cfg.design]).bg,
+      width: W, height: H, scale, backgroundColor: (cfg.colors || DESIGNS[cfg.design]).bg,
       font: cssText ? { cssText } : false, timeout: 20000,
       style: { transform: 'none' },
       onCloneEachNode: freeTextBoxes,
@@ -816,19 +852,6 @@ function vectorQr(pdf, sign, k) {
       pdf.rect(x0 + x * m, y0 + y * m, w * m + 0.002, m + 0.002, 'F');
       x += w - 1;
     }
-  }
-  const plate = svg.querySelector('rect[rx]'), txt = svg.querySelector('text');
-  if (plate && txt) {
-    const a = (n, at) => +n.getAttribute(at);
-    pdf.setDrawColor(20, 20, 20); pdf.setLineWidth(a(plate, 'stroke-width') * m); pdf.setFillColor(255, 255, 255);
-    const rr = a(plate, 'rx') * m;
-    pdf.roundedRect(x0 + a(plate, 'x') * m, y0 + a(plate, 'y') * m, a(plate, 'width') * m, a(plate, 'height') * m, rr, rr, 'FD');
-    pdf.setFont('helvetica', 'bold'); pdf.setTextColor(20, 20, 20);
-    const want = a(txt, 'textLength') * m, fs = a(txt, 'font-size') * m / 0.3528;
-    pdf.setFontSize(fs);
-    const w0 = pdf.getTextWidth(txt.textContent);
-    pdf.setFontSize(fs * Math.min(1.25, want / w0));
-    pdf.text(txt.textContent, x0 + a(txt, 'x') * m, y0 + a(txt, 'y') * m, { align: 'center', baseline: 'middle' });
   }
 }
 

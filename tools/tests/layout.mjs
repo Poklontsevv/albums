@@ -1,0 +1,81 @@
+// Local, authenticated screens use fixture data. Also exercise native dialogs.
+import { runSuite } from './browser-env.mjs';
+import AxeBuilder from '@axe-core/playwright';
+import assert from 'node:assert/strict';
+import { LANGS } from '../../js/i18n.js';
+
+const axe = async (page, name) => {
+  const {violations} = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa']).analyze();
+  for (const v of violations) {
+    console.log('axe', name, v.id, v.nodes.length,
+      v.nodes.slice(0,3).map(n => n.target.join(' ')).join(' / '), v.nodes[0].failureSummary.replace(/\s+/g,' ').slice(0,220));
+  }
+  return violations.length;
+};
+
+async function measure(p, lang, name) {
+  const issues = [];
+  for (const width of [320,390,768,1024,1440]) {
+    await p.setViewportSize({width,height:width < 500 ? 760 : 900});
+    const result = await p.evaluate(async () => {
+      // Chromium acknowledges viewport changes before it has painted the
+      // new media queries. Measure a completed frame, including local fonts.
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      await document.fonts.ready;
+      const doc = document.documentElement;
+      const fails = [];
+      if (doc.scrollWidth > window.innerWidth+1) fails.push('overflow ' + doc.scrollWidth);
+      for (const el of document.querySelectorAll('dialog[open], header, .tier, .directory-filter, button, .compact-header a, .action, .price, .editor-actions, .start-option, .pay-primary')) {
+        const rect = el.getBoundingClientRect();
+        if (!rect.width || el.hidden) continue;
+        if (el.scrollWidth > el.clientWidth + 4 && el.clientWidth > 8) {
+          fails.push(el.tagName + '.' + el.className + ' (' + el.scrollWidth + '>' + el.clientWidth + ')');
+        }
+        if (el.closest('header, dialog[open]') && (rect.right > window.innerWidth + 1 || rect.left < -1)) fails.push('offscreen ' + el.className);
+      }
+      for (const el of document.querySelectorAll('[data-i18n]')) {
+        if (el.textContent === el.dataset.i18n || /\{\w+\}/.test(el.textContent)) fails.push(el.dataset.i18n);
+      }
+      return {lang:doc.lang, fails};
+    });
+    if (result.lang !== lang) issues.push('lang ' + result.lang);
+    if (result.fails.length) issues.push(width + ': ' + result.fails.slice(0,4).join(', '));
+  }
+  if (issues.length) console.log('layout',lang,name,issues.join(' / '));
+  return issues.length;
+}
+
+await runSuite(async check => {
+  for (const lang of Object.keys(LANGS)) {
+    const prefix = lang === 'en' ? '' : '/' + lang;
+    await check('layout ' + lang, {locale:lang,user:'owner',draft:true,paid:true}, async ({p,go}) => {
+      let issues = 0;
+      for (const [path,selector] of [
+        ['/', '#owned:visible'], ['/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
+        ['/event.html','#create-event'], ['/event.html#create','.event-create-form'],
+        ['/start.html','.album-link'], ['/editor.html','#finish-album:enabled'], ['/join.html?t=test','.drop'],
+        [prefix + '/guides/','.compact-header'], [prefix + '/guides/qr-code-for-photo-sharing/','.compact-header'],
+      ]) {
+        await go(path);
+        await p.waitForSelector(selector);
+        issues += await measure(p,lang,path);
+      }
+      assert.equal(issues,0);
+    });
+  }
+  for (const [path,selector,user] of [
+    ['/', '#cta-small:enabled'],['/#demo','dialog.demo[open]'],['/#buy','#cta-small:enabled'],
+    ['/start.html','.create-google'],['/start.html','.album-link','owner'],['/editor.html','.create-google'],
+    ['/editor.html','#finish-album:enabled','owner'],['/join.html?t=abc','.guest-choice'],['/join.html?t=xyz','.drop','guest'],
+    ['/pricing.html','#pro-cta:enabled'],['/guides/','.compact-header'],['/guides/qr-code-for-photo-sharing/','.compact-header'],
+    ['/event-thanks.html','[data-state=manual]:visible'],['/event.html','.side-card','owner'],['/event.html#create','.event-create-form','owner'],
+  ]) {
+    await check('accessibility ' + path + ' ' + (user || 'guest'), {user,draft:true,paid:true}, async ({p,go}) => {
+      await go(path);
+      await p.waitForSelector(selector);
+      if (path === '/#buy') { await p.click('#cta-small'); await p.waitForSelector('.pay-dialog'); }
+      await p.evaluate(() => document.fonts.ready);
+      assert.equal(await axe(p,path),0);
+    });
+  }
+});

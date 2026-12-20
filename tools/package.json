@@ -1,0 +1,25 @@
+{
+  "name": "albums-dev-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "vendor": "node vendor.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:layout": "node tests/layout.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@electric-sql/pglite": "0.6.3",
+    "@fontsource-variable/caveat": "5.3.1",
+    "@fontsource-variable/manrope": "5.3.2",
+    "@supabase/supabase-js": "2.120.1",
+    "@zxing/library": "0.23.0",
+    "esbuild": "0.28.2",
+    "heic-to": "1.6.7",
+    "jsqr": "1.4.0",
+    "mp4-muxer": "5.2.2",
+    "mp4box": "2.6.0",
+    "playwright": "1.58.2"
+  }
+}

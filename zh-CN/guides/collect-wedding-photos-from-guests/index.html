@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/collect-wedding-photos-from-guests/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/collect-wedding-photos-from-guests/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -77,14 +74,16 @@
   .card:hover{border-color:var(--accent)} .card h2{font-size:25px;margin:0 0 6px} .card p{margin:0;font-size:15.5px}
   @media (max-width:720px){ h1{font-size:33px} h2{font-size:25px} body{font-size:16.5px} }
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>不用App，如何收集宾客拍的婚礼照片</h1>
 <p class="lead">宾客拍的照片会比摄影师还多：餐桌旁的自然瞬间、舞池里的欢腾、准备时的手忙脚乱。这些照片大多根本到不了你手里。下面一步一步告诉你，怎样把它们真正收齐。</p>
+<aside class="guide-next"><a href="/?lang=zh-CN#demo">看看二维码相册怎么用 →</a><span>免费体验，无需注册。</span></aside>
 <h2>为什么大多数宾客照片到不了新人手里</h2>
 <p>婚礼结束后，每个人都说“回头把照片发你”。真发的只有几个。其余的就留在手机里，因为发送要花功夫，也没人愿意一周后去催。常见的变通办法，各自卡在不同的地方：</p>
 <ul>
@@ -139,7 +138,7 @@
 <div class="cta">
   <h2>一个二维码，收齐每位宾客的照片</h2>
   <p>宾客扫码，直接从手机浏览器上传照片和视频，无需App，无需注册。每场一次性付费39.99美元起，宾客免费。也可以先从免费的故事相册开始。</p>
-  <a class="btn" href="https://albums.ink/">查看活动相册</a><a class="btn ghost" href="/editor.html">创建免费相册</a>
+  <a class="btn" href="/?lang=zh-CN#demo">体验演示 →</a><a class="btn ghost" href="/editor.html?lang=zh-CN">创建免费相册</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -158,6 +157,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

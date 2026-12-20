@@ -1,9 +1,10 @@
 // Редактор альбома: медиа, главы, обложка, видимость (включая «друзьям кроме…»).
-import { sb, currentUser, isAuthed } from './sb.js';
-import { CATEGORIES } from './config.js';
-import { el, $, clear, mountShell, toast, showLogin, icon, emptyState, avatarImg, t, modal } from './ui.js';
-import { uploadMedia, backfillPoster } from './upload.js';
-import { createStoryEditor, storySettingsBox } from './storyeditor.js';
+import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261220';
+import { signInPanel } from './first-album.js?v=ink261220';
+import { CATEGORIES } from './config.js?v=ink261220';
+import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261220';
+import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261220';
+import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261220';
 
 // Колонки album_media: media — сам файл, voice — голосовая заметка кадра.
 // Сами поля строки — звёздочкой: так приходит и mod_hold (058: кадр ждёт
@@ -21,6 +22,7 @@ let friends = [];          // для «кроме»
 let excluded = new Set();  // username'ы исключённых
 let saving = false;
 let busy = 0;              // файлов в обработке/загрузке прямо сейчас
+let sharedAllowed = true;
 let collaborators = [];    // соавторы альбома
 let collabSlots = null;    // {used, max, left, plan} — сколько мест осталось (RPC 047)
 let isOwner = true;        // владелец или соавтор (у соавтора прав меньше)
@@ -34,122 +36,221 @@ const storyCtx = () => ({
   busyInc: () => { busy++; refreshBusy(); },
   busyDec: () => { busy--; refreshBusy(); },
   storyRefresh: () => storyBox?.refresh(),
+  onDraw: renderStrip,
   onCover: (mid) => { if (album) album.cover_media_id = mid; },
 });
 
+let creating = null;
+let settingsReady = true;
+let storedExclusions = new Map();
+let pendingUploads = Promise.resolve();
+let touched = false;
+let actor = null;
+
 (async function main() {
-  await mountShell('home');
-  if (!isAuthed()) {
-    app.appendChild(emptyState(t('editor_signin_title'), t('editor_signin_text'),
-      el('button', { class: 'btn btn-primary', onclick: () => showLogin(t('editor_signin_title')) }, t('sign_in'))));
+  await mountShell('editor', { compact: true });
+  document.title = (albumId ? t('edit_album') : t('free_action')) + ' · Albums.ink';
+  if (!isAuthed() || isGuest()) {
+    app.append(signInPanel(true));
     return;
   }
-
-  document.title = (albumId ? t('edit_album') : t('new_album_title')) + ' — Albums';
+  actor = currentUser().id;
   const mf = await sb.rpc('my_friends');
   friends = mf.data?.friends || [];
-
   if (albumId) {
-    const [a, ch, im, tx, gl] = await Promise.all([
+    const [a, ch, im, tx, gl, co] = await Promise.all([
       sb.from('albums').select('*').eq('id', albumId).single(),
       sb.from('album_chapters').select('*').eq('album_id', albumId).order('position'),
       sb.from('album_media').select(AM_COLS).eq('album_id', albumId).order('position'),
       sb.from('album_texts').select('*').eq('album_id', albumId).order('position'),
       sb.from('album_galleries').select('id,voice_media_id,voice:voice_media_id(storage_path,duration_seconds)').eq('album_id', albumId),
+      sb.from('album_collaborators').select('user_id,role,profiles:user_id(username,display_name,avatar_url,plan)').eq('album_id', albumId),
     ]);
-    if (a.error || !a.data) { app.appendChild(emptyState(t('album_not_found'), t('album_not_found_text'))); return; }
+    if (a.error || !a.data) { app.append(emptyState(t('album_not_found'), t('album_not_found_text'))); return; }
+    if ([ch, im, tx, gl, co].some(r => r.error)) return retry();
     album = a.data; chapters = ch.data || []; items = im.data || [];
     texts = tx.data || []; galleries = gl.data || [];
-    isOwner = album.author_id === currentUser().id;
-    const co = await sb.from('album_collaborators')
-      .select('user_id,profiles:user_id(username,display_name,avatar_url,plan)')
-      .eq('album_id', albumId);
+    isOwner = album.author_id === actor;
+    sharedAllowed = !album.is_event && !album.event_source_id && !album.published_at &&
+      (co.data || []).every(r => r.role === 'editor' && !!r.profiles?.username);
+    if (!isOwner && ((!album.is_event && album.visibility === 'private') ||
+        !co.data?.some(r => r.user_id === actor && r.role === 'editor'))) {
+      app.append(emptyState(t('album_not_found'), t('album_not_found_text')));
+      return;
+    }
     collaborators = (co.data || []).map(r => r.profiles).filter(Boolean);
-    const ex = await sb.from('album_exceptions').select('user_id').eq('album_id', albumId);
-    if (ex.data?.length) {
-      const ids = ex.data.map(r => r.user_id);
-      const p = await sb.from('profiles').select('id,username').in('id', ids);
-      (p.data || []).forEach(r => excluded.add(r.username));
+    if (isOwner) {
+      const ex = await sb.from('album_exceptions').select('user_id').eq('album_id', albumId);
+      if (ex.error || (mf.error && album.visibility === 'friends')) return retry();
+      if (ex.data?.length) {
+        const ids = ex.data.map(r => r.user_id);
+        const p = await sb.from('profiles').select('id,username').in('id', ids);
+        if (p.error || p.data?.length !== ids.length) return retry();
+        storedExclusions = new Map(p.data.map(r => [r.username, r.id]));
+        excluded = new Set(storedExclusions.keys());
+      }
     }
   }
   render();
-})();
+  if (location.hash === '#audience') {
+    $('#audience')?.scrollIntoView({ block: 'center' });
+    $('#audience input:checked')?.focus({ preventScroll: true });
+  }
+  addEventListener('beforeunload', e => {
+    if (busy || touched || saving) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+})().catch(retry);
 
+function retry() {
+  settingsReady = false;
+  app.replaceChildren(emptyState(t('editor_retry'), '',
+    el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry'))));
+}
+
+// Parallel uploads and the optional date/story tools share a single insert.
+// The first insert is always private, even if the author selected public
+// before choosing the files. The final save applies the chosen audience.
 async function ensureAlbum() {
+  if (!settingsReady || !actor || actor !== currentUser()?.id || isGuest()) throw new Error(t('editor_retry'));
   if (albumId) return albumId;
+  if (creating) return creating;
+  creating = createAlbum();
+  try { return await creating; }
+  finally { creating = null; }
+}
+
+async function createAlbum() {
   const { data, error } = await sb.from('albums').insert({
-    author_id: currentUser().id,
-    title: ($('#f-title')?.value || '').trim() || 'Untitled album',
-    visibility: currentVisibility().base,
+    author_id: actor,
+    title: ($('#f-title')?.value || '').trim() || t('draft_untitled'),
+    visibility: 'private',
   }).select().single();
-  if (error) throw error;
-  album = data; albumId = data.id;
-  history.replaceState(null, '', `editor.html?id=${albumId}`);
+  if (error || !data?.id) throw error || new Error(t('save_error'));
+  album = data;
+  albumId = data.id;
+  const url = new URL('/editor.html', location.origin);
+  url.searchParams.set('id', albumId);
+  history.replaceState(null, '', url.href);
+  refreshStatus();
   return albumId;
 }
 
 function currentVisibility() {
   const v = document.querySelector('input[name=vis]:checked')?.value || album?.visibility || 'private';
+  // can_view_album (028) allows invited editors on unpublished drafts
+  // when visibility is not 'private'. Everyone else requires published_at.
+  // Never use this option for previously published content or guest events.
+  if (v === 'shared' && sharedAllowed) return { base: 'friends', shared: true };
   if (v === 'friends_except') return { base: 'friends', except: true };
   return { base: v, except: false };
 }
 
 /* ---------------------------------------------------------------- render */
+function stepTitle(n, key) {
+  return el('h2', { class: 'step-heading' }, el('span', { 'aria-hidden': 'true' }, String(n)), t(key));
+}
+
+// A large batch must not push the audience and save controls down by one
+// entire editor per photo. Keep the full block editor behind the preview.
+function renderStrip(urls) {
+  const details = $('#media-settings');
+  if (!details) return;
+  const total = items.length + texts.length;
+  details.hidden = total === 0;
+  $('#editor-text').hidden = total > 0;
+  $('#choose-files').classList.toggle('filled', total > 0);
+  $('#preview-count').textContent = t('media_section') + ' · ' + total;
+  const strip = clear($('#quick-preview'));
+  for (const item of [...items].sort((a, b) => a.position - b.position).slice(0, 4)) {
+    const media = item.media || {};
+    const path = media.thumb_path || media.storage_path;
+    const cell = el('span', { class: 'quick-thumb' });
+    if (path && urls[path] && (media.kind === 'photo' || media.thumb_path)) {
+      const img = thumbEl(path, urls[path], 'photo', '');
+      if (img) cell.append(img);
+    } else cell.append(icon(media.kind === 'audio' ? 'mic' : 'grid', 22));
+    if (item.is_private || item.mod_hold) cell.append(el('span', { class: 'thumb-privacy' }, icon('lock', 14)));
+    strip.append(cell);
+  }
+  if (!items.length && texts.length) {
+    strip.append(el('span', { class: 'text-sample', text: texts[0].body || t('text_block') }));
+  }
+  if (total > 4) strip.append(el('span', { class: 'quick-thumb' }, '+' + (total - 4)));
+}
+
 function render() {
   clear(app);
-  app.appendChild(el('a', { class: 'back', href: albumId ? `album.html?id=${albumId}` : '/social/' },
-    icon('back', 16, { sw: 2 }), albumId ? t('back_to_album') : t('back_to_feed')));
-
-  app.appendChild(el('h1', {
-    style: 'font-size:34px;font-weight:800;letter-spacing:-.03em;margin:6px 0 28px',
-    text: albumId ? t('edit_album') : t('new_album_title'),
-  }));
+  const existing = !!album?.published_at;
+  const titleKey = existing || !isOwner ? 'edit_album' : albumId ? 'draft_resume' : 'new_album_title';
+  if (existing) app.append(el('a', { class: 'back', href: '/album.html?id=' + encodeURIComponent(albumId) },
+    icon('back', 16, { sw: 2 }), t('back_to_album')));
+  app.append(el('h1', { text: t(titleKey) }));
+  if (isOwner && !existing) app.append(el('p', { class: 'editor-intro' },
+    t(albumId ? 'resume_help' : 'private_start')));
 
   const cols = el('div', { class: 'editor-cols' });
-  const left = el('div', {});
-  const right = el('div', { class: 'sticky' });
+  const left = el('div', { class: 'editor-main' });
+  const right = el('div', { class: 'editor-side' });
   cols.append(left, right);
-  app.appendChild(cols);
-
-  /* ---- основное ---- */
-  left.appendChild(el('div', { class: 'form-row' },
-    el('label', { class: 'label', for: 'f-title', text: t('f_title') }),
-    el('input', { class: 'input', id: 'f-title', maxlength: '120', placeholder: t('f_title_ph'), value: album?.title || '' })));
-
-  left.appendChild(el('div', { class: 'form-row' },
-    el('label', { class: 'label', for: 'f-desc', text: t('f_desc') }),
-    el('textarea', { class: 'textarea', id: 'f-desc', maxlength: '2000', placeholder: t('f_desc_ph') }, album?.description || '')));
-
-  const catSel = el('select', { class: 'select', id: 'f-cat' },
-    el('option', { value: '' }, '—'),
-    ...CATEGORIES.map(c => el('option', { value: c, selected: album?.category === c ? 'selected' : null }, t('cat_' + c))));
-  left.appendChild(el('div', { class: 'form-row' }, el('label', { class: 'label', text: t('f_category') }), catSel));
-
-  /* ---- медиа ---- */
-  left.appendChild(el('div', { class: 'section-head', style: 'margin:36px 0 16px' },
-    el('h2', { text: t('media_section') }),
-    el('span', { class: 'muted', style: 'font-size:14.5px', text: t('media_hint') })));
+  app.append(cols);
 
   const fileInput = el('input', {
-    type: 'file', multiple: 'multiple', class: 'hide',
+    type: 'file', multiple: 'multiple', hidden: true, 'aria-label': t('step_photos'),
     accept: 'image/*,.heic,.heif,video/*,audio/*',
-    onchange: (e) => { addFiles([...e.currentTarget.files]); e.currentTarget.value = ''; },
+    onchange: e => { addFiles([...e.currentTarget.files]); e.currentTarget.value = ''; },
   });
-  const drop = el('div', {
-    class: 'drop',
+  const drop = el('button', {
+    type: 'button', class: 'drop', id: 'choose-files',
     onclick: () => fileInput.click(),
-    ondragover: (e) => { e.preventDefault(); drop.classList.add('over'); },
+    ondragover: e => { e.preventDefault(); drop.classList.add('over'); },
     ondragleave: () => drop.classList.remove('over'),
-    ondrop: (e) => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); },
-  }, el('div', { style: 'font-size:17px;font-weight:600', text: t('drop_hint') }),
-     el('div', { style: 'font-size:14.5px;margin-top:6px', text: t('drop_formats') }));
-  left.append(fileInput, drop);
+    ondrop: e => { e.preventDefault(); drop.classList.remove('over'); addFiles([...e.dataTransfer.files]); },
+  }, el('span', { class: 'drop-plus' }, icon('plus', 24)),
+     el('strong', { class: 'choose-wide', text: t('drop_hint') }),
+     el('strong', { class: 'choose-small', text: t('choose_files') }),
+     el('small', { text: t('drop_formats') }));
+  const progress = el('div', { id: 'upload-progress', role: 'status', 'aria-live': 'polite' });
+  const problem = el('div', { id: 'upload-error', role: 'alert', hidden: true });
+  left.append(stepTitle(1, 'step_photos'), fileInput, drop, progress, problem);
+
+  const title = el('input', { class: 'input', id: 'f-title', maxlength: '120',
+    placeholder: t('f_title_ph'), value: !existing && ['Untitled album', t('draft_untitled')].includes(album?.title) ? '' : album?.title || '',
+    oninput: () => { touched = true; title.removeAttribute('aria-invalid'); },
+  });
+  const titleHead = stepTitle(2, 'step_name');
+  titleHead.id = 'name-prompt';
+  title.setAttribute('aria-labelledby', titleHead.id);
+
 
   const mlist = el('div', { class: 'mlist', id: 'mlist' });
-  left.appendChild(mlist);
+  const strip = el('details', { id: 'media-settings', hidden: true },
+    el('summary', {}, el('span', { id: 'quick-preview', 'aria-hidden': 'true' }),
+      el('span', { class: 'review-link' }, el('span', { id: 'preview-count' }), t('edit'))),
+    mlist);
+  const addText = el('button', {
+    class: 'text-album', id: 'editor-text', type: 'button', onclick: () => storyEd.addText(),
+  }, t('text_add'));
+  left.append(strip, addText, titleHead, title);
   storyEd = createStoryEditor(mlist, storyCtx());
   storyEd.draw();
   fillMissingPosters();
+
+  const extras = el('details', { class: 'extras', open: existing && !!(chapters.length || album?.description) },
+    el('summary', {}, t('more_options')));
+  extras.append(el('div', { class: 'form-row' },
+    el('label', { class: 'label', for: 'f-desc', text: t('f_desc') }),
+    el('textarea', { class: 'textarea', id: 'f-desc', maxlength: '2000', placeholder: t('f_desc_ph'),
+      oninput: () => { touched = true; } }, album?.description || '')));
+
+  const catSel = el('select', { class: 'select', id: 'f-cat', onchange: () => { touched = true; } },
+    el('option', { value: '' }, '—'),
+    ...CATEGORIES.map(c => el('option', { value: c, selected: album?.category === c ? 'selected' : null }, t('cat_' + c))));
+  extras.append(el('div', { class: 'form-row' }, el('label', { class: 'label', for: 'f-cat', text: t('f_category') }), catSel));
+  if (isOwner) extras.append(datesBox());
+  left.append(extras);
 
   /* ---- история: голосовые, источник, редактор меток рассказа ---- */
   storyBox = storySettingsBox(storyCtx(), async () => {
@@ -158,10 +259,10 @@ function render() {
       am_id: it.id, id: it.media?.id, kind: it.media?.kind,
       path: it.media?.storage_path, thumb: it.media?.thumb_path, caption: it.caption,
     }));
-    const { openNarrationEditor } = await import('./narration.js');
+    const { openNarrationEditor } = await import('./narration.js?v=ink261220');
     openNarrationEditor(albumId, media);
   });
-  left.appendChild(storyBox.node);
+  extras.append(storyBox.node);
 
   /* ---- главы ---- */
   const chapHead = el('div', { class: 'section-head', style: 'margin:40px 0 16px' },
@@ -169,21 +270,24 @@ function render() {
     el('div', { class: 'rowx' },
       el('button', { class: 'btn btn-ghost btn-sm', onclick: autoChapters }, t('auto_chapters')),
       el('button', { class: 'btn btn-ghost btn-sm', onclick: addChapter }, t('add_chapter'))));
-  left.appendChild(chapHead);
+  extras.append(chapHead);
   const clist = el('div', { id: 'clist' });
-  left.appendChild(clist);
+  extras.append(clist);
   drawChapters(clist);
 
-  /* ---- сайдбар: даты + видимость + соавторы + действия ---- */
-  if (isOwner) right.appendChild(datesBox());
-  if (isOwner) right.appendChild(visibilityBox());
-  else right.appendChild(el('div', { class: 'side-card' },
+  if (isOwner) right.append(stepTitle(3, 'step_share'), visibilityBox());
+  else right.append(el('div', { class: 'side-card' },
     el('div', { class: 'label', text: t('collab_note_title') }),
-    el('div', { class: 'muted', style: 'font-size:14.5px;line-height:1.5;margin-top:6px',
-      text: t('collab_note_text') })));
-  right.appendChild(collaboratorsBox());
-  if (isOwner) right.appendChild(eventBox());
-  right.appendChild(actionsBox());
+    el('div', { class: 'muted', text: t('collab_note_text') })));
+  right.append(actionsBox());
+  const sharing = el('details', { class: 'extras collaborators', open: collaborators.length > 0 },
+    el('summary', {}, t('collaborators')), collaboratorsBox());
+  right.append(sharing);
+  if (isOwner) {
+    if (album?.is_event) right.append(eventBox());
+    else right.append(el('a', { href: '/#demo', class: 'create-link event-learn' }, icon('qr', 18), t('guide_event'), ' →'));
+  }
+  refreshStatus();
 }
 
 /* ---------------------------------------------------------------- ссылка на дозагрузку */
@@ -260,7 +364,7 @@ function collaboratorsBox() {
     // Список строится заново при каждой перерисовке: снятый соавтор должен
     // вернуться в выбор, а добавленный — из него пропасть.
     const makePicker = () => {
-      const pick = el('select', { class: 'select', style: 'height:40px;font-size:14.5px' },
+      const pick = el('select', { id: 'friend-invite', 'aria-label': t('add_friend_opt'), class: 'select', style: 'height:40px;font-size:14.5px' },
         el('option', { value: '' }, t('add_friend_opt')));
       friends.forEach(f => {
         if (collaborators.some(c => c.username === f.username)) return;
@@ -269,7 +373,10 @@ function collaboratorsBox() {
       pick.onchange = async (e) => {
         const u = e.currentTarget.value;
         e.currentTarget.value = '';
-        if (!u) return;
+        if (!u || saving || pick.disabled) return;
+        pick.disabled = true;
+        busy++;
+        refreshBusy();
         try {
           await ensureAlbum();
           const r = await sb.rpc('album_collaborator_add', { p_album: albumId, p_username: u });
@@ -285,7 +392,11 @@ function collaboratorsBox() {
           const lim = /^collab_limit:(free|pro)$/.exec(err.hint || '');
           toast(lim ? t(lim[1] === 'pro' ? 'collab_limit_pro' : 'collab_limit_free')
                     : (err.message || t('collab_add_error')));
-          await drawFoot();   // счётчик мог разойтись с базой — пересчитываем
+          await drawFoot();
+        } finally {
+          busy--;
+          refreshBusy();
+          refreshStatus();
         }
       };
       return pick;
@@ -318,11 +429,14 @@ function collaboratorsBox() {
         }
         return;
       }
-      foot.append(makePicker(), el('div', {
+      foot.append(friends.length ? makePicker() : el('a', {
+        class: 'create-link', href: '/friends.html', target: '_blank', rel: 'noopener noreferrer',
+      }, t('add_friend'), ' ↗'), el('p', { id: 'private-collab-note', class: 'muted', text: t('editor_collab') }), el('div', {
         class: 'muted', style: 'font-size:13px;margin-top:8px;line-height:1.4',
         text: friends.length ? t('collab_only_friend')
                              : t('collab_need_friends'),
       }));
+      refreshStatus();
     };
     drawFoot();
   }
@@ -337,47 +451,57 @@ const STAGE_TEXT = {
   get uploading() { return t('stage_uploading'); },
 };
 
-async function addFiles(files) {
-  if (!files.length) return;
-  const host = $('#mlist');
-  for (const f of files) {
-    const status = el('div', { class: 'muted', text: `${f.name} — ${t('queued')}` });
-    const row = el('div', { class: 'mitem' },
-      el('div', { class: 'skel', style: 'width:88px;height:66px;border-radius:10px' }),
-      el('div', { class: 'grow' }, status));
-    host.appendChild(row);
-    busy++; refreshBusy();
-    try {
-      await ensureAlbum();
-      const media = await uploadMedia(f, (stage, p) => {
-        const pct = (stage === 'transcoding' && p) ? ` ${Math.round(p * 100)}%` : '';
-        status.textContent = `${f.name} — ${STAGE_TEXT[stage] || stage}${pct}`;
-      }, { event: !!album?.is_event });
-      // позиция — хвост ОБЩЕЙ последовательности истории (кадры + тексты)
-      const pos = Math.max(-1, ...items.map(i => i.position), ...texts.map(x => x.position)) + 1;
-      const { data, error } = await sb.from('album_media')
-        .insert({ album_id: albumId, media_id: media.id, position: pos })
-        .select('*').single();
-      if (error) throw error;
-      items.push({ ...data, media, voice: null });
-      if (!album.cover_media_id && media.kind === 'photo') {
-        await sb.from('albums').update({ cover_media_id: media.id }).eq('id', albumId);
-        album.cover_media_id = media.id;
+function addFiles(files) {
+  if (!files.length || saving) return;
+  const issue = $('#upload-error');
+  $('#save-error').hidden = true;
+  if (!busy) { issue.hidden = true; issue.textContent = ''; }
+  busy += files.length;
+  refreshBusy();
+  // Serialize batches so two quick selections can't reuse a position or
+  // race the cover image. A failed file does not cancel subsequent uploads.
+  for (const file of files) {
+    pendingUploads = pendingUploads.then(() => addOne(file)).catch(err => {
+      issue.textContent = err instanceof Error && err.message ? err.message : t('editor_error');
+      issue.hidden = false;
+    }).finally(() => {
+      busy--;
+      refreshBusy();
+      if (!busy) {
+        $('#upload-progress').textContent = issue.hidden ? t('upload_done') : '';
+        fillMissingPosters();
       }
-    } catch (err) {
-      toast(err.message || `Failed: ${f.name}`);
-    }
-    busy--; refreshBusy();
-    row.remove();
-    storyEd?.draw();
+    });
   }
-  fillMissingPosters();   // видео, у которого постер не снялся при заливке
+}
+
+async function addOne(file) {
+  const status = $('#upload-progress');
+  status.textContent = file.name + ' · ' + t('queued');
+  if (!kindOf(file) || !file.size || file.type === 'image/svg+xml') {
+    throw new Error(t('err_unsupported', { name: file.name }));
+  }
+  await ensureAlbum();
+  const media = await uploadMedia(file, (stage, p) => {
+    const pct = stage === 'transcoding' && p ? ' ' + Math.round(p * 100) + '%' : '';
+    status.textContent = file.name + ' · ' + (STAGE_TEXT[stage] || t('stage_processing')) + pct;
+  }, { event: !!album?.is_event });
+  const pos = Math.max(-1, ...items.map(i => i.position), ...texts.map(x => x.position)) + 1;
+  const { data, error } = await sb.from('album_media')
+    .insert({ album_id: albumId, media_id: media.id, position: pos }).select('*').single();
+  if (error || !data) throw new Error(t('editor_error'));
+  items.push({ ...data, media, voice: null });
+  if (!album.cover_media_id && media.kind === 'photo') {
+    const cover = await sb.from('albums').update({ cover_media_id: media.id }).eq('id', albumId);
+    if (!cover.error) album.cover_media_id = media.id;
+  }
+  await storyEd?.draw();
 }
 
 /** Пока что-то конвертируется/грузится — альбом остаётся черновиком, публикация заблокирована. */
 function refreshBusy() {
   const note = $('#busy-note');
-  document.querySelectorAll('[data-needs-ready]').forEach(b => { b.disabled = busy > 0; });
+  document.querySelectorAll('[data-needs-ready]').forEach(b => { b.disabled = busy > 0 || saving; });
   if (!note) return;
   note.textContent = busy > 0 ? t('busy_note', { n: busy }) : '';
   note.classList.toggle('hide', busy === 0);
@@ -407,7 +531,7 @@ async function fillMissingPosters() {
 function datesBox() {
   const box = el('div', { class: 'side-card' }, el('div', { class: 'label', text: t('album_dates') }));
 
-  const prec = el('select', { class: 'select', style: 'height:40px;font-size:14.5px;margin-top:10px' },
+  const prec = el('select', { 'aria-label': t('album_dates'), class: 'select', style: 'height:40px;font-size:14.5px;margin-top:10px' },
     el('option', { value: '' }, t('date_none')),
     el('option', { value: 'day' }, t('date_day')),
     el('option', { value: 'range' }, t('date_range')),
@@ -415,12 +539,12 @@ function datesBox() {
     el('option', { value: 'year' }, t('date_year')));
   prec.value = album?.date_precision || '';
 
-  const from = el('input', { class: 'input', type: 'date', style: 'height:40px;font-size:14px', value: album?.date_from || '' });
-  const to = el('input', { class: 'input', type: 'date', style: 'height:40px;font-size:14px', value: album?.date_to || '' });
+  const from = el('input', { id: 'date-from', class: 'input', type: 'date', style: 'height:40px;font-size:14px', value: album?.date_from || '' });
+  const to = el('input', { id: 'date-to', class: 'input', type: 'date', style: 'height:40px;font-size:14px', value: album?.date_to || '' });
   const toRow = el('div', { class: 'form-row', style: 'margin:10px 0 0' },
-    el('label', { class: 'label', text: t('date_to') }), to);
+    el('label', { class: 'label', for: 'date-to', text: t('date_to') }), to);
   const fromRow = el('div', { class: 'form-row', style: 'margin:10px 0 0' },
-    el('label', { class: 'label', text: t('date_from') }), from);
+    el('label', { class: 'label', for: 'date-from', text: t('date_from') }), from);
 
   // Смена type у input молча очищает значение несовместимого формата,
   // поэтому конвертируем его сами: YYYY-MM-DD ↔ YYYY-MM ↔ YYYY.
@@ -578,13 +702,10 @@ function drawChapters(host) {
 
 /* ---------------------------------------------------------------- видимость */
 function visibilityBox() {
-  const box = el('div', { class: 'side-card' }, el('div', { class: 'label', text: t('who_can_see') }));
-  // Новый альбом по умолчанию ПУБЛИЧНЫЙ: иначе первый альбом человека не видит
-  // никто, включая ленту — ни просмотра, ни повода вернуться. Приватность —
-  // осознанный выбор, а не тихий дефолт, который глушит распространение.
-  const initial = album
+  const box = el('div', { id: 'audience', class: 'audience', role: 'radiogroup', 'aria-label': t('who_can_see') });
+  const initial = sharedAllowed && album?.visibility === 'friends' && collaborators.length ? 'shared' : album
     ? (album.visibility === 'friends' && excluded.size ? 'friends_except' : album.visibility)
-    : 'public';
+    : 'private';
 
   const exceptBox = el('div', {
     style: 'margin-top:10px;padding-left:6px;max-height:220px;overflow:auto',
@@ -600,7 +721,7 @@ function visibilityBox() {
     friends.forEach(f => {
       const cb = el('input', {
         type: 'checkbox', checked: excluded.has(f.username) ? 'checked' : null,
-        onchange: (e) => { e.currentTarget.checked ? excluded.add(f.username) : excluded.delete(f.username); },
+        onchange: (e) => { touched = true; e.currentTarget.checked ? excluded.add(f.username) : excluded.delete(f.username); },
       });
       exceptBox.appendChild(el('label', { style: 'display:flex;gap:10px;align-items:center;padding:5px 0;font-size:15px' },
         cb, f.name || f.username));
@@ -609,10 +730,11 @@ function visibilityBox() {
   drawExcept();
 
   const opts = [
-    ['public', t('vis_public'), t('vis_public_d')],
+    ['private', t(album?.is_event ? 'ev_vis_private' : 'vis_private'), t(album?.is_event ? 'ev_vis_private_d' : 'vis_private_d')],
+    ...(sharedAllowed ? [['shared', t('shared_draft'), t('shared_access')]] : []),
     ['friends', t('vis_friends'), t('vis_friends_d')],
-    ['friends_except', t('vis_except'), t('vis_except_d')],
-    ['private', t('vis_private'), t('vis_private_d')],
+    ...(friends.length || excluded.size ? [['friends_except', t('vis_except'), t('vis_except_d')]] : []),
+    ['public', t('vis_public'), t('vis_public_d')],
   ];
   const wrap = el('div', { class: 'vis-opts', style: 'margin-top:10px' });
   opts.forEach(([val, title, sub]) => {
@@ -621,6 +743,9 @@ function visibilityBox() {
       onchange: () => {
         wrap.querySelectorAll('.vis-opt').forEach(n => n.classList.toggle('on', n.contains(input) && input.checked));
         exceptBox.classList.toggle('hide', val !== 'friends_except');
+        touched = true;
+        $('#save-error').hidden = true;
+        refreshStatus();
       },
     });
     wrap.appendChild(el('label', { class: 'vis-opt' + (initial === val ? ' on' : '') },
@@ -633,101 +758,190 @@ function visibilityBox() {
 
 /* ---------------------------------------------------------------- действия */
 function actionsBox() {
-  const box = el('div', { class: 'side-card', style: 'margin-top:18px' });
-  const status = el('div', { class: 'muted', style: 'font-size:14px;margin-bottom:12px' });
-  const setStatus = () => {
-    // Опубликованный альбом ждёт проверки модератора и до неё виден только автору
-    // и соавторам — говорим это прямо, иначе автор не понимает, почему его нет в ленте.
-    status.textContent = !albumId ? t('not_saved')
-      : album?.published_at
-        ? (album?.moderation_status === 'approved' ? t('status_published') : t('status_review'))
-        : t('status_draft');
-  };
-  setStatus();
-
-  const publishBtn = el('button', { class: 'btn btn-primary', style: 'width:100%', 'data-needs-ready': '1' },
-    !isOwner || album?.published_at ? t('save_changes') : t('publish'));
-  const draftBtn = el('button', { class: 'btn btn-ghost', style: 'width:100%;margin-top:10px' }, t('save_draft'));
-  const busyNote = el('div', {
-    id: 'busy-note', class: 'muted hide',
-    style: 'font-size:13.5px;margin-top:10px;line-height:1.4',
-  });
-
-  publishBtn.onclick = () => save(isOwner, publishBtn);   // соавтор публиковать не может
+  const box = el('div', { class: 'editor-actions' });
+  const status = el('p', { class: 'muted', id: 'album-status', role: 'status' });
+  const ready = { type: 'button', 'data-needs-ready': '1' };
+  const publishBtn = el('button', { ...ready, class: 'btn btn-primary', id: 'finish-album' });
+  const draftBtn = el('button', { ...ready, class: 'btn btn-ghost', id: 'save-draft' }, t('draft_label'));
+  const busyNote = el('div', { id: 'busy-note', class: 'muted hide', role: 'status' });
+  const alert = el('p', { id: 'save-error', role: 'alert', hidden: true });
+  publishBtn.onclick = () => save(isOwner, publishBtn);
   draftBtn.onclick = () => save(false, draftBtn);
 
-  box.append(status, publishBtn, draftBtn, busyNote);
-
+  box.append(status, publishBtn);
+  if (isOwner && !album?.published_at) box.append(draftBtn);
+  box.append(busyNote, alert);
   if (albumId && isOwner) {
-    if (album?.published_at) {
-      box.appendChild(el('button', {
-        class: 'mini', style: 'width:100%;margin-top:10px;height:40px',
+    const tools = el('details', { class: 'album-tools' }, el('summary', {}, t('essential_only')));
+    if (album.published_at) {
+      tools.append(el('button', {
+        ...ready, class: 'mini',
         onclick: async () => {
-          await sb.from('albums').update({ published_at: null }).eq('id', albumId);
-          album.published_at = null; setStatus(); toast(t('moved_to_drafts'));
+          if (touched && !confirm(t('editor_leave'))) return;
+          const { error } = await sb.from('albums').update({ published_at: null }).eq('id', albumId)
+            .eq('author_id', actor).select('id').single();
+          if (error) { toast(t('save_error')); return; }
+          touched = false;
+          location.reload();
         },
       }, t('unpublish')));
     }
-    box.appendChild(el('button', {
-      class: 'mini danger', style: 'width:100%;margin-top:10px;height:40px',
+    tools.append(el('button', {
+      ...ready, class: 'mini danger',
       onclick: async () => {
         if (!confirm(t('delete_album_confirm'))) return;
-        const { error } = await sb.from('albums').delete().eq('id', albumId);
-        if (error) { toast(error.message); return; }
-        location.href = '/social/';
+        const { error } = await sb.from('albums').delete().eq('id', albumId).eq('author_id', actor).select('id').single();
+        if (error) { toast(t('save_error')); return; }
+        touched = false;
+        location.assign('/start.html');
       },
     }, t('delete_album')));
+    box.append(tools);
   }
   return box;
 }
 
-async function save(publish, btn) {
-  if (saving) return;
-  if (publish && busy > 0) { toast(t('wait_processing')); return; }
-  const title = ($('#f-title').value || '').trim();
-  if (!title) { toast(t('need_title')); $('#f-title').focus(); return; }
-  saving = true;
-  const label = btn.textContent;
-  clear(btn).appendChild(el('span', { class: 'spinner' }));
+function refreshStatus() {
+  const status = $('#album-status');
+  if (!status) return;
+  const { base: visibility, shared } = currentVisibility();
+  const collab = $('.extras.collaborators');
+  const actions = $('.editor-actions');
+  if (collab && shared) {
+    if (collab.nextSibling !== actions) actions.before(collab);
+    collab.open = true;
+  } else if (collab && actions.nextSibling !== collab) {
+    actions.after(collab);
+    if (!collaborators.length) collab.open = false;
+  }
+  const later = $('#save-draft');
+  if (later) later.hidden = !!shared;
+  const key = shared ? collaborators.length ? 'shared_access' : 'choose_editor'
+    : visibility === 'private' ? album?.is_event ? 'ev_vis_private_d' : 'editor_private'
+    : visibility === 'friends' ? 'editor_friends' : 'vis_public_d';
+  status.textContent = t(isOwner ? key : 'collab_note_text');
+  const action = !isOwner || album?.published_at ? 'save_changes' : shared ? 'save_shared'
+    : visibility === 'private' ? album?.is_event ? 'publish' : 'finish_private'
+    : visibility === 'friends' ? 'publish_friends' : 'publish_public';
+  if (!saving) $('#finish-album').textContent = t(action);
+  const invite = $('#friend-invite');
+  if (invite) invite.disabled = visibility === 'private' && !album?.is_event;
+  const note = $('#private-collab-note');
+  if (note) note.hidden = visibility !== 'private' || !!album?.is_event;
+}
 
+function confirmAudience(title, friendsOnly = false) {
+  return new Promise(resolve => {
+    const dialog = el('dialog', { class: 'review-dialog', 'aria-labelledby': 'review-name', 'aria-describedby': 'review-description' },
+      el('h2', { id: 'review-name', text: title }),
+      el('p', { id: 'review-description', text: t(friendsOnly ? 'friends_warning' : 'editor_confirm') }),
+      el('button', { class: 'btn btn-ghost', type: 'button', onclick: () => dialog.close() }, t('editor_back')),
+      el('button', { class: 'btn btn-primary', type: 'button', onclick: () => dialog.close('publish') }, t(friendsOnly ? 'publish_friends' : 'publish_public')));
+    dialog.addEventListener('close', () => { dialog.remove(); resolve(dialog.returnValue === 'publish'); }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+  });
+}
+
+// Apply new exclusions before widening visibility. Only remove known,
+// deliberately deselected users after the album write has succeeded.
+async function prepareExclusions(vis) {
+  const desired = vis.except ? [...excluded] : [];
+  const missing = desired.filter(name => !storedExclusions.has(name));
+  if (missing.length) {
+    const profiles = await sb.from('profiles').select('id,username').in('username', missing);
+    if (profiles.error || !missing.every(name => profiles.data?.some(p => p.username === name))) throw new Error('profiles');
+    const rows = profiles.data.map(p => ({ album_id: albumId, user_id: p.id }));
+    const added = await sb.from('album_exceptions').insert(rows).select('user_id');
+    if (added.error || added.data?.length !== rows.length) throw new Error('audience');
+    profiles.data.forEach(p => storedExclusions.set(p.username, p.id));
+  }
+  return [...storedExclusions].filter(([name]) => !desired.includes(name));
+}
+
+async function save(publish, btn) {
+  if (saving || !settingsReady) return;
+  const problem = $('#save-error');
+  const fail = (key, field) => {
+    problem.textContent = t(key);
+    problem.hidden = false;
+    if (field) { field.setAttribute('aria-describedby', 'save-error'); field.focus(); }
+  };
+  problem.hidden = true;
+  if (busy > 0) return fail('wait_processing');
+  const title = $('#f-title').value.trim();
+  if (publish && !items.length && !texts.length && !album?.published_at) {
+    return fail('editor_empty', $('#choose-files'));
+  }
+  if (!title && (publish || !isOwner || !items.length && !texts.length)) {
+    $('#f-title').setAttribute('aria-invalid', 'true');
+    return fail('need_title', $('#f-title'));
+  }
+
+  const vis = currentVisibility();
+  if (vis.shared && !collaborators.length) {
+    $('.extras.collaborators').open = true;
+    return fail('choose_editor', $('#friend-invite') || $('.extras.collaborators a'));
+  }
+  if (isOwner && vis.except && !excluded.size) return fail('except_hint');
+  if (publish && vis.base === 'public' && (!album?.published_at || album.visibility !== 'public')) {
+    if (!await confirmAudience(title)) return;
+  }
+  if (publish && !vis.shared && vis.base === 'friends' && (!album?.published_at || album.visibility === 'private')) {
+    if (!await confirmAudience(title, true)) return;
+  }
+  if (busy || saving) return;
+  const patch = {
+    title: title || t('draft_untitled'),
+    description: $('#f-desc').value.trim() || null,
+    category: $('#f-cat').value || null,
+  };
+  saving = true;
+  refreshBusy();
+  btn.setAttribute('aria-busy', 'true');
+  app.inert = true;
   try {
     await ensureAlbum();
-    const vis = currentVisibility();
-    const patch = {
-      title,
-      description: ($('#f-desc').value || '').trim() || null,
-      category: $('#f-cat').value || null,
-    };
-    // видимость и публикацию трогает только владелец — иначе сработает защита в БД
     if (isOwner) {
+      if (vis.shared) {
+        if (album.published_at || album.is_event || album.event_source_id) throw new Error('audience');
+        // Fail closed if another tab changed the people who have access.
+        const co = await sb.from('album_collaborators').select('role,profiles:user_id(username)').eq('album_id',albumId);
+        const wanted = new Set(collaborators.map(c => c.username));
+        if (co.error || !co.data?.length || co.data.length !== wanted.size ||
+            co.data.some(c => c.role !== 'editor' || !wanted.has(c.profiles?.username))) throw new Error('audience');
+      }
       patch.visibility = vis.base;
-      if (publish && !album.published_at) patch.published_at = new Date().toISOString();
+      if (publish && !vis.shared && !album.published_at) patch.published_at = new Date().toISOString();
     }
-    const { error } = await sb.from('albums').update(patch).eq('id', albumId);
-    if (error) throw error;
+    const remove = isOwner && !vis.shared ? await prepareExclusions(vis) : [];
+    let request = sb.from('albums').update(patch).eq('id', albumId);
+    if (isOwner) {
+      request = request.eq('author_id', actor);
+      if (!album.published_at) request = request.is('published_at', null);
+    }
+    const updated = await request.select('id').maybeSingle();
+    if (updated.error || !updated.data) throw new Error('save');
     Object.assign(album, patch);
-
-    if (!isOwner) { toast(t('changes_saved')); return; }
-
-    // исключения актуальны только для friends + «кроме»
-    await sb.from('album_exceptions').delete().eq('album_id', albumId);
-    if (vis.base === 'friends' && vis.except && excluded.size) {
-      const names = [...excluded];
-      const { data: profs } = await sb.from('profiles').select('id,username').in('username', names);
-      const rows = (profs || []).map(p => ({ album_id: albumId, user_id: p.id }));
-      if (rows.length) await sb.from('album_exceptions').insert(rows);
+    if (remove.length) {
+      const removed = await sb.from('album_exceptions').delete().eq('album_id', albumId)
+        .in('user_id', remove.map(([, id]) => id)).select('user_id');
+      if (removed.error || removed.data?.length !== remove.length) throw new Error('audience');
+      remove.forEach(([name]) => storedExclusions.delete(name));
     }
-
-    // Альбом одобряется при публикации сам (058) — «на проверку» уходят только
-    // новые файлы. Отклонённый модератором альбом так и остаётся отклонённым.
-    toast(publish
-      ? (album.moderation_status === 'rejected' ? t('album_sent_review') : t('album_published'))
-      : t('draft_saved'));
-    if (publish) { location.href = `album.html?id=${albumId}`; return; }
-  } catch (err) {
-    toast(err.message || t('save_error'));
+    touched = false;
+    if (!isOwner) { toast(t('changes_saved')); return; }
+    saving = false;
+    if (!publish) { location.assign('/start.html'); return; }
+    toast(t(vis.shared ? 'draft_saved' : vis.base === 'private' && !album.is_event ? 'privacy_saved' : 'album_published'));
+    location.assign('/album.html?id=' + encodeURIComponent(albumId));
+  } catch (error) {
+    fail(error?.message === 'audience' || error?.message === 'profiles' ? 'editor_retry' : 'save_error');
   } finally {
     saving = false;
-    clear(btn).appendChild(document.createTextNode(label));
+    app.inert = false;
+    btn.removeAttribute('aria-busy');
+    refreshBusy();
+    refreshStatus();
   }
 }

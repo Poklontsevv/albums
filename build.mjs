@@ -1,7 +1,7 @@
 /**
- * Сборка каталога для публикации (Cloudflare Pages: `node build.mjs`, вывод — dist).
+ * Дополнительная сборка каталога для публикации (Cloudflare Pages: `node build.mjs`, вывод — dist).
  *
- * Раздача статики переехала с GitHub Pages, где список «не публиковать» жил в
+ * В GitHub Pages список «не публиковать» находится в
  * _config.yml (Jekyll). Здесь та же задача решается копированием: в dist
  * попадает только то, что действительно должно лежать на albums.ink, а схема
  * БД, деплой-скрипты и внутренние документы остаются в репозитории.
@@ -14,6 +14,7 @@ import { cp, rm, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { stampJs, stampHtml } from './tools/static-version.mjs';
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'dist');
@@ -29,6 +30,10 @@ const SKIP = new Set([
   'dist',           // результат прошлой сборки
   'functions',      // Pages Functions: их забирает Cloudflare из корня репозитория
   'supabase',       // схема БД, RLS-политики, edge-функции
+  'src',             // legacy worker entry point
+  'wrangler.jsonc',
+  'worker',          // Cloudflare production worker, served separately
+  'i18n-guides',    // Article source JSON, only rendered HTML should ship.
   'tools',          // деплой-скрипты
   'internal',       // приватные документы (лежат в отдельном репозитории)
   'Design',         // макеты редизайна (зипы Claude Design) — не для сайта
@@ -64,7 +69,7 @@ console.log(copied.sort().join(' '));
 
 /**
  * Приписывает ?v=<хэш> ко всем своим скриптам и стилям — только в dist,
- * исходники остаются чистыми (и `node serve.js` работает как раньше).
+ * в исходниках своя версия для GitHub Pages (tools/static-version.mjs).
  *
  * Зачем. Всё раздаётся с Cache-Control: max-age=600, а HTML и модули
  * кэшируются независимо. После выкладки браузер мог взять НОВЫЙ index.html
@@ -92,27 +97,15 @@ async function stampVersion() {
   for (const p of code) h.update(await readFile(p));
   const v = h.digest('hex').slice(0, 8);
 
-  // Импорты с https:// (CDN) не трогаем: у них своя версия в пути.
-  const stampJs = (s) => s
-    .replace(/(from\s*['"])(\.\.?\/[^'"]+?\.js)(['"])/g, `$1$2?v=${v}$3`)
-    .replace(/(import\(\s*['"])(\.\.?\/[^'"]+?\.js)(['"])/g, `$1$2?v=${v}$3`)
-    // шаблонный импорт словаря: import(`./i18n/${lang}.js`)
-    .replace(/(import\(\s*`\.\/i18n\/\$\{lang\}\.js)(`)/g, `$1?v=${v}$2`);
-
-  // Адреса и относительные (index.html), и от корня (/events/index.html: /js/…, /css/…).
-  const stampHtml = (s) => s
-    .replace(/(<script[^>]+src=")(\/?(?:js|src)\/[^"]+?\.js)(")/g, `$1$2?v=${v}$3`)
-    .replace(/(<link[^>]+href=")(\/?css\/[^"]+?\.css)(")/g, `$1$2?v=${v}$3`);
-
   let touched = 0;
   for (const p of files) {
     if (/\.js$/.test(p)) {
       const src = await readFile(p, 'utf8');
-      const out = stampJs(src);
+      const out = stampJs(src, v);
       if (out !== src) { await writeFile(p, out); touched++; }
     } else if (/\.html$/.test(p)) {
       const src = await readFile(p, 'utf8');
-      const out = stampHtml(src);
+      const out = stampHtml(src, v);
       if (out !== src) { await writeFile(p, out); touched++; }
     }
   }

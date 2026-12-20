@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/qr-code-for-photo-sharing/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/qr-code-for-photo-sharing/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Hướng dẫn</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/vi/guides/">Hướng dẫn</a></nav>
 <article>
 <h1>Mã QR chia sẻ ảnh: cách tạo mã để khách tải ảnh lên</h1>
 <p class="lead">Mã QR chia sẻ ảnh cho phép bất kỳ ai dự sự kiện của bạn quét một mã đã in và tải ảnh của mình lên một album chung. Đây là cách đơn giản nhất để gom ảnh từ đám cưới, tiệc, buổi họp mặt gia đình hay sự kiện công ty — nếu bạn thiết lập đúng cách. Hướng dẫn này giải thích cách tạo mã, so sánh các lựa chọn miễn phí với album sự kiện chuyên dụng và liệt kê những lỗi khiến khách không tải ảnh lên.</p>
+<aside class="guide-next"><a href="/?lang=vi#demo">Xem cách dùng album có mã QR →</a><span>Dùng thử không cần đăng ký hay thanh toán.</span></aside>
 <h2>Mã QR chia sẻ ảnh là gì?</h2>
 <p>Mã QR là một mã vạch hình vuông chứa một đoạn văn bản ngắn, thường là địa chỉ trang web. Mã QR chia sẻ ảnh chứa địa chỉ của một trang tải ảnh lên. Khi khách đưa camera điện thoại vào mã, điện thoại gợi ý mở trang đó; khách chọn ảnh và video rồi tải lên.</p>
 <p>Từ đó có hai điều cần nhớ:</p>
@@ -135,7 +134,7 @@
 <div class="cta cta-big">
   <h2>Có ngay mã QR chia sẻ ảnh làm sẵn</h2>
   <p>Tạo album sự kiện và tải ngay bảng QR để in. Khách tải ảnh lên từ trình duyệt của bất kỳ điện thoại nào — không cần ứng dụng, không cần đăng ký.</p>
-  <a class="btn btn-big" href="https://albums.ink/">Tạo album ảnh QR →</a>
+  <a class="btn btn-big" href="/?lang=vi#demo">Dùng thử →</a>
 </div>
 <h2>Miễn phí hay trả phí: nên chọn gì?</h2>
 <div class="tbl"><table><tr><th>Nhu cầu</th><th>Trình tạo mã miễn phí + thư mục</th><th>Album sự kiện</th></tr><tr><td>Không cần tài khoản cho khách</td><td>Tùy dịch vụ</td><td>Có</td></tr><tr><td>Dùng được trên iPhone và Android</td><td>Tùy</td><td>Có</td></tr><tr><td>Mã vẫn dùng được</td><td>Chỉ mã tĩnh</td><td>Có, khi album còn tồn tại</td></tr><tr><td>Duyệt trước khi ảnh hiện ra</td><td>Không</td><td>Có</td></tr><tr><td>Trình chiếu trên màn hình</td><td>Không</td><td>Có</td></tr><tr><td>Chi phí</td><td>0 $</td><td>Một lần cho mỗi sự kiện</td></tr></table></div>
@@ -192,7 +191,7 @@
 <div class="cta cta-big">
   <h2>Tạo mã QR chia sẻ ảnh ngay bây giờ</h2>
   <p>Một album, một mã QR, mọi ảnh và video của khách. Giá một lần cho mỗi sự kiện từ 39,99 $; khách không bao giờ phải trả tiền.</p>
-  <a class="btn btn-big" href="https://albums.ink/">Tạo album QR của bạn ngay →</a>
+  <a class="btn btn-big" href="/?lang=vi#buy">Xem giá →</a>
 </div>
 <section class="faq">
 <h2>Câu hỏi thường gặp</h2>
@@ -212,6 +211,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

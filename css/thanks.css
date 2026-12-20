@@ -1,0 +1,28 @@
+@import url('/assets/fonts/type.css');
+* { box-sizing:border-box }
+body {
+  background:#fffdf8; color:#20231e; margin:0; padding:22px;
+  min-height:100svh; display:grid; place-items:center;
+  font:500 1rem/1.6 'Manrope',system-ui,sans-serif; overflow-wrap:anywhere;
+}
+.card {
+  border:1px solid #deded5; border-radius:24px; background:white;
+  width:min(100%,500px); padding:clamp(24px,6vw,44px); text-align:center;
+  box-shadow:0 10px 50px #32261b10;
+}
+h1 { font-size:clamp(1.55rem,5vw,2.1rem); line-height:1.16; letter-spacing:-.04em; margin:0 0 12px }
+p { margin:0 0 12px; color:#575a52 }
+a { color:#ac2f16; text-underline-offset:3px }
+.cta {
+  color:white; font-weight:800; display:inline-block; margin-top:12px;
+  padding:12px 24px; border-radius:100px; background:#c53416; text-decoration:none;
+}
+.cta:hover { background:#982610 }
+.small { margin:22px 0 0; font-size:.9rem }
+.badge { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 20px; background:#fff0e8; border-radius:50% }
+.badge svg { width:28px; height:28px; stroke:#b72d13; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round }
+.spin { margin:0 auto 26px; width:38px; height:38px; border:3px solid #deded5; border-top-color:#c53416; border-radius:50% }
+@media (prefers-reduced-motion:no-preference) {
+  .spin { animation:r .9s linear infinite }
+  @keyframes r { to { transform:rotate(360deg) } }
+}

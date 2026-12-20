@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- seo -->
 <title>Pricing: Free, Pro $9.99, Event Album from $39.99 — Albums.ink</title>
@@ -25,39 +26,35 @@
 <meta name="twitter:image:alt" content="A QR code sign on a wedding table and a phone full of guest photos — every guest photo with one QR code on Albums.ink">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What happens to my content if I cancel Pro?","acceptedAnswer":{"@type":"Answer","text":"Nothing is deleted. If you are over the free storage limit, you won't be able to upload new media until you free up space, but everything already uploaded stays viewable and shareable."}},{"@type":"Question","name":"Do event guests have to pay?","acceptedAnswer":{"@type":"Answer","text":"No. Only the event organizer pays once. Guests join and upload for free."}},{"@type":"Question","name":"How do I get an invoice or a refund?","acceptedAnswer":{"@type":"Answer","text":"Details are in the Refund Policy. For invoices and refund requests, write to sales@albums.ink."}}]}</script>
 <!-- /seo -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://*.paddle.com https://*.profitwell.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://*.paddle.com https://*.profitwell.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://t.me https://*.telesco.pe https://*.paddle.com https://*.profitwell.com; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://*.paddle.com https://*.profitwell.com https://cloudflareinsights.com; base-uri 'none'; frame-src https://oauth.telegram.org https://*.paddle.com https://*.profitwell.com; frame-ancestors 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://t.me https://*.telesco.pe; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; object-src 'none'; form-action 'self'; base-uri 'none'; frame-src https://oauth.telegram.org">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/fonts/type.css?v=ink261220">
 <style>
-  :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#7A7265; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; }
+  :root{ --bg:#fffdf8; --ink:#20231e; --soft:#575a52; --accent:#bc3319; --accent-dark:#992912; --line:#E4DCCE; }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,-apple-system,sans-serif;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope',system-ui,-apple-system,sans-serif;line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased;}
   .wrap{max-width:1020px;margin:0 auto;padding:30px 22px 90px;}
   .back{display:inline-block;color:var(--accent);text-decoration:none;font-weight:600;font-size:15px;margin-bottom:26px;}
   .back:hover{text-decoration:underline;}
   h1{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;line-height:1.15;}
   .lead{color:var(--soft);margin:0 0 34px;font-size:17px;max-width:640px;}
   .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
-  .plan{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 24px 24px;display:flex;flex-direction:column;}
-  .plan.hot{border-color:var(--accent);box-shadow:0 10px 30px rgba(201,162,39,.12);}
+  .plan{min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 24px 24px;display:flex;flex-direction:column;}
+  .plan.hot{border-color:var(--accent);box-shadow:0 10px 30px rgba(189,48,21,.12);}
   .plan .tag{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px;min-height:15px;}
   .plan h2{font-size:21px;font-weight:700;margin:0 0 6px;}
-  .price{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;}
+  .price{font-size:clamp(26px,3vw,31px);line-height:1.28;font-weight:800;letter-spacing:-.02em;margin:2px 0 0;}
   .price small{font-size:15px;font-weight:600;color:var(--soft);letter-spacing:0;}
   .per{color:var(--soft);font-size:14px;margin:2px 0 18px;}
   ul{list-style:none;margin:0 0 22px;padding:0;flex:1;}
   li{padding:7px 0 7px 26px;position:relative;font-size:15px;}
   li::before{content:'';position:absolute;left:2px;top:14px;width:14px;height:8px;border-left:2.4px solid var(--accent);border-bottom:2.4px solid var(--accent);transform:rotate(-45deg);}
-  .cta{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15.5px;padding:12px 16px;border-radius:12px;border:1.5px solid var(--line);color:var(--ink);}
+  .cta{display:block;text-align:center;text-decoration:none;font-weight:700;font-size:15.5px;padding:12px 16px;border-radius:99px;border:1.5px solid var(--line);color:var(--ink);}
   .cta:hover{border-color:var(--accent);color:var(--accent);}
   .cta.primary{background:var(--accent);border-color:var(--accent);color:#fff;}
   .cta.primary:hover{background:var(--accent-dark);border-color:var(--accent-dark);color:#fff;}
   button.cta{width:100%;cursor:pointer;font-family:inherit;}
   button.cta:disabled{opacity:.6;cursor:default;}
-  .status{display:block;text-align:center;font-weight:700;font-size:15.5px;padding:12px 16px;border-radius:12px;color:var(--accent);background:rgba(201,162,39,.09);cursor:default;}
-  .status::before{content:'✓ ';font-weight:800;}
   .fine{margin-top:36px;color:var(--soft);font-size:14px;max-width:760px;}
   .fine p{margin:0 0 10px;}
   .fine a{color:var(--accent);}
@@ -65,32 +62,15 @@
   .qa p{margin:0 0 14px;max-width:760px;}
   .qa b{font-weight:600;display:block;}
   .qa a{color:var(--accent);}
-  /* окно «войдите, чтобы продолжить покупку» (js/pricing.js) */
-  .auth-wrap{position:fixed;inset:0;background:rgba(20,15,10,.45);display:flex;align-items:center;justify-content:center;padding:22px;z-index:50;}
-  .auth-card{background:#fff;border-radius:18px;padding:28px 26px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.22);}
-  .auth-card h2{font-size:21px;font-weight:800;letter-spacing:-.02em;margin:0 0 8px;}
-  .auth-card p{color:var(--soft);font-size:14.5px;margin:0 0 18px;}
-  /* кнопки окна приходят из общего js/checkout.js и просят класс .btn */
-  .auth-card .btn{display:block;width:100%;text-align:center;font-weight:700;font-size:15.5px;
-    padding:12px 16px;border-radius:12px;border:1.5px solid var(--accent);background:var(--accent);
-    color:#fff;cursor:pointer;font-family:inherit;}
-  .auth-card .btn:hover{background:var(--accent-dark);border-color:var(--accent-dark);}
-  .auth-card .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);margin-top:10px;}
-  .auth-card .btn.ghost:hover{border-color:var(--accent);color:var(--accent);}
   @media (max-width:860px){ .plans{grid-template-columns:1fr;} h1{font-size:28px;} }
 
-  /* редизайн: дисплейные заголовки серифом */
-  h1,h2{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;letter-spacing:0}
-  /* «или оплатить через PayPal» под кнопкой оплаты (js/checkout.js, Paddle основной) */
-  .pay-alt{display:block;margin:10px auto 0;padding:2px 6px;background:none;border:0;color:var(--soft);font:inherit;font-size:13.5px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;}
-  .pay-alt:hover{color:var(--accent-dark);}
-  .pay-alt:disabled{opacity:.5;cursor:default;}
   .foot-mail{display:flex;flex-wrap:wrap;column-gap:18px;row-gap:4px}
 </style>
+<link rel="stylesheet" href="/css/checkout.css?v=ink261220">
 </head>
 <body>
-<div class="wrap">
-  <a class="back" href="/">← Albums</a>
+<main class="wrap">
+  <a class="back" href="/">← Albums.ink</a>
   <h1 data-i18n="pr_h1">Simple pricing</h1>
   <p class="lead" data-i18n="pr_lead">Albums is free to use. Go Pro for more space, sharper photos and audience analytics, or buy a one-time Event Album to collect photos from everyone at your wedding, trip or party.</p>
 
@@ -108,13 +88,13 @@
         <li data-i18n="pr_free_f5">Friends, comments, likes and a personal feed</li>
         <li data-i18n="pr_free_f6">Up to 1 collaborator per album</li>
       </ul>
-      <div class="status" data-i18n="pr_free_cta">Active</div>
+      <a class="cta" href="/editor.html" data-i18n="free_action">Create a free album</a>
     </div>
 
     <div class="plan hot">
-      <p class="tag" data-i18n="pr_tag_popular">Most popular</p>
+      <p class="tag"></p>
       <h2>Pro</h2>
-      <p class="price">$9.99 <small data-i18n="pr_month">/ month</small></p>
+      <p class="price"><span id="pro-price">$9.99</span> <small data-i18n="pr_month">/ month</small></p>
       <p class="per" data-i18n="pr_pro_per">billed monthly, cancel anytime</p>
       <ul>
         <li data-i18n="pr_pro_f1">Everything in Free</li>
@@ -126,7 +106,7 @@
         <li data-i18n="pr_pro_f7">Priority support</li>
         <li data-i18n="pr_pro_f8">Early access to new features</li>
       </ul>
-      <button class="cta primary" id="pro-cta" data-i18n="pro_get">Get Pro</button>
+      <button class="cta primary" id="pro-cta" disabled data-i18n="pro_get">Get Pro</button>
     </div>
 
     <div class="plan">
@@ -142,7 +122,7 @@
         <li data-i18n="pr_event_f5">Your privacy settings apply to the whole event</li>
         <li data-i18n="pr_event_f6">Stored for 6 months from the first upload — can be extended</li>
       </ul>
-      <a class="cta" href="/" data-i18n="pr_event_cta">Create an Event Album</a>
+      <a class="cta" href="/#buy" data-i18n="see_prices">See prices</a>
     </div>
   </div>
 
@@ -166,7 +146,7 @@
     <p><b data-i18n="pr_q2">Do event guests have to pay?</b> <span data-i18n="pr_q2a">No. Only the event organizer pays once. Guests join and upload for free.</span></p>
     <p><b data-i18n="pr_q3">How do I get an invoice or a refund?</b> <span data-i18n="pr_q3a">Details are in the Refund Policy above. For invoices and refund requests, write to us at:</span> <a href="mailto:sales@albums.ink">sales@albums.ink</a></p>
   </div>
-</div>
-<script type="module" src="js/pricing.js"></script>
+</main>
+<script type="module" src="/js/pricing.js?v=ink261220"></script>
 </body>
 </html>

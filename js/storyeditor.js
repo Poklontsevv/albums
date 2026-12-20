@@ -11,9 +11,9 @@
 // Прежние возможности карточки (подпись, глава, приватность, обложка,
 // удалить, ↑/↓) сохранены. Перетаскивание — HTML5 DnD на десктопе, кнопки
 // работают везде.
-import { sb } from './sb.js';
-import { el, clear, icon, toast, t, signUrls, thumbEl, dur, modal } from './ui.js';
-import { uploadMedia } from './upload.js';
+import { sb } from './sb.js?v=ink261220';
+import { el, clear, icon, toast, t, signUrls, thumbEl, dur, modal } from './ui.js?v=ink261220';
+import { uploadMedia } from './upload.js?v=ink261220';
 
 const VOICE_MAX_SEC = 300;   // мягкий лимит голосовой — 5 минут
 const VOICE_MIN_MS = 700;    // короче — считаем случайным нажатием
@@ -345,16 +345,18 @@ export function createStoryEditor(host, ctx) {
 
   /* ------------------------------------------------------------ тексты */
 
-  async function addText() {
-    const albumId = await ctx.ensureAlbum();
+  function addText() {
     modal((box, close) => {
       box.appendChild(el('h2', { text: t('text_block') }));
-      const ta = el('textarea', { class: 'textarea', maxlength: '4000', placeholder: t('text_ph'), style: 'min-height:120px' });
+      const ta = el('textarea', { class: 'textarea', 'aria-label': t('text_block'), maxlength: '4000', placeholder: t('text_ph'), style: 'min-height:120px' });
       const add = el('button', { class: 'btn btn-primary', style: 'width:100%;margin-top:12px' }, t('add'));
       add.onclick = async () => {
         const body = ta.value.trim();
         if (!body) { toast(t('text_empty')); return; }
         add.disabled = true;
+        let albumId;
+        try { albumId = await ctx.ensureAlbum(); }
+        catch { toast(t('save_error')); add.disabled = false; return; }
         // блок встаёт в хвост истории — значит и глава у него хвостовая,
         // иначе показ (раскладка по главам) унёс бы его в «прочее»
         const { items } = ctx.getState();
@@ -374,7 +376,7 @@ export function createStoryEditor(host, ctx) {
 
   function chapterSelect(current, onchange) {
     const { chapters } = ctx.getState();
-    return el('select', { class: 'mini', style: 'min-width:150px', onchange },
+    return el('select', { class: 'mini', 'aria-label': t('chapters'), style: 'min-width:150px', onchange },
       el('option', { value: '' }, t('no_chapter_opt')),
       ...chapters.map(c => el('option', {
         value: c.id, selected: current === c.id ? 'selected' : null,
@@ -404,6 +406,7 @@ export function createStoryEditor(host, ctx) {
 
     const cap = el('input', {
       class: 'input', style: 'height:36px;padding:0 12px;font-size:14px;border-radius:10px',
+      'aria-label': m.kind === 'audio' ? t('voice_ph') : t('caption'),
       placeholder: m.kind === 'audio' ? t('voice_ph') : t('cap_ph'), maxlength: '500', value: it.caption || '',
       onchange: async (e) => {
         it.caption = e.currentTarget.value;
@@ -425,7 +428,8 @@ export function createStoryEditor(host, ctx) {
         class: 'mini' + (album?.cover_media_id === m.id ? ' on' : ''),
         style: album?.cover_media_id === m.id ? 'border-color:var(--accent);color:var(--accent)' : null,
         onclick: async () => {
-          await sb.from('albums').update({ cover_media_id: m.id }).eq('id', await ctx.ensureAlbum());
+          const { error } = await sb.from('albums').update({ cover_media_id: m.id }).eq('id', await ctx.ensureAlbum()).select('id').single();
+          if (error) { toast(t('save_error')); return; }
           ctx.onCover(m.id);
           draw();
           toast(t('changes_saved'));
@@ -442,7 +446,7 @@ export function createStoryEditor(host, ctx) {
         title: t('private_hint'),
         onclick: async (e) => {
           const nextV = !it.is_private;
-          const { error } = await sb.from('album_media').update({ is_private: nextV }).eq('id', it.id);
+          const { error } = await sb.from('album_media').update({ is_private: nextV }).eq('id', it.id).select('id').single();
           if (error) { toast(error.message); return; }
           it.is_private = nextV;
           draw();
@@ -464,7 +468,7 @@ export function createStoryEditor(host, ctx) {
     const check = m.kind !== 'audio' && !it.gallery_id
       ? el('label', { class: 'sb-check', title: t('gallery_check_hint') },
           el('input', {
-            type: 'checkbox', checked: selected.has(it.id) ? 'checked' : null,
+            type: 'checkbox', 'aria-label': t('gallery_check_hint'), checked: selected.has(it.id) ? 'checked' : null,
             onchange: (e) => {
               e.currentTarget.checked ? selected.add(it.id) : selected.delete(it.id);
               drawBar();
@@ -593,7 +597,9 @@ export function createStoryEditor(host, ctx) {
 
   /* ------------------------------------------------------------ отрисовка */
 
+  let lastDraw = 0;
   async function draw() {
+    const revision = ++lastDraw;
     clear(host);
     bar = null;
     const { items, texts } = ctx.getState();
@@ -603,15 +609,15 @@ export function createStoryEditor(host, ctx) {
     }, t('text_add'));
 
     if (!items.length && !texts.length) {
-      // пустой альбом: подсказка + возможность начать историю с текста
-      host.append(
-        el('div', { class: 'muted', style: 'padding:14px 2px', text: t('no_media') }),
-        addTextBtn);
+      host.append(addTextBtn);
+      ctx.onDraw?.({});
       return;
     }
     const blocks = buildBlocks();
     const paths = items.flatMap(i => [i.media?.thumb_path || i.media?.storage_path]).filter(Boolean);
     const urls = await signUrls(paths);
+    if (revision !== lastDraw) return;
+    ctx.onDraw?.(urls);
 
     blocks.forEach((b, idx) => {
       if (b.type === 'm') host.appendChild(mediaCard(b, idx, blocks.length, urls));
@@ -623,7 +629,7 @@ export function createStoryEditor(host, ctx) {
     drawBar();
   }
 
-  return { draw };
+  return { draw, addText };
 }
 
 /* ================================================== настройки истории */
@@ -639,7 +645,7 @@ export function storySettingsBox(ctx, openNarration) {
   const wrap = el('div', { class: 'side-card', style: 'margin-bottom:8px' });
   const summary = el('div', { class: 'muted', style: 'font-size:14px;line-height:1.5' });
 
-  const sel = el('select', { class: 'select', style: 'height:40px;font-size:14.5px;margin-top:10px' },
+  const sel = el('select', { 'aria-label': t('story_section'), class: 'select', style: 'height:40px;font-size:14.5px;margin-top:10px' },
     el('option', { value: 'auto' }, t('story_src_auto')),
     el('option', { value: 'voices' }, t('story_src_voices')),
     el('option', { value: 'narration' }, t('story_src_narration')));

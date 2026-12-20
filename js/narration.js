@@ -4,9 +4,9 @@
 // Редактор (для автора) и плеер (для зрителя) в одном модуле, потому что делят
 // логику расстановки и чтения меток. Запись с микрофона — основной сценарий,
 // поэтому рассчитано в первую очередь на телефон.
-import { sb } from './sb.js';
-import { el, clear, icon, toast, t, signUrls, thumbEl, dur, modal, playTriangle } from './ui.js';
-import { uploadMedia } from './upload.js';
+import { sb } from './sb.js?v=ink261220';
+import { el, clear, icon, toast, t, signUrls, thumbEl, dur, modal, playTriangle } from './ui.js?v=ink261220';
+import { uploadMedia } from './upload.js?v=ink261220';
 
 /* ================================================================ РЕДАКТОР */
 
@@ -173,7 +173,7 @@ export function mountNarrationPlayer(host, albumId, mediaItems, urls) {
     clear(host).append(el('div', {
       class: 'narr-player', style: 'cursor:pointer',
       onclick: async () => {
-        const { openNarrationShow } = await import('./storyplayer.js');
+        const { openNarrationShow } = await import('./storyplayer.js?v=ink261220');
         openNarrationShow({
           albumId,
           audioUrl: u[data.path], audioPath: data.path,

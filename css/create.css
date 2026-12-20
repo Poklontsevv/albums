@@ -1,0 +1,159 @@
+/* Workspace and personal albums */
+.start-page .wrap,.edit-page .wrap { max-width:1220px; padding-bottom:26px }
+.start-page #app,.edit-page #app { max-width:1080px; margin:42px auto 0; line-height:1.5; overflow-wrap:anywhere }
+.start-page #app { max-width:950px }
+.start-page h1,.edit-page h1 { font:800 clamp(2rem,4vw,3rem)/1.12 var(--font-display); letter-spacing:-.048em; margin:0 0 26px; text-wrap:balance }
+.start-page h2,.edit-page h2 { line-height:1.28; font-size:1.35rem; letter-spacing:-.028em; margin:0 }
+.start-page p,.editor-intro,.create-auth p,.create-intro p { color:var(--muted); margin:0; line-height:1.6 }
+.start-page .btn,.edit-page .btn { height:auto; white-space:normal; min-height:47px; line-height:1.35; font-size:15px; font-weight:750; border-radius:99px; padding:12px 20px; max-width:100% }
+.start-page .btn:disabled,.edit-page .btn:disabled { cursor:wait; opacity:.65 }
+.edit-page .btn-sm { font-size:14px; min-height:40px; padding:9px 15px }
+.edit-page .back { display:inline-flex; margin:0 0 17px; font-size:15px }
+.start-page .create-link,.edit-page .create-link { display:inline-flex; align-items:center; justify-content:center; gap:9px; color:var(--accent-ink); font-weight:750; line-height:1.35; font-size:15px; min-height:44px }
+.create-link:hover,.create-fine a:hover { text-decoration:underline; text-underline-offset:.25em }
+.access { display:grid; grid-template-columns:minmax(0,1fr) minmax(310px,.92fr); align-items:center; max-width:940px; margin:clamp(40px,7vh,104px) auto; gap:clamp(24px,6vw,76px) }
+.create-intro h1 { font-size:clamp(2.15rem,4vw,3rem); margin-bottom:22px }
+.create-steps { padding:0; margin:15px 0; list-style:none; display:grid; gap:12px }
+.create-steps li,.step-heading { display:flex; align-items:center; gap:12px; font-size:17px; font-weight:750 }
+.create-steps li>span,.step-heading>span { width:30px; height:30px; flex:none; border-radius:50%; display:grid; place-items:center; color:var(--accent-ink); background:#ffe5d6; font-size:15px; font-weight:800 }
+.create-intro .privacy-help { display:flex; gap:10px; margin:22px 0 0; font-size:15px }
+.privacy-help .ic { align-self:flex-start; margin-top:3px }
+.create-intro .create-link { margin-top:22px }
+.print-pair { position:relative; height:94px; width:180px; margin:0 0 21px }
+.print-pair i { position:absolute; left:5px; top:0; height:82px; width:82px; border:4px solid white; border-bottom-width:10px; border-radius:4px; transform:rotate(-10deg); box-shadow:0 4px 14px #30231b2b; background:white url('/img/demo/guest-photos.webp') 100% 0/202% 208% no-repeat }
+.print-pair i+i { left:63px; top:4px; background-position:0 100%; transform:rotate(10deg) }
+.create-auth { background:white; border:1px solid var(--line); border-radius:24px; box-shadow:0 16px 48px -20px #2f1e101c; padding:clamp(25px,3.2vw,46px) }
+.create-auth h2 { font-size:1.7rem }
+.create-auth p { margin:13px 0 25px; font-size:16px }
+.create-auth .create-google { background:var(--ink); border-color:var(--ink); display:flex; align-items:center; width:100%; margin:0 0 14px }
+.create-google:hover { background:#42433d; color:white }
+.google-mark { font-size:17px; line-height:1; font-weight:800; color:var(--ink); background:#fff; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; flex:none }
+.create-fine { display:flex; align-items:center; justify-content:center; gap:12px 20px; font-size:13px; text-align:center; flex-wrap:wrap; padding-top:23px; border-top:1px solid var(--line); margin-top:18px }
+.create-fine a { color:var(--muted) }
+.workspace-nav { display:flex; align-items:center; gap:24px; flex-wrap:wrap; margin:26px 0 }
+.workspace-list { margin:28px 0 }
+.workspace-list h2 { margin:0 0 12px }
+.album-link { display:flex; gap:13px; align-items:center; padding:17px 20px; background:var(--surface); border:1px solid var(--line); border-radius:15px; font-size:16px; margin-top:10px }
+.album-link:hover,.start-option:hover { color:var(--ink); border-color:var(--accent); box-shadow:var(--shadow) }
+.album-link span:not(.ic) { font-weight:700; margin-right:auto }
+.album-link b { font-size:14px; max-width:40%; line-height:1.35; text-align:right; color:var(--accent-ink) }
+.start-options { display:grid; gap:24px; grid-template-columns:1fr 1fr }
+.start-option { background:white; padding:clamp(24px,3vw,36px); border:1px solid var(--line); border-radius:22px; display:flex; flex-direction:column }
+.start-option .option-glyph { display:grid; place-items:center; width:50px; height:50px; border-radius:14px; background:#ffeadf; color:var(--accent-ink); margin-bottom:25px }
+.start-option+.start-option .option-glyph { color:#355645; background:#e9f0e5 }
+.start-option h2 { font-size:1.6rem }
+.start-option p { margin:12px 0 24px; max-width:28em }
+.start-option strong { margin-top:auto; align-self:flex-start; font-size:15px; font-weight:800; color:var(--accent-ink) }
+.start-page .load-issue { margin-top:16px }
+.edit-page .editor-intro { font-size:16px; margin:-12px 0 32px }
+.edit-page .editor-cols { grid-template-columns:minmax(0,1.6fr) minmax(310px,1fr); gap:clamp(22px,4vw,60px) }
+.edit-page .editor-side,.edit-page .editor-main { min-width:0 }
+.edit-page .step-heading { margin:22px 0 14px; font-size:19px }
+.edit-page .step-heading:first-child { margin-top:0 }
+.edit-page .drop { display:flex; width:100%; align-items:center; flex-direction:column; background:white; padding:28px 12px; gap:8px; border-radius:18px; color:var(--ink); border-color:#b5b6aa }
+.edit-page .drop:hover,.edit-page .drop.over { border-color:var(--accent); background:#fff6ee }
+.drop-plus { display:grid; place-items:center; width:48px; height:48px; color:white; background:var(--ink); border-radius:50%; margin-bottom:5px }
+.drop strong { font-size:17px; font-weight:750; line-height:1.4 }
+.drop small { color:var(--muted); font-size:13px }
+#upload-progress:not(:empty),#busy-note { font-size:14px; margin:14px 0; font-weight:700; color:#306043 }
+.create-auth .auth-error,#upload-error,#save-error { margin-top:12px; padding:12px; border-radius:12px; background:#fff0e9; color:#992a13; font-size:14px }
+.edit-page input,.edit-page textarea,.edit-page select { accent-color:var(--accent) }
+.edit-page input[aria-invalid=true] { border-color:var(--danger) }
+#f-title { height:55px; font-size:17px; font-weight:650 }
+.edit-page .mlist { margin-top:8px; align-items:stretch }
+.edit-page .mlist > button:only-child { align-self:flex-start; padding:5px 0; margin-top:0!important; background:none; border:none; color:var(--accent-ink) }
+.edit-page .extras,.album-tools { border-top:1px solid var(--line); margin-top:16px; padding:0 0 8px }
+.edit-page summary { cursor:pointer; font-weight:700; font-size:15px; padding:14px 0; color:var(--ink) }
+.edit-page summary::marker { color:var(--accent-ink) }
+.edit-page .extras[open] summary { margin-bottom:8px }
+.edit-page .extras .side-card { border:1px solid var(--line); box-shadow:none; margin-top:0!important }
+.edit-page .extras .section-head,.edit-page .extras .rowx { flex-wrap:wrap; gap:10px }
+.edit-page .vis-opt { padding:13px 16px; border-color:var(--line); min-height:64px }
+.edit-page .vis-opt input { width:17px; height:17px; margin:3px 1px 0 0; flex:none }
+.edit-page .vis-opt span { line-height:1.35 }
+.edit-page .vis-opt.on { border-color:var(--ink); background:#f4f4eb }
+.edit-page .editor-actions p { line-height:1.5; margin:14px 0; font-size:14px }
+.edit-page .editor-actions > .btn { width:100%; margin-top:8px; min-height:50px }
+.edit-page .editor-actions > .btn-primary { margin-top:0 }
+.edit-page .album-tools { padding:0 }
+.album-tools summary { font-size:14px; color:var(--muted) }
+.album-tools .mini { margin-bottom:5px; width:100%; min-height:42px }
+.edit-page .event-learn { width:100%; justify-content:flex-start; font-size:14px }
+#private-collab-note { font-size:14px }
+.review-dialog { width:min(90vw,440px); padding:26px; border:0; border-radius:20px; max-height:90dvh; color:inherit; background:var(--bg); box-shadow:var(--shadow-lg); overflow-wrap:anywhere }
+.review-dialog::backdrop { background:#201d17a3; backdrop-filter:blur(4px) }
+.review-dialog p { color:var(--muted); line-height:1.55 }
+.review-dialog .btn { display:block; width:100%; margin-top:10px }
+body:has(.review-dialog[open]) { overflow:hidden }
+@media(max-width:850px) {
+  .edit-page .editor-cols { grid-template-columns:minmax(0,1fr); gap:18px }
+  .edit-page #app,.start-page #app { max-width:650px; margin-top:28px }
+  .access { grid-template-columns:minmax(0,1fr); max-width:480px; margin:24px auto; gap:24px }
+  .start-options { gap:14px }
+  .start-option h2 { font-size:1.32rem }
+  .edit-page .drop { padding:20px 10px }
+  .edit-page .editor-intro { margin-bottom:22px }
+  .edit-page .extras { padding-bottom:0 }
+  .print-pair { height:66px; margin:0 0 16px }
+  .print-pair i { height:62px; width:62px }
+  .print-pair i+i { left:52px }
+  .create-intro .create-link { margin-top:8px }
+  .create-intro .privacy-help { margin-top:10px; font-size:14px }
+  .create-steps { gap:7px; margin:10px 0 }
+  .create-steps li { font-size:15px }
+  .create-auth { padding:22px }
+  .create-auth h2 { font-size:1.35rem }
+  .create-auth p { margin:9px 0 18px; font-size:15px }
+  .create-fine { margin-top:12px; padding-top:14px }
+}
+@media(max-width:620px) {
+  .start-options { grid-template-columns:minmax(0,1fr) }
+  .start-option .option-glyph { height:42px; width:42px; margin-bottom:14px }
+  .start-option p { margin:8px 0 17px; font-size:15px }
+  .album-link { font-size:14px; padding:14px; gap:9px }
+  .album-link b { font-size:13px }
+  .edit-page .mitem .mini { height:auto; min-height:38px; white-space:normal; padding:7px }
+  .edit-page .mitem { flex-wrap:wrap; align-items:flex-start }
+  .edit-page .mitem .grow { flex-basis:200px }
+  .edit-page .vis-opt { min-height:60px }
+}
+@media(max-width:400px) {
+  .print-pair { display:none }
+  .create-auth { padding:19px }
+  .edit-page .editor-intro { font-size:15px }
+  .create-intro h1 { font-size:1.91rem; margin-bottom:15px }
+}
+/* Keep the first screen short even for large photo batches. */
+.edit-page .drop .choose-small { display:none }
+.edit-page .drop.filled { flex-direction:row; justify-content:center; gap:12px; padding:12px 10px; border-width:1.5px; min-height:58px }
+.edit-page .drop.filled strong { font-size:15px }
+.edit-page .drop.filled small,.edit-page .drop.filled .choose-wide { display:none }
+.edit-page .drop.filled .choose-small { display:inline }
+.edit-page .drop.filled .drop-plus { width:30px; height:30px; margin:0; flex:none }
+.edit-page .drop.filled svg { width:18px }
+.edit-page .text-album { border:0; color:var(--accent-ink); font:700 14px/1.35 var(--font-display); background:none; padding:8px 0; cursor:pointer; margin-top:5px; min-height:38px }
+.edit-page #media-settings { margin:18px 0 8px }
+#media-settings summary { list-style:none; padding:0; line-height:1.35 }
+#media-settings summary::-webkit-details-marker { display:none }
+#quick-preview { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); align-items:center; gap:7px }
+.quick-thumb { aspect-ratio:1; display:grid; place-items:center; border-radius:12px; overflow:hidden; background:var(--chip); position:relative; min-width:0; font-size:18px }
+.quick-thumb img { height:100%; width:100%; object-fit:cover }
+.thumb-privacy { display:grid; place-items:center; position:absolute; background:#171914ca; border-radius:50%; width:26px; height:26px; color:white; right:4px; bottom:4px }
+.text-sample { grid-column:1/-1; background:var(--chip); padding:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; border-radius:10px }
+.review-link { display:flex; align-items:center; min-height:44px; gap:9px; font-size:14px; color:var(--accent-ink) }
+#preview-count { margin-right:auto; color:var(--ink) }
+.review-link::after { content:''; width:7px; height:7px; border:solid currentColor; border-width:0 2px 2px 0; transform:translate(-2px,-2px) rotate(45deg) }
+#media-settings[open] .review-link::after { transform:translate(-2px,2px) rotate(225deg) }
+#upload-progress:not(:empty) { white-space:nowrap; text-overflow:ellipsis; overflow:hidden }
+@media(max-width:740px) {
+  .edit-page .drop .choose-small { display:inline }
+  .edit-page .drop .choose-wide { display:none }
+  .edit-page .step-heading { margin:16px 0 10px }
+  .edit-page .editor-intro { margin-bottom:18px }
+  .edit-page .editor-cols { gap:3px }
+  .edit-page .extras { margin-top:12px }
+  .edit-page #media-settings { margin:12px 0 0 }
+  .edit-page .drop.filled { padding:8px 10px }
+  .quick-thumb { border-radius:9px; font-size:15px }
+  .edit-page .mini { max-width:100% }
+}

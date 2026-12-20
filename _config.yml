@@ -13,6 +13,10 @@
 # node_modules/vendor/Gemfile перечислены явно.
 exclude:
   - supabase
+  - worker
+  - wrangler.jsonc
+  - src
+  - i18n-guides  # исходники переводов, опубликованы как HTML
   - tools
   - internal
   - Design            # макеты редизайна

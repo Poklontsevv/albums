@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/digital-scrapbook/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/digital-scrapbook/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -81,14 +78,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">指南</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/zh-CN/guides/">指南</a></nav>
 <article>
 <h1>电子手账：用照片、文字和声音做纪念册</h1>
 <p class="lead">剪贴簿从来不只是照片。还有演出票根、手写的便条，以及每张照片旁边的小故事。数字剪贴簿不用剪刀和胶水，也能留住这份心意：照片、视频、文字甚至声音，编排成一个可以分享给任何人的故事。本指南介绍数字剪贴簿网站的主要类型、如何规划一本让人想一页页翻下去的剪贴簿、页面和章节创意，以及如何在 Albums.ink 上免费制作。</p>
+<aside class="guide-next"><a href="/editor.html?lang=zh-CN">免费创建相册 →</a><span>新相册默认仅自己可见。分享前可以调整查看权限。</span></aside>
 <h2>数字剪贴簿的两种风格</h2>
 <h3>设计优先</h3>
 <p>软件和模板网站可以让你把照片放在用数字纸、贴纸和字体装饰的页面上。很有创意，也适合印刷，但很花时间，而且很多素材包和模板要付费。</p>
@@ -117,7 +116,7 @@
 <div class="cta cta-big">
   <h2>免费开始制作数字剪贴簿</h2>
   <p>照片、视频、语音备注和章节，放进不限数量的免费相册。用 Google 登录。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费开始 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费开始 →</a>
 </div>
 <h2>剪贴簿创意与章节规划</h2>
 <h3>宝宝的第一年</h3>
@@ -164,7 +163,7 @@
 <div class="cta cta-big">
   <h2>把回忆做成剪贴簿</h2>
   <p>免费，有声音、章节和真正的隐私设置。无需应用。</p>
-  <a class="btn btn-big" href="/social/?lang=zh-CN">免费创建相册 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=zh-CN">免费创建相册 →</a>
 </div>
 <section class="faq">
 <h2>常见问题</h2>
@@ -184,6 +183,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

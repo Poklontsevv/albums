@@ -26,12 +26,9 @@
 <!-- hreflang -->
 <link rel="alternate" hreflang="ko" href="https://albums.ink/ko/guides/joka-seonmul/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -65,14 +62,16 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">가이드</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ko/guides/">가이드</a></nav>
 <article>
 <h1>조카 선물, 함께한 추억을 앨범으로</h1>
 <p class="lead">‘조카 선물’을 검색하면 ‘추천’과 함께 ‘1살’, ‘2살’, ‘3살’, ‘5살’ 같은 나이별 검색어가 이어집니다. 장난감은 금방 바뀌지만 이모, 고모, 삼촌과 함께한 기억은 남습니다. 사진·동영상·목소리로 만드는 스토리 앨범은 어느 나이의 조카에게나 줄 수 있습니다.</p>
+<aside class="guide-next"><a href="/editor.html?lang=ko">무료 앨범 만들기 →</a><span>새 앨범은 나만 볼 수 있어요. 공유하기 전에 공개 범위를 변경할 수 있어요.</span></aside>
 <h2>나이별 아이디어</h2>
 <ul>
 <li><b>돌·1~3살</b>: 태어난 날부터 첫 생일까지의 기록. 나중에 조카가 직접 보게 됩니다.</li>
@@ -98,7 +97,7 @@
 <div class="cta cta-big">
   <h2>조카를 위한 앨범 만들기</h2>
   <p>사진, 동영상, 그리고 목소리. 브라우저에서 무료.</p>
-  <a class="btn btn-big" href="/social/?lang=ko">스토리 앨범 만들기 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ko">스토리 앨범 만들기 →</a>
 </div>
 <h2>전하는 방법</h2>
 <p>함께 태블릿으로 보거나 링크를 보내세요. 전체 공개 앨범은 브라우저에서 표지 미리보기와 함께 열립니다. ‘친구’는 모든 친구가 대상이라, 한 사람에게만 보이려면 나머지를 제외하고 친구를 추가할 때마다 다시 확인하세요. ‘나만’ 앨범은 링크로 열 수 없습니다. 앨범 전체는 ZIP 파일 하나로 내려받을 수 있습니다.</p>
@@ -107,7 +106,7 @@
 <div class="cta cta-big">
   <h2>해마다 한 챕터씩</h2>
   <p>앨범은 원하는 만큼 보관됩니다.</p>
-  <a class="btn btn-big" href="/social/?lang=ko">무료로 시작 →</a>
+  <a class="btn btn-big" href="/editor.html?lang=ko">무료로 시작 →</a>
 </div>
 <section class="faq">
 <h2>자주 묻는 질문</h2>
@@ -126,6 +125,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

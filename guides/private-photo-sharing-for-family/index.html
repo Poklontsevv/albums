@@ -23,7 +23,7 @@
 <meta name="twitter:description" content="Private photo sharing for family, explained: compare group chats, cloud albums and private albums, and set up free family albums only relatives can see.">
 <meta name="twitter:image" content="https://albums.ink/img/og/og-home.jpg">
 <meta name="twitter:image:alt" content="Albums.ink — your memories, told as stories: story albums and QR photo albums for weddings and events">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best way to share photos privately with family?","acceptedAnswer":{"@type":"Answer","text":"Use albums with real privacy settings. On Albums.ink each album can be private or friends only, with exceptions for specific relatives and visibility per photo."}},{"@type":"Question","name":"Do family members need an app?","acceptedAnswer":{"@type":"Answer","text":"No. Albums.ink is a website. Relatives sign in with Google in their phone or computer browser."}},{"@type":"Question","name":"Is private family photo sharing free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlimited albums and posts are free on Albums.ink, and they are stored as long as you need them."}},{"@type":"Question","name":"Can two parents add photos to the same album?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each free album can have one co-author from your friends. Pro allows up to 10."}},{"@type":"Question","name":"Can I hide some photos from certain relatives?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use per-person exceptions on the album and per-file visibility for individual photos or videos."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the best way to share photos privately with family?","acceptedAnswer":{"@type":"Answer","text":"“Only me” is for the owner alone. It also closes the album to collaborators. Choose “Friends, except…” to hide a published album from specific friends. The people you check lose access. Invited collaborators keep theirs."}},{"@type":"Question","name":"Do family members need an app?","acceptedAnswer":{"@type":"Answer","text":"No. Albums.ink is a website. Relatives sign in with Google in their phone or computer browser."}},{"@type":"Question","name":"Is private family photo sharing free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlimited albums and posts are free on Albums.ink, and they are stored as long as you need them."}},{"@type":"Question","name":"Can two parents add photos to the same album?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each free album can have one co-author from your friends. Pro allows up to 10."}},{"@type":"Question","name":"Can I hide some photos from certain relatives?","acceptedAnswer":{"@type":"Answer","text":"Choose “Friends, except…” to hide a published album from specific friends. The people you check lose access. Invited collaborators keep theirs."}}]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Private Photo Sharing for Family: A Free, Simple Setup","mainEntityOfPage":"https://albums.ink/guides/private-photo-sharing-for-family/","image":"https://albums.ink/img/og/og-events.jpg","datePublished":"2026-10-03","dateModified":"2026-10-03","author":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"},"publisher":{"@type":"Organization","name":"Albums","url":"https://albums.ink/"}}</script>
 <!-- /seo -->
 <!-- hreflang -->
@@ -41,12 +41,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/private-photo-sharing-for-family/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/private-photo-sharing-for-family/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -80,6 +77,7 @@
   .btn-big{display:block;max-width:460px;margin:0 auto;font-size:21px;padding:20px 28px;border-radius:16px;box-shadow:0 10px 26px rgba(168,135,30,.35);text-align:center}
   .btn-big:hover{transform:translateY(-1px)}
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
@@ -88,6 +86,7 @@
 <article>
 <h1>Private Photo Sharing for Family: A Free, Simple Setup</h1>
 <p class="lead">You want grandparents to see the kids, cousins to see the holiday, and nobody else to see either. Private photo sharing for family sounds simple, yet most families end up with photos scattered across group chats, cloud links and someone's old phone. This guide compares the common ways families share photos privately, explains which privacy settings actually matter, and shows a free setup that keeps family photos private, organized and easy to find.</p>
+<aside class="guide-next"><a href="/editor.html?lang=en">Create a free album →</a><span>New albums start private. You can change the audience before sharing.</span></aside>
 <h2>What families need from private photo sharing</h2>
 <ul>
 <li><b>Only invited people can see photos.</b> No public profile, no search engines.</li>
@@ -108,7 +107,7 @@
 <h2>Privacy settings that actually matter</h2>
 <ol>
 <li><b>Album-level privacy.</b> Public, friends only or private.</li>
-<li><b>Per-person exceptions.</b> Share a private album with grandma and an aunt, or hide a friends-only album from one person.</li>
+<li>Choose “Friends, except…” to hide a published album from specific friends. The people you check lose access. Invited collaborators keep theirs.</li>
 <li><b>Per-file visibility.</b> Inside an album, keep a few photos or videos visible only to you.</li>
 <li><b>Link sharing control.</b> Know whether a link alone opens the album.</li>
 </ol>
@@ -116,14 +115,14 @@
 <div class="cta cta-big">
   <h2>Create a private family album</h2>
   <p>Free, unlimited albums stored as long as you need. Choose exactly who in the family sees each one.</p>
-  <a class="btn btn-big" href="https://albums.ink/social/">Start for free →</a>
+  <a class="btn btn-big" href="/editor.html?lang=en">Start for free →</a>
 </div>
 <h2>A simple family setup in 15 minutes</h2>
 <ol>
 <li><b>Sign in</b> to Albums.ink with your Google account.</li>
 <li><b>Add family as friends.</b> Send them a link; they sign in with Google and accept.</li>
 <li><b>Create albums by theme:</b> "Emma's first year", "Summer at the lake", "Christmas 2026".</li>
-<li><b>Set privacy.</b> Most family albums work well as friends only, or private with named exceptions.</li>
+<li>Check the audience before sharing. A friends-only album is also visible to friends you add later, unless you exclude them.</li>
 <li><b>Invite a co-author.</b> Each free album can have one co-author from your friends, for example your partner, so both of you can add photos.</li>
 <li><b>Add chapters and voice notes,</b> so the album tells the story, not just shows it.</li>
 <li><b>Let the feed do the rest.</b> New albums appear in your relatives' feed; they can like and comment.</li>
@@ -157,15 +156,15 @@
 <div class="cta cta-big">
   <h2>Keep family photos private and together</h2>
   <p>Unlimited free albums, real privacy and voice notes. Works in any browser.</p>
-  <a class="btn btn-big" href="https://albums.ink/social/">Create a free album →</a>
+  <a class="btn btn-big" href="/editor.html?lang=en">Create a free album →</a>
 </div>
 <section class="faq">
 <h2>Frequently asked questions</h2>
-  <div><b>What is the best way to share photos privately with family?</b><p>Use albums with real privacy settings. On Albums.ink each album can be private or friends only, with exceptions for specific relatives and visibility per photo.</p></div>
+  <div><b>What is the best way to share photos privately with family?</b><p>“Only me” is for the owner alone. It also closes the album to collaborators. Choose “Friends, except…” to hide a published album from specific friends. The people you check lose access. Invited collaborators keep theirs.</p></div>
   <div><b>Do family members need an app?</b><p>No. Albums.ink is a website. Relatives sign in with Google in their phone or computer browser.</p></div>
   <div><b>Is private family photo sharing free?</b><p>Yes. Unlimited albums and posts are free on Albums.ink, and they are stored as long as you need them.</p></div>
   <div><b>Can two parents add photos to the same album?</b><p>Yes. Each free album can have one co-author from your friends. Pro allows up to 10.</p></div>
-  <div><b>Can I hide some photos from certain relatives?</b><p>Yes. Use per-person exceptions on the album and per-file visibility for individual photos or videos.</p></div>
+  <div><b>Can I hide some photos from certain relatives?</b><p>Choose “Friends, except…” to hide a published album from specific friends. The people you check lose access. Invited collaborators keep theirs.</p></div>
 </section>
 </article>
 <section class="related">
@@ -177,6 +176,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>

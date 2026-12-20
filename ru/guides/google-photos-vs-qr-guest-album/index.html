@@ -42,12 +42,9 @@
 <link rel="alternate" hreflang="id" href="https://albums.ink/id/guides/google-photos-vs-qr-guest-album/">
 <link rel="alternate" hreflang="x-default" href="https://albums.ink/guides/google-photos-vs-qr-guest-album/">
 <!-- /hreflang -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://telegram.org https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://t.me https://*.telesco.pe https://rizveurkjpcwrmbtoawj.supabase.co https://lh3.googleusercontent.com https://avatars.yandex.net; connect-src 'self' https://rizveurkjpcwrmbtoawj.supabase.co https://cloudflareinsights.com; frame-src https://oauth.telegram.org; base-uri 'none'">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<link href="/css/shell.css" rel="stylesheet">
+<link href="/css/base.css?v=ink261220" rel="stylesheet">
 <style>
   :root{ --bg:#F3EEE6; --ink:#2B2620; --soft:#6E665A; --faint:#A69D8E; --accent:#C9A227; --accent-dark:#A8871E; --line:#E4DCCE; --tint:#EFEDE7; }
   *{box-sizing:border-box}
@@ -77,14 +74,16 @@
   .card:hover{border-color:var(--accent)} .card h2{font-size:25px;margin:0 0 6px} .card p{margin:0;font-size:15.5px}
   @media (max-width:720px){ h1{font-size:33px} h2{font-size:25px} body{font-size:16.5px} }
 </style>
+<link rel="stylesheet" href="/css/guides.css?v=ink261220">
 </head>
 <body>
 <div class="site-shell"><div id="shell"></div></div>
 <div class="wrap">
-<nav class="crumbs"><a href="/">Albums</a> › <a href="/guides/">Гайды</a></nav>
+<nav class="crumbs"><a href="/">Albums</a> › <a href="/ru/guides/">Гайды</a></nav>
 <article>
 <h1>Общий альбом Google Фото или QR-альбом для гостей свадьбы</h1>
 <p class="lead">Общий альбом в Google Фото — первое, что приходит в голову многим парам. Он бесплатный и привычный, но свадьба — особый случай: сотни гостей, один вечер и фотографии, которые хочется сохранить на десятилетия. Вот как сравниваются эти два подхода.</p>
+<aside class="guide-next"><a href="/?lang=ru#demo">Как работает QR-альбом →</a><span>Для демо не нужны регистрация и оплата.</span></aside>
 <h2>Коротко</h2>
 <p>Общий облачный альбом хорошо подходит небольшой компании друзей, которые уже пользуются одним сервисом. QR-альбом для гостей создан для обратной ситуации: много гостей, разные устройства и возраст и нет времени что-либо объяснять. Разница сводится к тому, сколько шагов отделяет гостя от кнопки загрузки.</p>
 
@@ -132,7 +131,7 @@
 <div class="cta">
   <h2>Соберите все фото гостей с помощью одного QR-кода</h2>
   <p>Гости сканируют код и загружают фото и видео из браузера телефона — без приложения и регистрации. Разовая цена за событие от $39.99; гости не платят. Или начните с бесплатного альбома-истории.</p>
-  <a class="btn" href="https://albums.ink/">Посмотреть Event Albums</a><a class="btn ghost" href="/editor.html">Создать бесплатный альбом</a>
+  <a class="btn" href="/?lang=ru#demo">Попробовать →</a><a class="btn ghost" href="/editor.html?lang=ru">Создать бесплатный альбом</a>
 </div>
 <section class="faq">
 <h2>Частые вопросы</h2>
@@ -150,6 +149,6 @@
 </div>
 </section>
 </div>
-<script type="module" src="/js/guide.js"></script>
+<script type="module" src="/js/guide.js?v=ink261220"></script>
 </body>
 </html>
