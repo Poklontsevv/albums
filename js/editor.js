@@ -1,10 +1,10 @@
 // Редактор альбома: медиа, главы, обложка, видимость (включая «друзьям кроме…»).
-import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261220';
-import { signInPanel } from './first-album.js?v=ink261220';
-import { CATEGORIES } from './config.js?v=ink261220';
-import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261220';
-import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261220';
-import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261220';
+import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261220b';
+import { signInPanel } from './first-album.js?v=ink261220b';
+import { CATEGORIES } from './config.js?v=ink261220b';
+import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261220b';
+import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261220b';
+import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261220b';
 
 // Колонки album_media: media — сам файл, voice — голосовая заметка кадра.
 // Сами поля строки — звёздочкой: так приходит и mod_hold (058: кадр ждёт
@@ -259,7 +259,7 @@ function render() {
       am_id: it.id, id: it.media?.id, kind: it.media?.kind,
       path: it.media?.storage_path, thumb: it.media?.thumb_path, caption: it.caption,
     }));
-    const { openNarrationEditor } = await import('./narration.js?v=ink261220');
+    const { openNarrationEditor } = await import('./narration.js?v=ink261220b');
     openNarrationEditor(albumId, media);
   });
   extras.append(storyBox.node);
@@ -340,12 +340,26 @@ function collaboratorsBox() {
         el('div', { style: 'flex:1;min-width:0;font-size:15px', text: c.display_name || c.username }));
       if (isOwner) {
         row.appendChild(el('button', {
-          class: 'mini danger', onclick: async () => {
-            const r = await sb.rpc('album_collaborator_remove', { p_album: albumId, p_username: c.username });
-            if (r.error) { toast(r.error.message); return; }
-            collaborators = collaborators.filter(x => x.username !== c.username);
-            draw();
-            await drawFoot();   // место освободилось — счётчик и список друзей обновляем
+          class: 'mini danger', onclick: async e => {
+            const remove = e.currentTarget;
+            if (saving || busy || remove.disabled) return;
+            remove.disabled = true;
+            busy++;
+            refreshBusy();
+            try {
+              const r = await sb.rpc('album_collaborator_remove', { p_album: albumId, p_username: c.username });
+              if (r.error) throw r.error;
+              collaborators = collaborators.filter(x => x.username !== c.username);
+              draw();
+              await drawFoot();
+            } catch {
+              toast(t('save_error'));
+            } finally {
+              busy--;
+              remove.disabled = false;
+              refreshBusy();
+              refreshStatus();
+            }
           },
         }, t('remove')));
       }
@@ -807,7 +821,8 @@ function refreshStatus() {
   const { base: visibility, shared } = currentVisibility();
   const collab = $('.extras.collaborators');
   const actions = $('.editor-actions');
-  if (collab && shared) {
+  const reviewEditors = isOwner && !album?.is_event && visibility === 'private' && collaborators.length > 0;
+  if (collab && (shared || reviewEditors)) {
     if (collab.nextSibling !== actions) actions.before(collab);
     collab.open = true;
   } else if (collab && actions.nextSibling !== collab) {
@@ -823,6 +838,14 @@ function refreshStatus() {
   const action = !isOwner || album?.published_at ? 'save_changes' : shared ? 'save_shared'
     : visibility === 'private' ? album?.is_event ? 'publish' : 'finish_private'
     : visibility === 'friends' ? 'publish_friends' : 'publish_public';
+  if (collab && reviewEditors) {
+    const list = collab.querySelector('.stack');
+    let hint = collab.querySelector('.revoke-note');
+    if (list && !hint) {
+      hint = el('p', { class:'muted revoke-note', text:t('editor_revoke') });
+      list.before(hint);
+    }
+  } else collab?.querySelector('.revoke-note')?.remove();
   if (!saving) $('#finish-album').textContent = t(action);
   const invite = $('#friend-invite');
   if (invite) invite.disabled = visibility === 'private' && !album?.is_event;

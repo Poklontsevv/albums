@@ -82,3 +82,22 @@ test('sensitive pages avoid remote dependencies, code eval, framing via meta and
     if (page === 'join' || page.endsWith('thanks')) assert.match(html, /name="referrer" content="no-referrer"/, page);
   }
 });
+
+test('published FAQ matches visible answers and guest upload policy', async () => {
+  for (const page of ['index.html','events/index.html']) {
+    const html = await read(page);
+    const schema = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)]
+      .map(m => JSON.parse(m[1])).find(row => row['@type'] === 'FAQPage');
+    const visible = html.split('</head>')[1];
+    assert.equal(schema.mainEntity.length, 13);
+    for (const q of schema.mainEntity) {
+      assert.ok(visible.includes(q.name),q.name);
+      assert.ok(visible.includes(q.acceptedAnswer.text),q.name);
+    }
+    assert.ok(visible.includes(en.hi_faq_a4) && visible.includes(en.hi_faq_a5));
+    assert.ok(visible.includes(en.ea_a5) && visible.includes(en.ea_a7));
+    assert.ok(visible.indexOf('data-i18n="ea_tf4"') < visible.indexOf('id="cta-small"'));
+    assert.match(en.ea_a5,/30 MB.*50 MB/);
+    assert.match(en.hi_faq_a4,/3,840/);
+  }
+});

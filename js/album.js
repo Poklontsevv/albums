@@ -1,17 +1,17 @@
 // Страница альбома: обложка, главы, медиа, голосовые заметки, сайдбар, комментарии.
-import { sb, currentUser } from './sb.js?v=ink261220';
+import { sb, currentUser } from './sb.js?v=ink261220b';
 import {
   el, $, clear, mountShell, signUrls, attachMediaRefresh, icon, playTriangle, toast, needAuth,
   composition, fmtCount, timeAgo, dur, avatarImg, emptyState, albumCard, t,
   modal, thumbEl, moreButton, proSet, rejectedBadge,
-} from './ui.js?v=ink261220';
+} from './ui.js?v=ink261220b';
 
 // am_id кадров события, отклонённых модератором (060)
 const REJECTED = new Set();
-import { mountComments } from './comments.js?v=ink261220';
-import { trackAlbumView } from './stats.js?v=ink261220';
-import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261220';
-import { downloadAlbumArchive } from './export.js?v=ink261220';
+import { mountComments } from './comments.js?v=ink261220b';
+import { trackAlbumView } from './stats.js?v=ink261220b';
+import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261220b';
+import { downloadAlbumArchive } from './export.js?v=ink261220b';
 
 const app = $('#app');
 const id = new URLSearchParams(location.search).get('id');
@@ -61,7 +61,8 @@ async function render(d) {
   const sharedDraft = !a.is_event && !a.published_at && a.visibility === 'friends';
   const canShare = !!a.published_at && ['friends', 'public'].includes(a.visibility) && a.moderation_status === 'approved';
   if (d.is_author && (!canShare || a.visibility === 'friends')) {
-    const status = sharedDraft ? 'shared_access' : !a.published_at ? (a.visibility === 'private' ? 'status_draft' : 'draft') : a.moderation_status === 'rejected' ? 'album_rejected'
+    const status = a.is_event && a.visibility === 'private' ? 'ev_st_private'
+      : sharedDraft ? 'shared_access' : !a.published_at ? (a.visibility === 'private' ? 'status_draft' : 'draft') : a.moderation_status === 'rejected' ? 'album_rejected'
       : a.moderation_status === 'pending' ? 'status_review' : a.visibility === 'friends' ? 'editor_friends'
       : a.is_event ? 'ev_st_private' : 'editor_private';
     const href = (a.is_event ? '/event.html?id=' : '/editor.html?id=') + encodeURIComponent(a.id);
@@ -207,7 +208,7 @@ async function render(d) {
 async function mountStoryEntry(host, d, a, all, urls) {
   const wantVoices = a.story_mode === 'voices' || (!a.story_mode && d.has_voices);
   if (wantVoices && d.has_voices) {
-    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261220');
+    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261220b');
     const { segments, total, voiced } = buildVoiceSegments(d, urls);
     if (voiced > 0 && total > 0) {
       clear(host).append(el('div', {
@@ -222,7 +223,7 @@ async function mountStoryEntry(host, d, a, all, urls) {
     }
   }
   if (d.has_narration) {
-    const { mountNarrationPlayer } = await import('./narration.js?v=ink261220');
+    const { mountNarrationPlayer } = await import('./narration.js?v=ink261220b');
     mountNarrationPlayer(host, a.id, all.filter(m => m.kind !== 'audio'), urls);
     return;
   }

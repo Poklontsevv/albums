@@ -7,15 +7,15 @@
 //
 // Право на событие даёт квота event_quota.credits (её выдаёт админ после
 // оплаты). Без квоты страница объясняет, что это, и ведёт на тариф.
-import { sb, isAuthed, isGuest } from './sb.js?v=ink261220';
+import { sb, isAuthed, isGuest } from './sb.js?v=ink261220b';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t,
   dur, modal, avatarImg,
-} from './ui.js?v=ink261220';
-import { qrSvg, qrDownload } from './qr.js?v=ink261220';
-import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261220';
-import { downloadAlbumArchive } from './export.js?v=ink261220';
-import { uploadMedia } from './upload.js?v=ink261220';
+} from './ui.js?v=ink261220b';
+import { qrSvg, qrDownload } from './qr.js?v=ink261220b';
+import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261220b';
+import { downloadAlbumArchive } from './export.js?v=ink261220b';
+import { uploadMedia } from './upload.js?v=ink261220b';
 
 const app = $('#app');
 const albumId = new URLSearchParams(location.search).get('id');
@@ -393,6 +393,29 @@ async function coverBox(host, a) {
 
 /* ---------------------------------------------------------------- QR и ссылка */
 
+// Rotating a printed code is irreversible. Keep it away from copy/print,
+// require an explicit acknowledgement and never retry the mutation.
+function confirmReplacement() {
+  return new Promise(resolve => {
+    const ack = el('input', { type:'checkbox' });
+    const cancel = el('button', { type:'button', class:'btn btn-ghost' }, t('cancel'));
+    const submit = el('button', { type:'button', class:'btn btn-primary', disabled:true }, t('ev_link_reset'));
+    const dialog = el('dialog', { class:'replace-link', 'aria-labelledby':'replace-title' },
+      el('h2', { id:'replace-title' }, t('ev_link_reset')),
+      el('label', {}, ack, el('span', {}, t('ev_link_reset_confirm'))), cancel, submit);
+    ack.onchange = () => { submit.disabled = !ack.checked; };
+    cancel.onclick = () => dialog.close();
+    submit.onclick = () => { if (ack.checked) dialog.close('replace'); };
+    dialog.addEventListener('close', () => {
+      dialog.remove();
+      resolve(ack.checked && dialog.returnValue === 'replace');
+    }, { once:true });
+    document.body.append(dialog);
+    dialog.showModal();
+    cancel.focus();
+  });
+}
+
 async function linkBox(a, albumData) {
   // сохранённая табличка (или дизайн по умолчанию) — её и печатает «Печать таблички»
   let { cfg: sign, saved } = await loadSign(a.id);
@@ -431,7 +454,6 @@ async function linkBox(a, albumData) {
       copyBtn));
 
     // Кнопки: «Изменить табличку» во всю ширину, ниже пары «скачать» и «печать».
-    // «Заменить ссылку» из интерфейса убрана (функция event_link_reset на сервере осталась).
     body.appendChild(el('div', { class: 'ev-qr-actions' },
       el('button', {
         class: 'mini ev-wide', 'data-act': 'qs-edit', onclick: () => openSignEditor({
@@ -442,14 +464,33 @@ async function linkBox(a, albumData) {
       el('button', { class: 'mini', 'data-act': 'qs-download', onclick: () => openDownloadDesign(sign, { title: a.title, url }) }, t('qs_download')),
       el('button', { class: 'mini', 'data-act': 'qr-print', onclick: () => printPlainQr(url, a.title) }, t('ev_qr_print_plain')),
       el('button', { class: 'mini', 'data-act': 'qs-print', onclick: () => printSign(sign, { title: a.title, url }) }, t('qs_print_design'))));
+    const replace = el('button', { type:'button', class:'mini danger', 'data-act':'reset-link' }, t('ev_link_reset'));
+    body.append(el('details', { class:'change-invite' }, el('summary', {}, t('ea_q7')),
+      el('p', {}, t('invite_revoke_note')), replace));
+    replace.onclick = async () => {
+      if (replace.disabled) return;
+      replace.disabled = true;
+      if (!await confirmReplacement()) { replace.disabled = false; return; }
+      // Do not leave a potentially invalid QR available to copy or download.
+      clear(body).append(el('p', { role:'status' }, t('loading')));
+      try {
+        const {data,error} = await sb.rpc('event_link_reset', {p_album:a.id});
+        if (error || !data?.token || data.token === tok) throw new Error('link');
+        draw(data.token);
+        body.prepend(el('p', { role:'status', class:'ev-link-updated' }, t('ev_link_reset_done')));
+        body.querySelector('.ev-link-row input')?.focus();
+      } catch { showLinkError(); }
+    };
   };
 
+  function showLinkError() {
+    clear(body).append(el('p', { role:'alert' }, t('net_error_title')),
+      el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry')));
+  }
   box.classList.add('event-link-box');
   const { data, error } = await sb.rpc('event_link', { p_album: a.id });
-  if (error || !data?.token) {
-    body.append(el('p', { role:'alert' }, t('net_error_title')),
-      el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry')));
-  } else draw(data.token);
+  if (error || !data?.token) showLinkError();
+  else draw(data.token);
   return box;
 }
 

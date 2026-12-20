@@ -2,6 +2,7 @@
 import { runSuite } from './browser-env.mjs';
 import AxeBuilder from '@axe-core/playwright';
 import assert from 'node:assert/strict';
+import { event, owner } from './fixture.mjs';
 import { LANGS } from '../../js/i18n.js';
 
 const axe = async (page, name) => {
@@ -48,7 +49,10 @@ async function measure(p, lang, name) {
 await runSuite(async check => {
   for (const lang of Object.keys(LANGS)) {
     const prefix = lang === 'en' ? '' : '/' + lang;
-    await check('layout ' + lang, {locale:lang,user:'owner',draft:true,paid:true}, async ({p,go}) => {
+    await check('layout ' + lang, {locale:lang,user:'owner',draft:true,paid:true,rpc:{
+        get_album:{album:{id:event,title:'Mia & Leo',visibility:'private',is_event:true,author_id:owner},
+          is_author:true,loose:[],chapters:[]},event_link:{token:'sample'},album_contributors:[],
+      }}, async ({p,go}) => {
       let issues = 0;
       for (const [path,selector] of [
         ['/', '#owned:visible'], ['/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
@@ -60,6 +64,12 @@ await runSuite(async check => {
         await p.waitForSelector(selector);
         issues += await measure(p,lang,path);
       }
+      await go('/event.html?id=' + event);
+      await p.click('.change-invite summary');
+      issues += await measure(p,lang,'guest link');
+      await p.click('[data-act=reset-link]');
+      await p.waitForSelector('dialog.replace-link[open]');
+      issues += await measure(p,lang,'replace guest link');
       assert.equal(issues,0);
     });
   }

@@ -1,6 +1,6 @@
-import { signIn } from './sb.js?v=ink261220';
-import { TELEGRAM_BOT } from './config.js?v=ink261220';
-import { el, icon, t, telegramButton } from './ui.js?v=ink261220';
+import { signIn } from './sb.js?v=ink261220b';
+import { TELEGRAM_BOT } from './config.js?v=ink261220b';
+import { el, icon, t, telegramButton } from './ui.js?v=ink261220b';
 
 export function steps() {
   return el('ol', { class: 'create-steps' },

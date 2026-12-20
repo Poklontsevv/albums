@@ -1,5 +1,5 @@
 // Local, ephemeral preview. No account, object storage or network requests.
-import { el, t } from './ui.js?v=ink261220';
+import { el, t } from './ui.js?v=ink261220b';
 
 const limits = { 'image/jpeg': [255, 216, 255], 'image/png': [137, 80, 78, 71, 13, 10, 26, 10], 'image/webp': [82, 73, 70, 70] };
 

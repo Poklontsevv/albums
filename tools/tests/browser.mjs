@@ -233,6 +233,52 @@ await runSuite(async check => {
     assert.equal(requests('/album_invite_peek').at(-1).body.p_token,'e283c9cccce7468f8b7a69531b18702f3a9001b139774c45ab16a8b070ef0b5d');
   });
 
+  for (const fail of [false,true]) {
+    await check('guest code replacement requires consent, unavailable: ' + fail,
+      {...person,fail:fail?['/rest/v1/rpc/event_link_reset']:[],rpc:{
+        get_album:{album:{id:event,title:'Summer picnic',visibility:'private',is_event:true,author_id:owner},
+          is_author:true,loose:[],chapters:[]},
+        event_link:{token:'old-invite'}, event_link_reset:{token:'new-invite'}, album_contributors:[],
+      }},async ({p,go,origin,requests})=>{
+        await go('/event.html?id=' + event);
+        await p.click('.change-invite summary');
+        await p.click('[data-act=reset-link]');
+        assert(await p.isDisabled('.replace-link .btn-primary'));
+        await p.keyboard.press('Escape');
+        await p.waitForSelector('[data-act=reset-link]:enabled');
+        assert.equal(requests('/event_link_reset').length,0);
+        assert.equal(await p.locator('.ev-link-row input').inputValue(),origin+'/join.html?t=old-invite');
+        await p.click('[data-act=reset-link]');
+        await p.check('.replace-link input');
+        await p.click('.replace-link .btn-primary');
+        if (fail) {
+          await p.waitForSelector('.event-link-box [role=alert]');
+          assert.equal(await p.locator('.ev-link-row input, [data-act=qr-download]').count(),0);
+        } else {
+          await p.waitForSelector('.ev-link-updated');
+          assert.equal(await p.locator('.ev-link-row input').inputValue(),origin+'/join.html?t=new-invite');
+          assert.equal(await decode(p,'.event-link-box svg'),origin+'/join.html?t=new-invite');
+        }
+        assert.equal(requests('/event_link_reset').length,1);
+        assert.equal(requests('/event_link_reset')[0].body.p_album,event);
+      });
+  }
+
+  await check('private settings surface previous editors with an explicit remove action',person, async ({p,go,requests}) => {
+    await go('/editor.html');
+    await upload(p);
+    await p.click('label.vis-opt:has(input[value=shared])');
+    await p.selectOption('#friend-invite','friend');
+    await p.waitForSelector('#finish-album:enabled');
+    await p.click('label.vis-opt:has(input[value=private])');
+    await p.waitForSelector('.revoke-note');
+    assert.equal(requests('/album_collaborator_remove').length,0);
+    await p.click('.collaborators .mini.danger');
+    await p.waitForSelector('.revoke-note',{state:'detached'});
+    assert.equal(requests('/album_collaborator_remove').length,1);
+    assert.equal(await p.inputValue('[name=vis]:checked'),'private');
+  });
+
   await check('host with unreadable balance is never prompted to pay again',
     {...person,fail:['/rest/v1/rpc/my_event_credits']}, async ({go,p,requests}) => {
       await go('/event.html#create');

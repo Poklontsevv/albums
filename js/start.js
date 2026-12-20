@@ -1,7 +1,7 @@
-import { formatUsd } from './money.js?v=ink261220';
-import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261220';
-import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261220';
-import { signInPanel } from './first-album.js?v=ink261220';
+import { formatUsd } from './money.js?v=ink261220b';
+import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261220b';
+import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261220b';
+import { signInPanel } from './first-album.js?v=ink261220b';
 
 function row(album, draft) {
   const href = (draft ? '/editor.html?id=' : '/album.html?id=') + encodeURIComponent(album.id);

@@ -1,6 +1,6 @@
-import { initI18n, t } from './i18n.js?v=ink261220';
-import { formatUsd } from './money.js?v=ink261220';
-import { wireCheckout, TIERS } from './checkout.js?v=ink261220';
+import { initI18n, t } from './i18n.js?v=ink261220b';
+import { formatUsd } from './money.js?v=ink261220b';
+import { wireCheckout, TIERS } from './checkout.js?v=ink261220b';
 
 const lang = await initI18n();
 document.getElementById('pro-price').textContent = formatUsd('9.99', lang);

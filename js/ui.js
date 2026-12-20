@@ -1,14 +1,14 @@
 // Общие UI-помощники: безопасный DOM, шапка, подписанные URL, карточки, модалки.
-import { authReturnUrl } from './auth-return.js?v=ink261220';
+import { authReturnUrl } from './auth-return.js?v=ink261220b';
 import {
   sb, ready, currentUser, currentProfile, isAuthed, isGuest, signIn, signOut,
   takeAuthError, TG_CALLBACK,
-} from './sb.js?v=ink261220';
-import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261220';
+} from './sb.js?v=ink261220b';
+import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261220b';
 import {
   t, initI18n, fmtNumber, fmtTimeAgo, composition, catLabel,
   LANGS, currentLang, setLang,
-} from './i18n.js?v=ink261220';
+} from './i18n.js?v=ink261220b';
 
 // Форматирование и склонения живут в i18n, но исторически импортируются отсюда.
 export { t, composition, catLabel, LANGS, currentLang, setLang };
@@ -448,7 +448,7 @@ export async function mountShell(active, opts = {}) {
   );
 
   if (me) {
-    const { notifButton } = await import('./notifications.js?v=ink261220');
+    const { notifButton } = await import('./notifications.js?v=ink261220b');
     right.append(
       notifButton(),
       el('a', { href: `/profile.html?u=${encodeURIComponent(me.username)}`, style: 'flex-shrink:0' },

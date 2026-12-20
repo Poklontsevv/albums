@@ -105,6 +105,7 @@ p { color:var(--soft); text-wrap:pretty }
 figcaption { margin-top:14px; font-size:.93rem; color:var(--soft) }
 .plans { padding:clamp(56px,6vw,96px) 0; text-align:center; color:#fffdf8; background:#1d3029 }
 .plans .rail > p { color:#d6dfd7; margin:17px auto 37px; font-size:1.12rem }
+.plans .duration { display:block; margin-top:.33em; color:white; font-weight:700 }
 .tiers { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px }
 .tier { background:var(--bg); color:var(--ink); text-align:left; border-radius:20px; display:flex; flex-direction:column; padding:clamp(22px,2.5vw,40px) }
 .tier h3 { font-size:1.34rem; letter-spacing:-.03em }

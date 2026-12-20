@@ -22,9 +22,9 @@
 //   - Прослушивание: 5 секунд РЕАЛЬНОГО продвижения таймлайна (паузы и
 //     зависшие дорожки не считаются) -> один stat_listen; ошибки статистики
 //     глушатся.
-import { sb } from './sb.js?v=ink261220';
-import { el, clear, dur as fmtDur, t, resignUrl, attachMediaRefresh, playTriangle } from './ui.js?v=ink261220';
-import { country, lang } from './stats.js?v=ink261220';
+import { sb } from './sb.js?v=ink261220b';
+import { el, clear, dur as fmtDur, t, resignUrl, attachMediaRefresh, playTriangle } from './ui.js?v=ink261220b';
+import { country, lang } from './stats.js?v=ink261220b';
 
 const SILENT_SEC = 2.5;          // немой кадр в истории
 const LISTEN_AT_MS = 5000;       // порог засчитанного прослушивания

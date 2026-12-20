@@ -1,11 +1,11 @@
-import { formatUsd } from './money.js?v=ink261220';
-import { initI18n, currentLang, t } from './i18n.js?v=ink261220';
-import { sb, ready, currentUser, isGuest } from './sb.js?v=ink261220';
-import { wireCheckout, TIERS } from './checkout.js?v=ink261220';
-import { langPicker } from './ui.js?v=ink261220';
-import { qrSvg } from './qr.js?v=ink261220';
-import { trackLandingVisit, wireBuyClickTracking } from './landing-funnel.js?v=ink261220';
-import { wireDemo } from './guest-demo.js?v=ink261220';
+import { formatUsd } from './money.js?v=ink261220b';
+import { initI18n, currentLang, t } from './i18n.js?v=ink261220b';
+import { sb, ready, currentUser, isGuest } from './sb.js?v=ink261220b';
+import { wireCheckout, TIERS } from './checkout.js?v=ink261220b';
+import { langPicker } from './ui.js?v=ink261220b';
+import { qrSvg } from './qr.js?v=ink261220b';
+import { trackLandingVisit, wireBuyClickTracking } from './landing-funnel.js?v=ink261220b';
+import { wireDemo } from './guest-demo.js?v=ink261220b';
 
 async function main() {
   // Old bookmarks used the homepage as the social search page.
