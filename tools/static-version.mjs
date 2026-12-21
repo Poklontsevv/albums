@@ -4,7 +4,7 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const release = 'ink261221a';
+const release = 'ink261221b';
 
 export function stampJs(s, version = release) {
   return s

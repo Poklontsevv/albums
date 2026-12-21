@@ -1,7 +1,7 @@
-import { formatUsd } from './money.js?v=ink261221a';
-import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261221a';
-import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261221a';
-import { signInPanel } from './first-album.js?v=ink261221a';
+import { formatUsd } from './money.js?v=ink261221b';
+import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261221b';
+import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261221b';
+import { signInPanel } from './first-album.js?v=ink261221b';
 
 function row(album, draft) {
   const href = (draft ? '/editor.html?id=' : '/album.html?id=') + encodeURIComponent(album.id);
@@ -40,8 +40,9 @@ async function workspace() {
   const drafts = el('section', { class: 'workspace-list', hidden: true });
   const published = el('section', { class: 'workspace-list', hidden: true });
   const h1 = el('h1', {}, t('my_albums'));
-  const picker = choices(false);
-  app.append(h1, drafts, picker, published);
+  // Don't briefly show a second product chooser during the account lookup.
+  app.setAttribute('aria-busy','true');
+  app.append(el('div', { class:'workspace-pending', role:'status' }, t('my_albums')));
   const [pending, albums, credits, events, shared] = await Promise.all([
     mine().is('published_at', null).order('created_at', { ascending: false }).limit(5),
     mine().not('published_at', 'is', null).order('published_at', { ascending: false }).limit(5),
@@ -49,7 +50,17 @@ async function workspace() {
   ]);
   if (currentUser()?.id !== owner) return location.reload();
   const paid = Number(credits.data) > 0 || events.data?.length;
-  if (paid) picker.replaceWith(choices(true));
+  const uncertain = [pending, albums, credits, events, shared].some(r=>r.error);
+  const empty = !paid && !shared.data?.length && !pending.data?.length && !albums.data?.length;
+  const overview = new URLSearchParams(location.search).get('overview') === '1';
+  if (!uncertain && empty && !overview) {
+    // Use the editor's CSP for direct uploads. The workspace link in the
+    // editor opens the choices explicitly so going back never loops.
+    location.replace('/editor.html?first=1');
+    return;
+  }
+  app.removeAttribute('aria-busy');
+  app.replaceChildren(h1, drafts, choices(paid), published);
   if (pending.data?.length) {
     drafts.append(el('h2', {}, t('draft_resume')), ...pending.data.map(a => row(a, true)));
     drafts.hidden = false;
@@ -63,10 +74,10 @@ async function workspace() {
     app.append(el('section', {class:'workspace-list'}, el('h2', {}, t('shared_albums')),
       ...invited.map(a => row(a, !a.published_at))));
   }
-  if (pending.error || albums.error || events.error || credits.error || shared.error) {
+  if (uncertain) {
     app.append(el('p', { class: 'load-issue', role: 'alert' },
       t('net_error_text'), ' ', el('button', { class: 'btn btn-ghost', onclick: () => location.reload() }, t('net_error_retry'))));
-  } else if (!paid && !invited.length && !pending.data?.length && !albums.data?.length) h1.textContent = t('new_welcome');
+  } else if (empty) h1.textContent = t('new_welcome');
   const me = currentProfile();
   app.append(el('nav', { class: 'workspace-nav' },
     me && el('a', { class: 'create-link', href: '/profile.html?u=' + encodeURIComponent(me.username) }, t('nav_profile'), ' →'),

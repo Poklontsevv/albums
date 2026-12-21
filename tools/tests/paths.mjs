@@ -32,10 +32,10 @@ async function reachable(locator) {
   });
   assert.equal(result,undefined,JSON.stringify(result));
 }
-async function signedOut(p) {
+async function signedOut(p,href='/start.html') {
   const login = p.locator('#shell .ink-login');
   await login.waitFor();
-  assert.equal(await login.getAttribute('href'),'/start.html');
+  assert.equal(await login.getAttribute('href'),href);
   assert.ok(await login.evaluate(el => {
     const box=el.getBoundingClientRect();
     return box.x > innerWidth/2 && box.y < 50 && box.right < innerWidth;
@@ -51,6 +51,7 @@ await runSuite(async check => {
         await go('/');
         await p.waitForSelector('#path-code svg');
         if (!user) await signedOut(p);
+        await reachable(p.locator('.ink-links .ink-feed[href="/social/"]'));
         await reachable(p.locator('#path-qr .path-label'));
         await p.click('#path-qr');
         await p.waitForSelector('#cta-small:enabled');
@@ -86,13 +87,15 @@ await runSuite(async check => {
         await reachable(p.locator('#path-free .path-label'));
         await p.click('#path-free');
         await p.waitForSelector('.voice-rec:enabled');
-        if (!user) await signedOut(p);
+        if (!user) await signedOut(p,'/editor.html');
         assert.equal(await p.getAttribute('html','lang'),locale);
         assert.equal(await p.locator('#voice :is(.voice-play,.voice-clear,.voice-download):visible').count(),0);
         await p.locator('.voice-cta').first().click();
         if (user) {
-          await p.waitForSelector('#finish-album:enabled');
-          assert.equal(await p.locator('#voice-tools:visible').count(),0);
+          await p.waitForSelector('#choose-files:enabled');
+          assert.equal(await p.locator('#voice-tools:visible,#finish-album:visible,#f-title:visible,#audience:visible').count(),0);
+          await reachable(p.locator('#upload-label'));
+          assert.equal(tables.albums.length,0);
           await p.locator('input[type=file]').first().setInputFiles(images(2));
           await p.waitForFunction(()=>document.querySelectorAll('#quick-preview .quick-thumb').length===2 &&
             document.querySelector('#finish-album:not(:disabled)'));

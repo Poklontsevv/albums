@@ -18,11 +18,19 @@ async function measure(p, lang, name) {
   const issues = [];
   for (const width of [320,390,768,1024,1440]) {
     await p.setViewportSize({width,height:width < 500 ? 760 : 900});
+    // During a desktop-to-mobile resize Chromium can report the new
+    // innerWidth while the flex layout still uses desktop padding/gaps.
+    // Wait for the actual breakpoint, not a particular overflow result.
+    await p.waitForFunction(w => {
+      const row = document.querySelector('.ink-head .ink-row');
+      if (innerWidth !== w || matchMedia('(max-width:720px)').matches !== (w <= 720)) return false;
+      if (!row) return true;
+      const gap = parseFloat(getComputedStyle(row).columnGap);
+      return w <= 480 ? gap === 3 : w <= 720 ? gap === 5 : w <= 1140 ? gap === 9 : gap >= 16;
+    }, width);
     const result = await p.evaluate(async () => {
-      // Chromium acknowledges viewport changes before it has painted the
-      // new media queries. Measure a completed frame, including local fonts.
-      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       await document.fonts.ready;
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
       const doc = document.documentElement;
       const fails = [];
       if (doc.scrollWidth > window.innerWidth+1) fails.push('overflow ' + doc.scrollWidth);
@@ -58,7 +66,7 @@ await runSuite(async check => {
         ['/', '#path-qr'], ['/personal/', '.voice-rec:enabled'], ['/social/', '.feed-tabs'],
         ['/qr/', '#owned:visible'], ['/qr/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
         ['/event.html','#create-event'], ['/event.html#create','.event-create-form'],
-        ['/start.html','.album-link'], ['/editor.html','#finish-album:enabled'], ['/join.html?t=test','.drop'],
+        ['/start.html','.album-link'], ['/editor.html','#choose-files:enabled'], ['/join.html?t=test','.drop'],
         [prefix + '/guides/','.compact-header'], [prefix + '/guides/qr-code-for-photo-sharing/','.compact-header'],
       ]) {
         await go(path);
@@ -78,7 +86,7 @@ await runSuite(async check => {
     ['/', '#path-qr'],['/personal/', '.voice-rec:enabled'],['/social/', '.feed-tabs'],
     ['/qr/', '#cta-small:enabled'],['/qr/#demo','dialog.demo[open]'],['/qr/#buy','#cta-small:enabled'],
     ['/start.html','.create-google'],['/start.html','.album-link','owner'],['/editor.html','.create-google'],
-    ['/editor.html','#finish-album:enabled','owner'],['/join.html?t=abc','.guest-choice'],['/join.html?t=xyz','.drop','guest'],
+    ['/editor.html','#choose-files:enabled','owner'],['/join.html?t=abc','.guest-choice'],['/join.html?t=xyz','.drop','guest'],
     ['/pricing.html','#pro-cta:enabled'],['/guides/','.compact-header'],['/guides/qr-code-for-photo-sharing/','.compact-header'],
     ['/event-thanks.html','[data-state=manual]:visible'],['/event.html','.side-card','owner'],['/event.html#create','.event-create-form','owner'],
   ]) {

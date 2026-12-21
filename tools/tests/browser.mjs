@@ -151,7 +151,8 @@ await runSuite(async check => {
     });
   }
   await check('sign-in choice is single-use, click to resume', person, async ({go,p,requests}) => {
-    await go('/start.html');
+    await go('/start.html?overview=1');
+    await p.waitForSelector('.start-option');
     await p.evaluate(() => sessionStorage.setItem('albums.checkout.v2', JSON.stringify({at:Date.now(),id:'cta-medium',path:'/'})));
     await go('/');
     await p.waitForSelector('.pay-dialog[open]');
@@ -300,18 +301,25 @@ await runSuite(async check => {
 
   await check('editor rejects empty and unsupported submissions', person, async ({go,p,tables}) => {
     await go('/editor.html');
-    await p.click('#finish-album');
-    await p.waitForSelector('#save-error:visible');
+    await p.waitForSelector('#upload-label');
+    assert.equal(await p.isVisible('#finish-album'),false);
     await upload(p,noSVG);
     assert.equal(tables.albums.length,0);
     await p.waitForSelector('#upload-error:visible');
+  });
+
+  await check('editor still rejects publishing an empty existing draft', {...person,draft:true}, async ({p,go,tables})=>{
+    await go('/editor.html?id=' + created);
+    await p.click('#finish-album');
+    await p.waitForSelector('#save-error:visible');
+    assert.ok(!tables.albums[0].published_at);
   });
 
   for (const target of ['private','public','draft']) {
     await check('editor saves ' + target, person, async ({p,go,tables,requests}) => {
       await p.route('**/album.html?*', r => r.fulfill({contentType:'text/html',body:'Saved'}));
       await go('/editor.html');
-      await p.waitForSelector('#finish-album:enabled');
+      await p.waitForSelector('#choose-files:enabled');
       assert.equal(await p.inputValue('input[name="vis"]:checked'),'private');
       await upload(p,[photo,photo]);
       await p.waitForSelector('#upload-error',{state:'hidden'});

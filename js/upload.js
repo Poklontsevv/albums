@@ -7,11 +7,11 @@
 //   HEIC  — конвертируется в браузере через WASM (libheif), статус «в обработке»;
 //   GIF   — заливается как есть (анимация сохраняется), превью — первый кадр;
 //   видео — пока как есть + постер; перекодирование в MP4 через WebCodecs — следующий шаг.
-import { sb, currentUser } from './sb.js?v=ink261221a';
-import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261221a';
-import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js?v=ink261221a';
-import { readCaptureDate } from './exif.js?v=ink261221a';
-import { t } from './i18n.js?v=ink261221a';
+import { sb, currentUser } from './sb.js?v=ink261221b';
+import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261221b';
+import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js?v=ink261221b';
+import { readCaptureDate } from './exif.js?v=ink261221b';
+import { t } from './i18n.js?v=ink261221b';
 
 const MAX_EDGE = 2048;
 const MAX_EDGE_PRO = 3840;      // 4K по длинной стороне — возможность тарифа Pro
@@ -135,7 +135,7 @@ async function decode(file, onStage) {
   try {
     try { return await createImageBitmap(file, options); }
     catch { /* common in Chromium and Firefox */ }
-    const fallback = import('./vendor/heic-to.js?v=ink261221a')
+    const fallback = import('./vendor/heic-to.js?v=ink261221b')
       .then(({ heicTo }) => heicTo({ blob: file, type: 'bitmap', options }));
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('timeout')), 45000);
@@ -284,6 +284,10 @@ export async function uploadMedia(file, onStage, opts = {}) {
     duration = await audioDuration(file);
   }
 
+  // Let the editor create a private draft only after local validation
+  // and conversion, before issuing a URL or writing a file.
+  if (opts.beforeUpload) await opts.beforeUpload();
+  if (user.id !== currentUser()?.id) throw new Error(t('err_signin_first'));
   onStage && onStage('uploading');
   const origType = cleanType(body.type) || cleanType(file.type);
   const thumbType = thumb ? (cleanType(thumb.type) || 'image/jpeg') : null;

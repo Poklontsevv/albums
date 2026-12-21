@@ -1,14 +1,14 @@
 // Общие UI-помощники: безопасный DOM, шапка, подписанные URL, карточки, модалки.
-import { authReturnUrl } from './auth-return.js?v=ink261221a';
+import { authReturnUrl } from './auth-return.js?v=ink261221b';
 import {
   sb, ready, currentUser, currentProfile, isAuthed, isGuest, signIn, signOut,
   takeAuthError, TG_CALLBACK,
-} from './sb.js?v=ink261221a';
-import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261221a';
+} from './sb.js?v=ink261221b';
+import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261221b';
 import {
   t, initI18n, fmtNumber, fmtTimeAgo, composition, catLabel,
   LANGS, currentLang, setLang,
-} from './i18n.js?v=ink261221a';
+} from './i18n.js?v=ink261221b';
 
 // Форматирование и склонения живут в i18n, но исторически импортируются отсюда.
 export { t, composition, catLabel, LANGS, currentLang, setLang };
@@ -378,29 +378,30 @@ export async function mountHeader(active, opts = {}) {
     icon('globe',18), el('span', { 'aria-hidden':'true', id:'language-code' }, lang.split('-')[0].toUpperCase()), langPicker());
   const profile = me && '/profile.html?u=' + encodeURIComponent(me.username);
   const guides = (lang === 'en' ? '' : '/' + lang) + '/guides/';
+  const workspace = active === 'editor' ? '/start.html?overview=1' : '/start.html';
   const social = ['home','posts','friends','profile','album','stats'].includes(active) && !focused;
   const group = social ? 'community' : active;
   const links = [
     ['qr', '/qr/', 'path_qr', 'qr'],
     ['personal', '/personal/', 'path_free', 'mic'],
-    ['community', '/social/', 'path_feed', 'grid'],
+    ['community', '/social/', 'feed_short', 'grid'],
     ['guides', guides, 'foot_guides', 'book'],
     ['pricing','/pricing.html','foot_pricing','tag'],
   ];
   const item = ([k, href, label, glyph], showIcon = false) => el('a', {
     href, 'aria-current': location.pathname === href ? 'page' : null,
-    class:group === k ? 'is-current' : '',
-  }, showIcon && icon(glyph,19), t(label));
+    class:[group === k && 'is-current', k === 'community' && 'ink-feed'].filter(Boolean).join(' '),
+  }, (showIcon || k === 'community') && icon(glyph,18), t(label));
   const wide = el('nav', {class:'ink-links', 'aria-label':t('path_menu')}, links.map(link=>item(link)));
   const menu = el('details', {class:'ink-menu'});
   const toggle = el('summary', { 'aria-label':t('path_menu') }, icon('menu',23), icon('x',23));
   const panel = el('nav', {class:'ink-panel','aria-label':t('path_menu')},
-    links.map(link=>item(link,true)),
+    links.filter(([k])=>k !== 'community').map(link=>item(link,true)),
     el('hr'),
     item(['posts','/posts.html','nav_posts','grid'],true),
     me && item(['friends','/friends.html','nav_friends','users'],true),
     me && item(['stats','/stats.html','st_title','chart'],true),
-    me && item(['workspace','/start.html','my_albums','book'],true),
+    me && item(['workspace',workspace,'my_albums','book'],true),
     me && item(['events','/event.html','et_slow_cta','qr'],true));
   menu.append(toggle, panel);
   function dismiss(e) {
@@ -415,14 +416,14 @@ export async function mountHeader(active, opts = {}) {
   addEventListener('pageshow', () => { menu.open = false; });
   const actions = el('div', {class:'ink-tools'});
   if (me && !focused && active !== 'workspace') {
-    actions.append(el('a', {class:'ink-work', href:'/start.html'}, t('my_albums')));
+    actions.append(el('a', {class:'ink-work', href:workspace}, t('my_albums')));
   }
   actions.append(language);
   if (me) {
     if (!focused && !opts.quiet) {
       const bell = el('span', {class:'ink-bell'});
       actions.append(bell);
-      import('./notifications.js?v=ink261221a').then(({notifButton})=>{
+      import('./notifications.js?v=ink261221b').then(({notifButton})=>{
         if (bell.isConnected) bell.append(notifButton());
       }).catch(()=>bell.remove());
     }
@@ -430,7 +431,7 @@ export async function mountHeader(active, opts = {}) {
       avatarImg(opts.quiet ? null : me.avatar_url, me.display_name || me.username, 37)));
   } else if (!focused) {
     const signing = ['workspace','editor'].includes(active);
-    actions.append(el('a', {class:'ink-login', id:'account', href:signing ? '#signin' : '/start.html',
+    actions.append(el('a', {class:'ink-login', id:'account', href:signing ? '#signin' : active === 'personal' ? '/editor.html' : workspace,
       onclick:signing ? e=>{
         const sign = document.getElementById('signin');
         if (!sign) return;
@@ -443,7 +444,8 @@ export async function mountHeader(active, opts = {}) {
     // Let the invitation flow build its own protected auth return URL.
     actions.append(el('button', {class:'ink-login',type:'button',onclick:()=>showLogin(t('join_signin_reason'))}, t('sign_in')));
   }
-  const brand = el('a',{class:'ink-brand',href:'/'},el('img',{src:'/icon.svg',alt:'',width:33,height:33}),'albums.ink');
+  const brand = el('a',{class:'ink-brand',href:'/', 'aria-label':'albums.ink'},
+    el('img',{src:'/icon.svg',alt:'',width:33,height:33}), el('span',{},'albums.ink'));
   const row = el('div',{class:'ink-row'}, !focused && menu, brand, !focused && wide, actions);
   clear(host).append(el('header',{class:'ink-head'+(opts.compact || focused ? ' compact-header' : '')},row));
   if (host.parentElement.classList.contains('wrap')) document.body.prepend(host);
@@ -633,7 +635,10 @@ function albumBadge(a) {
 /* ---------------- карточка альбома ---------------- */
 export function albumCard(a, urls = {}, opts = {}) {
   const href = `/album.html?id=${a.id}`;
-  const cover = urls[a.cover_path || a.cover] || urls[a.thumb1_path || a.thumb1] || null;
+  // A missing or expired banner must not hide a valid first picture.
+  const coverPath = [a.cover_path || a.cover, a.thumb1_path || a.thumb1, a.thumb2_path || a.thumb2]
+    .find(path => path && urls[path]);
+  const cover = urls[coverPath];
   const t1 = urls[a.thumb1_path || a.thumb1] || null;
   const t2 = urls[a.thumb2_path || a.thumb2] || null;
 
@@ -645,13 +650,14 @@ export function albumCard(a, urls = {}, opts = {}) {
     return c;
   };
 
-  const coverPath = a.cover_path || a.cover || a.thumb1_path || a.thumb1;
-  const coverKind = (a.cover_path || a.cover) ? null : (a.thumb1_kind || a.thumb1_type);
+  const coverKind = coverPath === (a.thumb1_path || a.thumb1) ? (a.thumb1_kind || a.thumb1_type)
+    : coverPath === (a.thumb2_path || a.thumb2) ? (a.thumb2_kind || a.thumb2_type) : null;
   const big = el('div', { class: 'big' });
   const coverNode = thumbEl(coverPath, cover, coverKind, a.title || '');
   if (coverNode) big.appendChild(coverNode);
+  else big.append(el('span', { class:'cover-missing', 'aria-hidden':'true' }, icon('book',42)));
 
-  const extras = [
+  const extras = opts.single ? [] : [
     [a.thumb1_path || a.thumb1, t1, a.thumb1_kind || a.thumb1_type],
     [a.thumb2_path || a.thumb2, t2, a.thumb2_kind || a.thumb2_type],
   ].filter(([path, src],i,all) => src && src !== cover && all.findIndex(row => row[0] === path) === i);
@@ -669,7 +675,10 @@ export function albumCard(a, urls = {}, opts = {}) {
       avatarImg(a.author_avatar, a.author_name, 44, !!opts.pro?.has(a.author_username))));
   }
   const info = el('div', { style: 'min-width:0' },
-    el('a', { class: 'card-title', href, text: a.title }));
+    el('a', { class: 'card-title', href, text: a.title || t('watch_album') }));
+  if (opts.feed && a.description?.trim()) {
+    info.append(el('p', { class:'card-description', text:a.description.trim() }));
+  }
   if (!opts.hideAuthor && a.author_username) {
     info.appendChild(el('a', {
       class: 'card-sub', href: `/profile.html?u=${encodeURIComponent(a.author_username)}`,

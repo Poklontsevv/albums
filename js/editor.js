@@ -1,10 +1,10 @@
 // Редактор альбома: медиа, главы, обложка, видимость (включая «друзьям кроме…»).
-import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261221a';
-import { signInPanel } from './first-album.js?v=ink261221a';
-import { CATEGORIES } from './config.js?v=ink261221a';
-import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261221a';
-import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261221a';
-import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261221a';
+import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261221b';
+import { signInPanel } from './first-album.js?v=ink261221b';
+import { CATEGORIES } from './config.js?v=ink261221b';
+import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261221b';
+import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261221b';
+import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261221b';
 
 // Колонки album_media: media — сам файл, voice — голосовая заметка кадра.
 // Сами поля строки — звёздочкой: так приходит и mod_hold (058: кадр ждёт
@@ -159,6 +159,12 @@ function renderStrip(urls) {
   const details = $('#media-settings');
   if (!details) return;
   const total = items.length + texts.length;
+  if (total && app.classList.contains('upload-start')) {
+    app.classList.remove('upload-start');
+    $('#upload-welcome')?.remove();
+    $('#editor-text').textContent = t('text_add');
+    $('#choose-files .upload-invite')?.remove();
+  }
   details.hidden = total === 0;
   const voice = $('#voice-tools');
   if (voice) voice.hidden = !isOwner || !items.some(i => ['photo', 'video'].includes(i.media?.kind));
@@ -186,6 +192,14 @@ function renderStrip(urls) {
 function render() {
   clear(app);
   const existing = !!album?.published_at;
+  const starting = !albumId;
+  if (starting) {
+    app.classList.add('upload-start');
+    const first = new URLSearchParams(location.search).get('first') === '1';
+    app.append(el('div', { id:'upload-welcome' },
+      el('h1', { text:t(first ? 'upload_first' : 'new_album_title') }),
+      el('p', { text:t('upload_lead') })));
+  }
   const titleKey = existing || !isOwner ? 'edit_album' : albumId ? 'draft_resume' : 'new_album_title';
   if (existing) app.append(el('a', { class: 'back', href: '/album.html?id=' + encodeURIComponent(albumId) },
     icon('back', 16, { sw: 2 }), t('back_to_album')));
@@ -214,6 +228,13 @@ function render() {
      el('strong', { class: 'choose-wide', text: t('drop_hint') }),
      el('strong', { class: 'choose-small', text: t('choose_files') }),
      el('small', { text: t('drop_formats') }));
+  if (starting) {
+    drop.append(el('span', { class:'upload-invite' },
+      el('span', { class:'upload-prints', 'aria-hidden':'true' }, el('i'), el('i'), el('i')),
+      el('span', { id:'upload-label' }, icon('plus',23), t('upload_button')),
+      el('span', { class:'upload-drag', text:t('upload_drop') }),
+      el('span', { id:'draft-safety' }, icon('lock',15),t('upload_private'))));
+  }
   const progress = el('div', { id: 'upload-progress', role: 'status', 'aria-live': 'polite' });
   const problem = el('div', { id: 'upload-error', role: 'alert', hidden: true });
   left.append(stepTitle(1, 'step_photos'), fileInput, drop, progress, problem);
@@ -234,7 +255,7 @@ function render() {
     mlist);
   const addText = el('button', {
     class: 'text-album', id: 'editor-text', type: 'button', onclick: () => storyEd.addText(),
-  }, t('text_add'));
+  }, t(starting ? 'upload_text' : 'text_add'));
   const voice = el('div', { id:'voice-tools', hidden:true },
     el('button', { type:'button', onclick:openStory }, icon('mic',19), t('album_add_voice')),
     el('span', { text:t('voice_next') }));
@@ -264,7 +285,7 @@ function render() {
       am_id: it.id, id: it.media?.id, kind: it.media?.kind,
       path: it.media?.storage_path, thumb: it.media?.thumb_path, caption: it.caption,
     }));
-    const { openNarrationEditor } = await import('./narration.js?v=ink261221a');
+    const { openNarrationEditor } = await import('./narration.js?v=ink261221b');
     openNarrationEditor(albumId, media);
   }
   storyBox = storySettingsBox(storyCtx(), openStory);
@@ -479,7 +500,8 @@ function addFiles(files) {
   // race the cover image. A failed file does not cancel subsequent uploads.
   for (const file of files) {
     pendingUploads = pendingUploads.then(() => addOne(file)).catch(err => {
-      issue.textContent = err instanceof Error && err.message ? err.message : t('editor_error');
+      issue.textContent = err instanceof Error && !(err instanceof DOMException) && err.message
+        ? err.message : t('upload_retry');
       issue.hidden = false;
     }).finally(() => {
       busy--;
@@ -498,11 +520,10 @@ async function addOne(file) {
   if (!kindOf(file) || !file.size || file.type === 'image/svg+xml') {
     throw new Error(t('err_unsupported', { name: file.name }));
   }
-  await ensureAlbum();
   const media = await uploadMedia(file, (stage, p) => {
     const pct = stage === 'transcoding' && p ? ' ' + Math.round(p * 100) + '%' : '';
     status.textContent = file.name + ' · ' + (STAGE_TEXT[stage] || t('stage_processing')) + pct;
-  }, { event: !!album?.is_event });
+  }, { event: !!album?.is_event, beforeUpload: ensureAlbum });
   const pos = Math.max(-1, ...items.map(i => i.position), ...texts.map(x => x.position)) + 1;
   const { data, error } = await sb.from('album_media')
     .insert({ album_id: albumId, media_id: media.id, position: pos }).select('*').single();
@@ -517,6 +538,7 @@ async function addOne(file) {
 
 /** Пока что-то конвертируется/грузится — альбом остаётся черновиком, публикация заблокирована. */
 function refreshBusy() {
+  $('#choose-files')?.setAttribute('aria-busy', String(busy > 0));
   const note = $('#busy-note');
   document.querySelectorAll('[data-needs-ready]').forEach(b => { b.disabled = busy > 0 || saving; });
   if (!note) return;

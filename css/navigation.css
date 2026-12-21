@@ -28,7 +28,8 @@ html { scroll-padding-top:calc(var(--ink-height) + 14px) }
 .ink-head .notif-btn { width:42px; height:42px; position:relative; justify-content:center; border-radius:50% }
 .ink-head .notif-btn:hover,.ink-head .ink-menu summary:hover { background:#f2efe8 }
 .ink-head .notif-badge { position:absolute; inset:0 0 auto auto; background:#bb3215; color:white; border-radius:40px; padding:2px 5px; font-size:11px }
-.ink-head .notif-badge.hide,.ink-bell:empty { display:none }
+.ink-head .notif-badge.hide { display:none }
+.ink-bell:empty { width:42px }
 .ink-head .ink-menu { flex:none; margin:0; padding:0; display:none; border:none; background:none }
 .ink-head .ink-menu summary { list-style:none; width:43px; height:43px; justify-content:center; border-radius:50%; min-height:0 }
 .ink-head .ink-menu summary::-webkit-details-marker,.ink-head .ink-menu summary::after,
@@ -44,8 +45,13 @@ html { scroll-padding-top:calc(var(--ink-height) + 14px) }
 .community-nav a[aria-current=page] { color:#a82c14 }
 .community-nav .community-add { margin-left:auto; padding:9px 17px; background:#e3eee8; border-radius:50px; color:var(--ink-deep) }
 .community-nav .community-add:hover { background:#d2e7de; color:var(--ink-deep) }
+.ink-head .ink-links .ink-feed { display:inline-flex; gap:6px; align-items:center; justify-content:center; white-space:nowrap; min-height:44px }
 @media(max-width:1140px) {
-  .ink-head .ink-links { display:none }
+  .ink-head .ink-links { flex:none; margin-left:auto }
+  .ink-head .ink-links a:not(.ink-feed) { display:none }
+  .ink-head .ink-links .ink-feed { padding:0 12px; color:var(--ink-deep); border-radius:22px }
+  .ink-head .ink-links .ink-feed:hover,.ink-head .ink-links .ink-feed.is-current { background:#e3eee8; text-decoration:none }
+  .ink-head .ink-links + .ink-tools { margin-left:0 }
   .ink-head .ink-menu { display:block; margin-left:-7px }
   .ink-head .ink-row { gap:9px }
 }
@@ -60,14 +66,25 @@ html { scroll-padding-top:calc(var(--ink-height) + 14px) }
   .ink-head .ink-language { min-width:38px }
   .ink-head .ink-language svg { display:none!important }
   .ink-head .ink-avatar img,.ink-head .ink-avatar .avatar-ph { width:34px!important; height:34px!important }
-  .ink-head .ink-menu summary,.ink-head .notif-btn,.ink-head .ink-avatar { width:39px; min-width:39px; height:42px }
+  .ink-head .ink-menu summary,.ink-head .notif-btn,.ink-head .ink-avatar,.ink-bell:empty { width:39px; min-width:39px; height:42px }
   .ink-head .ink-menu { margin-left:-6px }
-  .ink-head .ink-menu:has(+ .ink-brand + .ink-tools .ink-avatar) { margin-right:-1px }
+  .ink-head .ink-links .ink-feed { padding-inline:9px }
+}
+@media(max-width:480px) {
+  .ink-head .ink-links .ink-feed { font-size:13.5px; min-width:42px; padding-inline:6px }
+  .ink-head .ink-links .ink-feed svg { display:none!important }
+  .ink-head .ink-row { gap:3px; padding-inline:10px }
+  .ink-tools { gap:3px }
+  .ink-head .ink-brand { font-size:clamp(16px,4.85vw,20px) }
+  .ink-head .ink-menu + .ink-brand { flex:1; min-width:32px; container-type:inline-size }
+  .ink-head .ink-login { padding-inline:11px }
+}
+@container (max-width:6.9em) {
+  .ink-head .ink-menu + .ink-brand span { display:none }
+  .ink-head .ink-menu + .ink-brand img { width:29px }
 }
 @media(max-width:360px) {
-  .ink-head .ink-row { padding-inline:10px; gap:3px }
-  .ink-head .ink-brand { font-size:18px; gap:4px }
-  .ink-tools { gap:3px }
-  .ink-head .ink-login { padding:9px 12px }
+  .ink-head .ink-row { padding-inline:8px }
+  .ink-head .ink-login { padding-inline:10px }
 }
 @media print { #shell.ink-shell,.mobnav,.community-nav { display:none!important } }

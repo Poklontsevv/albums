@@ -7,15 +7,15 @@
 //
 // Право на событие даёт квота event_quota.credits (её выдаёт админ после
 // оплаты). Без квоты страница объясняет, что это, и ведёт на тариф.
-import { sb, isAuthed, isGuest } from './sb.js?v=ink261221a';
+import { sb, isAuthed, isGuest } from './sb.js?v=ink261221b';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t,
   dur, modal, avatarImg,
-} from './ui.js?v=ink261221a';
-import { qrSvg, qrDownload } from './qr.js?v=ink261221a';
-import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261221a';
-import { downloadAlbumArchive } from './export.js?v=ink261221a';
-import { uploadMedia } from './upload.js?v=ink261221a';
+} from './ui.js?v=ink261221b';
+import { qrSvg, qrDownload } from './qr.js?v=ink261221b';
+import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261221b';
+import { downloadAlbumArchive } from './export.js?v=ink261221b';
+import { uploadMedia } from './upload.js?v=ink261221b';
 
 const app = $('#app');
 const albumId = new URLSearchParams(location.search).get('id');

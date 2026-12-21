@@ -1,9 +1,9 @@
-import { initI18n, t } from './i18n.js?v=ink261221a';
-import { mountHeader, el, icon } from './ui.js?v=ink261221a';
-import { formatUsd } from './money.js?v=ink261221a';
-import { TIERS } from './checkout.js?v=ink261221a';
-import { qrSvg } from './qr.js?v=ink261221a';
-import { trackLandingVisit } from './landing-funnel.js?v=ink261221a';
+import { initI18n, t } from './i18n.js?v=ink261221b';
+import { mountHeader, el, icon } from './ui.js?v=ink261221b';
+import { formatUsd } from './money.js?v=ink261221b';
+import { TIERS } from './checkout.js?v=ink261221b';
+import { qrSvg } from './qr.js?v=ink261221b';
+import { trackLandingVisit } from './landing-funnel.js?v=ink261221b';
 
 const hub = !!document.getElementById('path-qr');
 

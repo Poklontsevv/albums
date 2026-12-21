@@ -157,3 +157,56 @@ body:has(.review-dialog[open]) { overflow:hidden }
   .quick-thumb { border-radius:9px; font-size:15px }
   .edit-page .mini { max-width:100% }
 }
+
+/* Opening an empty personal album shouldn't require naming it or choosing
+   an audience. The same file picker and upload queue power both stages. */
+.workspace-pending { color:var(--muted); text-align:center; margin:15vh auto }
+.edit-page #app.upload-start {
+  max-width:650px; margin:clamp(14px,4svh,46px) auto 0; text-align:center;
+}
+.upload-start > h1,.upload-start > .editor-intro,.upload-start .editor-side,
+.upload-start .editor-main > :is(.step-heading,.extras,#f-title),
+.upload-start #choose-files > :not(.upload-invite) { display:none }
+.upload-start .editor-cols { display:block }
+#upload-welcome h1 { font-size:clamp(28px,5vw,44px); margin:0 0 12px }
+#upload-welcome p { font-size:clamp(15px,2.8vw,17px); line-height:1.5; max-width:480px; margin:0 auto clamp(18px,3.3svh,30px); color:var(--muted); text-wrap:pretty }
+.edit-page .upload-start #choose-files {
+  padding:clamp(24px,4.5svh,46px) clamp(13px,4vw,32px); justify-content:center;
+  min-height:clamp(295px,54svh,500px); border:2px dashed #91b5a5; border-radius:26px;
+  background:linear-gradient(145deg,#eff7ef,#f9fbf4); cursor:pointer; text-align:center;
+}
+.edit-page .upload-start #choose-files:is(:hover,:focus-visible,.over) { border-color:#175046; background:#eaf4ec }
+.edit-page .upload-start #choose-files:focus-visible { outline:3px solid #086394; outline-offset:4px }
+.upload-invite { display:flex; flex-direction:column; align-items:center; width:100%; gap:13px }
+.upload-prints { display:flex; justify-content:center; margin:0 auto clamp(18px,3svh,36px); --print:min(31vw,17svh,140px) }
+.upload-prints i {
+  display:block; width:var(--print); aspect-ratio:1/1.12;
+  background:white url('/img/demo/coast.webp') 0 0/204% 204% no-repeat;
+  box-shadow:0 5px 18px #1a352428; border:5px solid #fff; border-bottom-width:clamp(11px,2svh,19px); border-radius:6px;
+  transform:rotate(-13deg);
+}
+.upload-prints i+i { margin-left:calc(-.38 * var(--print)); background-position:100% 0; position:relative; z-index:1; transform:translateY(-9%) rotate(-2deg) }
+.upload-prints i:last-child { background-position:100% 100%; z-index:0; transform:rotate(13deg) }
+#upload-label {
+  display:flex; justify-content:center; align-items:center; gap:9px; padding:17px 15px;
+  font-size:clamp(17px,3.4vw,21px); font-weight:800; letter-spacing:-.02em; line-height:1.3;
+  background:#154d43; color:white; border-radius:40px; min-height:60px; width:min(100%,425px);
+}
+#upload-label svg,#draft-safety svg { flex:none }
+#draft-safety,.upload-drag { color:#40594c; font-size:14px; font-weight:600; line-height:1.45 }
+#draft-safety { display:flex; gap:6px; align-items:center; justify-content:center }
+.upload-start #editor-text { color:#244e43; min-height:44px; padding:10px 15px; text-decoration:underline; text-underline-offset:4px; font-size:15px; margin-top:13px }
+.upload-start #choose-files[aria-busy=true] { cursor:progress; min-height:0 }
+.upload-start #choose-files[aria-busy=true] .upload-prints { display:none }
+@media(pointer:coarse),(max-width:740px) { .upload-drag { display:none } }
+@media(max-width:740px) {
+  .edit-page #app.upload-start { margin-top:clamp(4px,2svh,22px) }
+  .edit-page .upload-start #choose-files { min-height:clamp(270px,56svh,565px) }
+  .upload-prints { margin-bottom:clamp(16px,4.4svh,44px) }
+  #upload-label { padding-inline:12px; font-size:clamp(16px,4.7vw,20px) }
+}
+@media(max-height:580px) {
+  #upload-welcome p { margin-bottom:12px }
+  .edit-page .upload-start #choose-files { padding-block:19px; min-height:0 }
+  .upload-prints { --print:70px; margin-bottom:8px }
+}
