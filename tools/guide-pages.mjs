@@ -21,9 +21,12 @@ export function articlePage(html, lang, copy) {
   const editor = '/editor.html?lang=' + lang;
   html = html.replace(/\n?<aside class="guide-next">[\s\S]*?<\/aside>/g, '');
   html = html.replace(/<aside class="guide-tool">[\s\S]*?<\/aside>\n?/g, '');
-  const directStart = /<link rel="canonical" href="[^"]*\/guides\/(?:online-photo-album-free|private-photo-sharing-for-couples)\/">/.test(html);
-  const challenge = /<link rel="canonical" href="[^"]*\/guides\/wedding-photo-scavenger-hunt\/">/.test(html);
-  const cards = /<link rel="canonical" href="[^"]*\/guides\/(?:wedding-qr-code-table-signs|collect-wedding-photos-from-guests)\/">/.test(html);
+  const slug = html.match(/<link rel="canonical" href="[^"]*\/guides\/([a-z0-9-]+)\/">/)?.[1];
+  const directStart = ['online-photo-album-free','private-photo-sharing-for-couples'].includes(slug);
+  const challenge = slug === 'wedding-photo-scavenger-hunt';
+  const cards = ['wedding-qr-code-table-signs','collect-wedding-photos-from-guests'].includes(slug);
+  // These guides also cover families who already have all their photos.
+  const personalOption = ['shared-photo-album-iphone-android','graduation-party-photo-display-ideas'].includes(slug);
   if (cards) {
     const tool = '<aside class="guide-tool"><a href="' + langRoot(lang)
       + '/wedding-photo-challenge/">' + escape(copy.hunt_link) + ' →</a><span>' + escape(copy.hunt_intro) + '</span></aside>';
@@ -56,7 +59,9 @@ export function articlePage(html, lang, copy) {
   const action = directStart ? editor : challenge ? langRoot(lang)+'/wedding-photo-challenge/' : primary;
   const actionLabel = directStart ? copy.free_action : challenge ? copy.hunt_link : label;
   const explanation = directStart ? copy.private_start : challenge ? copy.hunt_intro : qr ? copy.demo_note : copy.path_personal_text;
-  const secondary = directStart || challenge ? '<a class="guide-secondary" href="'+primary+'">'+escape(label)+' →</a>' : '';
+  const alternative = personalOption ? personal : directStart || challenge ? primary : '';
+  const secondary = alternative ? '<a class="guide-secondary" href="'+alternative+'">'
+    + escape(personalOption ? copy.path_personal_title : label) + ' →</a>' : '';
   const next = '<aside class="guide-next"><a href="' + action
     + '">' + escape(actionLabel) + ' →</a><span>' + escape(explanation) + '</span>' + secondary + '</aside>';
   html = html.replace(/<p class="lead">[\s\S]*?<\/p>/, p => p + '\n' + next)

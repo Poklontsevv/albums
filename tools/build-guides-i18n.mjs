@@ -251,8 +251,7 @@ async function build() {
     for (const l of langs) if (l !== 'en') urls.push({ url: await render(slug, l, langs), file: join('i18n-guides', slug, `${l}.json`) });
   }
   // В sitemap.xml (его только что переписал build-head) — переводы гайдов.
-  // lastmod — дата git-коммита JSON-исходника (не «сегодня»), иначе каждый
-  // build бампил бы сотни неизменённых URL.
+  // Даты обновляются только для отредактированных JSON-исходников.
   const smPath = join(ROOT, 'sitemap.xml');
   let sm = await readFile(smPath, 'utf8');
   sm = sm.replace(/\n?  <!-- guides-i18n -->[\s\S]*?<!-- \/guides-i18n -->/, '');

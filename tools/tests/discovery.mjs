@@ -74,6 +74,24 @@ await runSuite(async check => {
         assert.equal(await p.textContent('h1'),copy.free_action);
       }
     });
+    await check(lang+' guides about family photos and graduation offer both paths',{locale:other,width},async({p,go,requests})=>{
+      for(const slug of ['shared-photo-album-iphone-android','graduation-party-photo-display-ideas']) {
+        await go(here('/guides/')+slug+'/');
+        await p.waitForSelector('#language select',{state:'attached'});
+        assert.equal(await p.getAttribute('.guide-next a:first-child','href'),here('/qr/#demo'));
+        const link=p.locator('.guide-next .guide-secondary');
+        assert.equal(await link.innerText(),copy.path_personal_title+' →');
+        assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);
+        await link.click();
+        await checkHeader(p,lang);
+        assert.equal(await p.textContent('h1'),copy.voice_title);
+      }
+      await go(here('/guides/')+'christmas-party-photo-booth-ideas/');
+      await p.locator('.guide-next a').click();
+      await p.waitForSelector('#demo-title');
+      assert.equal(await p.innerText('#demo-title'),copy.demo_album);
+      assert.equal(requests('/create-order').length,0);
+    });
     await check(lang+' wedding guide to editable local cards and guest demo',{locale:other,width:320},async({p,go,all})=>{
       await go(here('/guides/')+'wedding-photo-scavenger-hunt/?utm_source=threads&utm_medium=social');
       await p.waitForSelector('#language select',{state:'attached'});

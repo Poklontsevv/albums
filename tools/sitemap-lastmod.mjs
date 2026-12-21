@@ -3,8 +3,8 @@
  *
  * Правило: если исходник страницы не менялся относительно HEAD —
  * оставляем lastmod из sitemap текущей ветки (не бампим «оптом» на дату
- * сборки). Если менялся или URL новый — берём дату последнего git-коммита
- * по файлу, иначе сегодня.
+ * сборки). При редактировании текста статьи берём текущую дату.
+ * Для генерируемых страниц сохраняем привязку к дате коммита.
  *
  * mtime после writeFile всегда «сегодня», поэтому его нельзя использовать.
  */
@@ -74,11 +74,12 @@ export async function loadBaselineLastmods(root) {
 
 /**
  * Неизменённый относительно HEAD → lastmod из той же ветки.
- * Изменённый/новый → git-дата файла, иначе сегодня.
+ * Для ещё не закоммиченной правки JSON дата git log относится к старому
+ * тексту. HTML при сборке меняется и без правок текста, к нему это не относится.
  */
 export function pickLastmod(root, relFile, prevMap, loc) {
-  if (!changedSince(root, relFile) && loc && prevMap?.has(loc)) {
-    return prevMap.get(loc);
-  }
+  const changed = changedSince(root, relFile);
+  if (!changed && loc && prevMap?.has(loc)) return prevMap.get(loc);
+  if (changed && /^i18n-guides[\\/][a-z0-9-]+[\\/][\w-]+\.json$/.test(relFile)) return todayUTC();
   return gitLastmod(root, relFile) || todayUTC();
 }

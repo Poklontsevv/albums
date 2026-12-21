@@ -72,6 +72,19 @@ for (const lang of dirs) {
       const destination = buttons[0]===demo ? demo : prefix+'/personal/';
       const next = direct ? '/editor.html?lang='+lang : challenge ? prefix+'/wedding-photo-challenge/' : destination;
       if (direct || challenge) assert.ok(html.includes('class="guide-secondary" href="'+destination+'"'),path);
+      const mixed = ['shared-photo-album-iphone-android','graduation-party-photo-display-ideas'].includes(slug);
+      assert.equal((html.match(/class="guide-secondary"/g) || []).length, Number(direct || challenge || mixed), path);
+      if (mixed) {
+        assert.equal(next,demo,path);
+        assert.ok(html.includes('class="guide-secondary" href="'+prefix+'/personal/"'),path);
+      }
+      if (slug === 'shared-photo-album-iphone-android') {
+        const faq = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)]
+          .map(m=>JSON.parse(m[1])).find(d=>d['@type']==='FAQPage');
+        const answer = faq.mainEntity.at(-1).acceptedAnswer.text;
+        assert.ok(html.includes('<p>'+answer+'</p>'),path);
+        assert.match(answer.replace(/[ ,.\u00a0]/g,''),/2048.*3840/,path);
+      }
       assert.ok(html.includes('<aside class="guide-next"><a href="' + next + '">'),path);
       assert.ok(html.includes('/css/navigation.css?v='),path);
       for (const link of buttons) {
