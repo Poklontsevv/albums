@@ -26,7 +26,7 @@ async function measure(p, lang, name) {
       const doc = document.documentElement;
       const fails = [];
       if (doc.scrollWidth > window.innerWidth+1) fails.push('overflow ' + doc.scrollWidth);
-      for (const el of document.querySelectorAll('dialog[open], header, .tier, .directory-filter, button, .compact-header a, .action, .price, .editor-actions, .start-option, .pay-primary')) {
+      for (const el of document.querySelectorAll('dialog[open], header, .path-label, .voice-cta, .ink-row, .ink-login, .tier, .directory-filter, button, .compact-header a, .action, .price, .editor-actions, .start-option, .pay-primary')) {
         const rect = el.getBoundingClientRect();
         if (!rect.width || el.hidden) continue;
         if (el.scrollWidth > el.clientWidth + 4 && el.clientWidth > 8) {
@@ -55,7 +55,8 @@ await runSuite(async check => {
       }}, async ({p,go}) => {
       let issues = 0;
       for (const [path,selector] of [
-        ['/', '#owned:visible'], ['/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
+        ['/', '#path-qr'], ['/personal/', '.voice-rec:enabled'], ['/social/', '.feed-tabs'],
+        ['/qr/', '#owned:visible'], ['/qr/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
         ['/event.html','#create-event'], ['/event.html#create','.event-create-form'],
         ['/start.html','.album-link'], ['/editor.html','#finish-album:enabled'], ['/join.html?t=test','.drop'],
         [prefix + '/guides/','.compact-header'], [prefix + '/guides/qr-code-for-photo-sharing/','.compact-header'],
@@ -74,7 +75,8 @@ await runSuite(async check => {
     });
   }
   for (const [path,selector,user] of [
-    ['/', '#cta-small:enabled'],['/#demo','dialog.demo[open]'],['/#buy','#cta-small:enabled'],
+    ['/', '#path-qr'],['/personal/', '.voice-rec:enabled'],['/social/', '.feed-tabs'],
+    ['/qr/', '#cta-small:enabled'],['/qr/#demo','dialog.demo[open]'],['/qr/#buy','#cta-small:enabled'],
     ['/start.html','.create-google'],['/start.html','.album-link','owner'],['/editor.html','.create-google'],
     ['/editor.html','#finish-album:enabled','owner'],['/join.html?t=abc','.guest-choice'],['/join.html?t=xyz','.drop','guest'],
     ['/pricing.html','#pro-cta:enabled'],['/guides/','.compact-header'],['/guides/qr-code-for-photo-sharing/','.compact-header'],
@@ -83,7 +85,7 @@ await runSuite(async check => {
     await check('accessibility ' + path + ' ' + (user || 'guest'), {user,draft:true,paid:true}, async ({p,go}) => {
       await go(path);
       await p.waitForSelector(selector);
-      if (path === '/#buy') { await p.click('#cta-small'); await p.waitForSelector('.pay-dialog'); }
+      if (path === '/qr/#buy') { await p.click('#cta-small'); await p.waitForSelector('.pay-dialog'); }
       await p.evaluate(() => document.fonts.ready);
       assert.equal(await axe(p,path),0);
     });

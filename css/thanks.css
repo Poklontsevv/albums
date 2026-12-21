@@ -1,11 +1,12 @@
 @import url('/assets/fonts/type.css');
 * { box-sizing:border-box }
 body {
-  background:#fffdf8; color:#20231e; margin:0; padding:22px;
-  min-height:100svh; display:grid; place-items:center;
+  background:#fffdf8; color:#20231e; margin:0; padding:0;
+  min-height:100svh; display:flex; flex-direction:column; align-items:center; gap:30px;
   font:500 1rem/1.6 'Manrope',system-ui,sans-serif; overflow-wrap:anywhere;
 }
 .card {
+  margin:auto; max-width:calc(100% - 32px);
   border:1px solid #deded5; border-radius:24px; background:white;
   width:min(100%,500px); padding:clamp(24px,6vw,44px); text-align:center;
   box-shadow:0 10px 50px #32261b10;
@@ -19,7 +20,7 @@ a { color:#ac2f16; text-underline-offset:3px }
 }
 .cta:hover { background:#982610 }
 .small { margin:22px 0 0; font-size:.9rem }
-.badge { display:grid; place-items:center; width:58px; height:58px; margin:0 auto 20px; background:#fff0e8; border-radius:50% }
+.badge { display:flex; flex-direction:column; align-items:center; gap:30px; width:58px; height:58px; margin:0 auto 20px; background:#fff0e8; border-radius:50% }
 .badge svg { width:28px; height:28px; stroke:#b72d13; stroke-width:2.2; fill:none; stroke-linecap:round; stroke-linejoin:round }
 .spin { margin:0 auto 26px; width:38px; height:38px; border:3px solid #deded5; border-top-color:#c53416; border-radius:50% }
 @media (prefers-reduced-motion:no-preference) {

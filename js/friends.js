@@ -1,6 +1,6 @@
 // Друзья: входящие заявки, отправленные, список друзей, поиск людей.
-import { sb, isAuthed } from './sb.js?v=ink261220b';
-import { el, $, clear, mountShell, avatarImg, toast, showLogin, emptyState, t, proSet } from './ui.js?v=ink261220b';
+import { sb, isAuthed } from './sb.js?v=ink261221a';
+import { el, $, clear, mountShell, avatarImg, toast, showLogin, emptyState, t, proSet } from './ui.js?v=ink261221a';
 
 const app = $('#app');
 

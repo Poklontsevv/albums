@@ -7,15 +7,15 @@
 //
 // Право на событие даёт квота event_quota.credits (её выдаёт админ после
 // оплаты). Без квоты страница объясняет, что это, и ведёт на тариф.
-import { sb, isAuthed, isGuest } from './sb.js?v=ink261220b';
+import { sb, isAuthed, isGuest } from './sb.js?v=ink261221a';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t,
   dur, modal, avatarImg,
-} from './ui.js?v=ink261220b';
-import { qrSvg, qrDownload } from './qr.js?v=ink261220b';
-import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261220b';
-import { downloadAlbumArchive } from './export.js?v=ink261220b';
-import { uploadMedia } from './upload.js?v=ink261220b';
+} from './ui.js?v=ink261221a';
+import { qrSvg, qrDownload } from './qr.js?v=ink261221a';
+import { loadSign, openSignEditor, printSign, printPlainQr, signPreview, openDownloadDesign } from './qrsign.js?v=ink261221a';
+import { downloadAlbumArchive } from './export.js?v=ink261221a';
+import { uploadMedia } from './upload.js?v=ink261221a';
 
 const app = $('#app');
 const albumId = new URLSearchParams(location.search).get('id');
@@ -88,10 +88,10 @@ async function renderList() {
     quota.append(
       el('div', { class: 'label', text: t('ev_none_title') }),
       el('div', { class: 'muted', style: 'font-size:15px;line-height:1.6;margin-top:8px', text: t('ev_none_text') }),
-      el('a', { class: 'btn btn-primary', href: '/#demo' }, t('try_demo')),
-      el('a', { class: 'btn btn-ghost', href: '/#buy' }, t('ev_see_pricing')));
+      el('a', { class: 'btn btn-primary', href: '/qr/#demo' }, t('try_demo')),
+      el('a', { class: 'btn btn-ghost', href: '/qr/#buy' }, t('ev_see_pricing')));
   } else {
-    quota.append(el('a', { class: 'btn btn-ghost', href: '/#buy' }, t('ev_see_pricing')));
+    quota.append(el('a', { class: 'btn btn-ghost', href: '/qr/#buy' }, t('ev_see_pricing')));
   }
   if (credits || !albums.length) app.appendChild(quota);
 
@@ -171,7 +171,7 @@ function tierTiles(split) {
         el('span', { class: 'ev-tier-n', 'aria-hidden': 'true', text: '×' + n })),
       el('div', { class: 'ev-tier-cap', text: guests }),
       el('div', { class: 'ev-tier-cap', text: storage }),
-      n ? null : el('a', { class: 'ev-tier-buy', href: '/#tier-' + k }, t('ev_tier_buy'))));
+      n ? null : el('a', { class: 'ev-tier-buy', href: '/qr/#tier-' + k }, t('ev_tier_buy'))));
   });
   return wrap;
 }

@@ -22,7 +22,7 @@ test('site map has unique canonical addresses and all supported locales', async 
 
 const keys = new Set((await read('js/i18n/en.js')).split('/* Guest demo and first album */')[1]
   .split('/* End first album */')[0].match(/(?<=^  )[\w]+(?=:)/gm));
-for (const file of ['index.html','pricing.html','event-thanks.html','pro-thanks.html']) {
+for (const file of ['index.html','qr/index.html','personal/index.html','pricing.html','event-thanks.html','pro-thanks.html']) {
   const html = await read(file);
   for (const match of html.matchAll(/data-i18n(?:-aria|-n)?="([^"]+)"/g)) keys.add(match[1]);
 }
@@ -64,17 +64,20 @@ for (const lang of dirs) {
       assert.ok(articlePage(html, lang, dict).html === html, 'rebuild changed ' + path);
       const buttons = [...html.matchAll(/<a class="btn[^"]*" href="([^"]+)">/g)].map(m => m[1]);
       assert.ok(buttons.length, path);
+      const next = buttons[0].startsWith('/qr/') ? '/qr/?lang=' + lang + '#demo' : '/personal/?lang=' + lang;
+      assert.ok(html.includes('<aside class="guide-next"><a href="' + next + '">'),path);
+      assert.ok(html.includes('/css/navigation.css?v='),path);
       for (const link of buttons) {
-        assert.ok(['/?lang=' + lang + '#demo', '/?lang=' + lang + '#buy', '/editor.html?lang=' + lang].includes(link), path + ' : ' + link);
+        assert.ok(['/qr/?lang=' + lang + '#demo', '/qr/?lang=' + lang + '#buy', '/editor.html?lang=' + lang].includes(link), path + ' : ' + link);
       }
-      if (slug === 'qr-code-for-photo-sharing') assert.deepEqual(buttons, ['/?lang=' + lang + '#demo', '/?lang=' + lang + '#buy']);
+      if (slug === 'qr-code-for-photo-sharing') assert.deepEqual(buttons, ['/qr/?lang=' + lang + '#demo', '/qr/?lang=' + lang + '#buy']);
       if (slug === 'private-social-network-for-family') assert.equal(buttons[0], '/editor.html?lang=' + lang);
     }
   });
 }
 
 test('sensitive pages avoid remote dependencies, code eval, framing via meta and referrer disclosures', async () => {
-  for (const page of ['index', 'event-thanks', 'pro-thanks', 'pricing', 'editor', 'join', 'start', 'album', 'event']) {
+  for (const page of ['index','qr/index','personal/index','social/index', 'event-thanks', 'pro-thanks', 'pricing', 'editor', 'join', 'start', 'album', 'event']) {
     const html = await read(page + '.html');
     assert.match(html, /Content-Security-Policy/i, page);
     assert.doesNotMatch(html, /cdn\.jsdelivr|unpkg\.com|['"]unsafe-eval['"]|frame-ancestors|cdn\.paddle\.com/, page);
@@ -84,7 +87,7 @@ test('sensitive pages avoid remote dependencies, code eval, framing via meta and
 });
 
 test('published FAQ matches visible answers and guest upload policy', async () => {
-  for (const page of ['index.html','events/index.html']) {
+  for (const page of ['qr/index.html','events/index.html']) {
     const html = await read(page);
     const schema = [...html.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)]
       .map(m => JSON.parse(m[1])).find(row => row['@type'] === 'FAQPage');

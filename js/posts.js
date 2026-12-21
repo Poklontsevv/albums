@@ -1,12 +1,12 @@
 // Инста-лента: пост = фото/видео или карусель; композер + комментарии в модалке.
-import { sb, currentUser, isAuthed } from './sb.js?v=ink261220b';
-import { LIMITS } from './config.js?v=ink261220b';
+import { sb, currentUser, isAuthed } from './sb.js?v=ink261221a';
+import { LIMITS } from './config.js?v=ink261221a';
 import {
   el, $, clear, mountShell, signUrls, avatarImg, timeAgo, fmtCount, icon,
   toast, needAuth, emptyState, modal, t, thumbEl, proSet,
-} from './ui.js?v=ink261220b';
-import { uploadMedia, kindOf } from './upload.js?v=ink261220b';
-import { mountComments } from './comments.js?v=ink261220b';
+} from './ui.js?v=ink261221a';
+import { uploadMedia, kindOf } from './upload.js?v=ink261221a';
+import { mountComments } from './comments.js?v=ink261221a';
 
 const app = $('#app');
 const PAGE = 8;
@@ -21,9 +21,8 @@ const seed = Math.random().toString(36).slice(2, 10);
 let feed = null, sentinel = null;
 
 (async function main() {
-  await mountShell('posts');
+  await mountShell('posts', { onCreatePost:openComposer });
   document.title = t('posts_title') + ' — Albums';
-  // помечаем страницу — на мобильном шапка прячется, лента идёт на весь экран
   document.body.classList.add('posts-page');
 
   const head = el('div', { class: 'posts-topbar' },
@@ -35,11 +34,7 @@ let feed = null, sentinel = null;
   sentinel = el('div', { class: 'posts-sentinel' });
   feed.appendChild(sentinel);
 
-  // плавающая кнопка «новый пост» — только на мобильном (CSS)
-  const fab = el('button', { class: 'posts-fab', 'aria-label': t('new_post'), onclick: openComposer },
-    icon('plus', 24, { sw: 2.6, stroke: '#fff' }));
-
-  clear(app).append(head, feed, fab);
+  clear(app).append(head, feed);
 
   // бесконечная подгрузка: и по окну (десктоп), и по контейнеру ленты (мобильный снап)
   const near = (el, px) => el.scrollHeight - el.scrollTop - el.clientHeight < px;
@@ -67,8 +62,7 @@ async function load() {
   const rows = data || [];
   if (rows.length < PAGE) done = true;
   if (!rows.length && !offset) {
-    feed.insertBefore(emptyState(t('posts_empty_title'), t('posts_empty_text'),
-      el('button', { class: 'btn btn-primary', onclick: openComposer }, t('create_post'))), sentinel);
+    feed.insertBefore(emptyState(t('posts_empty_title'), t('posts_empty_text')), sentinel);
     return;
   }
   const paths = [];

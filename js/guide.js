@@ -1,13 +1,8 @@
-import { mountShell } from './ui.js?v=ink261220b';
+import { mountShell } from './ui.js?v=ink261221a';
 
 // Every guide and directory has real HTML links, even without JavaScript.
 const directory = document.getElementById('guides');
-const next = document.querySelector('.guide-next a');
-const action = next && {
-  href: next.getAttribute('href'),
-  label: next.hash === '#demo' ? 'try_demo' : 'free_action',
-};
-mountShell('guides', { compact: true, action }).catch(e => console.error('Guides', e?.name));
+mountShell('guides', { compact: true }).catch(e => console.error('Guides', e?.name));
 
 if (directory) {
   const tools = directory.querySelector('.directory-filter');

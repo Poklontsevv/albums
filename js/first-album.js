@@ -1,6 +1,6 @@
-import { signIn } from './sb.js?v=ink261220b';
-import { TELEGRAM_BOT } from './config.js?v=ink261220b';
-import { el, icon, t, telegramButton } from './ui.js?v=ink261220b';
+import { signIn } from './sb.js?v=ink261221a';
+import { TELEGRAM_BOT } from './config.js?v=ink261221a';
+import { el, icon, t, telegramButton } from './ui.js?v=ink261221a';
 
 export function steps() {
   return el('ol', { class: 'create-steps' },
@@ -25,7 +25,7 @@ export function signInPanel(editor) {
     }
   };
   addEventListener('pageshow', () => { google.disabled = false; });
-  const sign = el('div', { class: 'create-auth' },
+  const sign = el('div', { class: 'create-auth', id: 'signin' },
     el('h2', {}, t('sign_in')),
     el('p', {}, t('intro_auth')), google,
     TELEGRAM_BOT && telegramButton(), error,
@@ -37,6 +37,7 @@ export function signInPanel(editor) {
     el('h1', {}, t(editor ? 'free_action' : 'my_albums')),
     editor ? steps() : el('p', {}, t('personal_reason')),
     editor && el('p', { class: 'privacy-help' }, icon('lock', 17), t('private_start')),
-    el('a', { class: 'create-link', href: '/#demo' }, icon('qr', 19), t('guide_event'), ' →'));
+    editor ? el('a', { class: 'create-link', href: '/personal/' }, icon('mic', 19), t('voice_try'), ' →') :
+      el('a', { class: 'create-link', href: '/qr/' }, icon('qr', 19), t('path_qr'), ' →'));
   return el('section', { class: 'access' }, info, sign);
 }

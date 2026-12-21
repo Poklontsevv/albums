@@ -17,14 +17,14 @@ const clean = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|g
 // the social feed, alternate links, article URLs and breadcrumbs are separate.
 export function articlePage(html, lang, copy) {
   let first, count = 0;
-  const event = '/?lang=' + lang;
+  const event = '/qr/?lang=' + lang;
   const editor = '/editor.html?lang=' + lang;
   html = html.replace(/\n?<aside class="guide-next">[\s\S]*?<\/aside>/g, '');
   html = html.replace(/(<a class="btn[^"]*" href=")([^"]+)(">)([^<]*)(<\/a>)/g,
     (match, open, href, end, label, close) => {
       const url = new URL(href, site);
-      if (url.origin !== site || !['/', '/events/', '/social/', '/editor.html'].includes(url.pathname)) return match;
-      const isEvent = ['/', '/events/'].includes(url.pathname);
+      if (url.origin !== site || !['/', '/events/', '/qr/', '/social/', '/editor.html'].includes(url.pathname)) return match;
+      const isEvent = ['/', '/qr/', '/events/'].includes(url.pathname);
       if (!first) first = isEvent ? 'event' : 'personal';
       if (!isEvent) return open + editor + end + label + close;
       const demo = count++ === 0;
@@ -32,10 +32,11 @@ export function articlePage(html, lang, copy) {
     });
   if (!first) throw new Error('No product link in ' + html.match(/<title>(.*?)<\/title>/)?.[1]);
   const qr = first === 'event';
+  const personal = '/personal/?lang=' + lang;
   // Deliberately outside the guide translator's <p>, <b> and .btn segments.
-  const next = '<aside class="guide-next"><a href="' + (qr ? event + '#demo' : editor)
-    + '">' + escape(qr ? copy.guide_event : copy.free_action) + ' →</a><span>'
-    + escape(qr ? copy.demo_note : copy.private_start) + '</span></aside>';
+  const next = '<aside class="guide-next"><a href="' + (qr ? event + '#demo' : personal)
+    + '">' + escape(qr ? copy.guide_event : copy.voice_try) + ' →</a><span>'
+    + escape(qr ? copy.demo_note : copy.path_personal_text) + '</span></aside>';
   html = html.replace(/<p class="lead">[\s\S]*?<\/p>/, p => p + '\n' + next)
     .replace(/(<nav class="crumbs">[\s\S]*?<\/nav>)/g,
       nav => nav.replace(/href="(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/guides\/"/g, 'href="' + hub(lang) + '"'))
@@ -83,8 +84,8 @@ function directory(lang, langs, copy, articles) {
     <h1>${escape(copy.guides_title)}</h1>
     <p class="lead">${description}</p>
     <div class="guide-actions">
-      <a href="/?lang=${lang}#demo">${escape(copy.guide_event)} →</a>
-      <a href="/editor.html?lang=${lang}">${escape(copy.free_action)} →</a>
+      <a href="/qr/?lang=${lang}#demo">${escape(copy.guide_event)} →</a>
+      <a href="/personal/?lang=${lang}">${escape(copy.path_free)} →</a>
     </div>
     <div class="directory-filter" hidden>
       <div>${filters}</div>

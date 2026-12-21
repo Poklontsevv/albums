@@ -267,3 +267,20 @@ figcaption { margin-top:14px; font-size:.93rem; color:var(--soft) }
   .demo-grid:has(button) > :first-child { grid-row:auto!important }
   .demo-grid:has(button) > :first-child .moment { height:auto!important; background-size:202% auto!important }
 }
+/* Multi-select preview. Keep the next step next to the new pictures. */
+.demo { width:min(94vw,570px) }
+.demo .demo-disclaimer { margin:0 auto 13px; line-height:1.38 }
+.demo .demo-add { margin-bottom:10px }
+.demo .demo-status { min-height:0 }
+.demo-grid { margin-bottom:17px }
+.demo-grid:has(> :nth-child(5)) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+.demo-cell button.demo-delete { position:absolute; top:4px; right:4px; width:37px; height:37px; padding:0; min-height:0; border-radius:50%; font:500 23px/1 system-ui,sans-serif; background:#161713c9 }
+.demo-delete:hover { background:black }
+.demo-cell:has(button:not(.demo-delete)) { display:flex; flex-direction:column }
+.demo-cell button:not(.demo-delete) { flex:1 }
+.demo-head { position:sticky; top:-1px; z-index:2; background:var(--bg); padding-block:4px }
+.demo .demo-own { position:sticky; bottom:0; box-shadow:0 0 0 5px var(--bg) }
+@media(max-width:440px) {
+  .demo-grid:has(> :nth-child(5)):has(button:not(.demo-delete)) { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .demo-grid:has(> :nth-child(5)) .demo-delete { width:32px; height:32px }
+}

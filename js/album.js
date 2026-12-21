@@ -1,23 +1,23 @@
 // Страница альбома: обложка, главы, медиа, голосовые заметки, сайдбар, комментарии.
-import { sb, currentUser } from './sb.js?v=ink261220b';
+import { sb, currentUser } from './sb.js?v=ink261221a';
 import {
   el, $, clear, mountShell, signUrls, attachMediaRefresh, icon, playTriangle, toast, needAuth,
-  composition, fmtCount, timeAgo, dur, avatarImg, emptyState, albumCard, t,
+  currentLang, composition, fmtCount, timeAgo, dur, avatarImg, emptyState, albumCard, t,
   modal, thumbEl, moreButton, proSet, rejectedBadge,
-} from './ui.js?v=ink261220b';
+} from './ui.js?v=ink261221a';
 
 // am_id кадров события, отклонённых модератором (060)
 const REJECTED = new Set();
-import { mountComments } from './comments.js?v=ink261220b';
-import { trackAlbumView } from './stats.js?v=ink261220b';
-import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261220b';
-import { downloadAlbumArchive } from './export.js?v=ink261220b';
+import { mountComments } from './comments.js?v=ink261221a';
+import { trackAlbumView } from './stats.js?v=ink261221a';
+import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261221a';
+import { downloadAlbumArchive } from './export.js?v=ink261221a';
 
 const app = $('#app');
 const id = new URLSearchParams(location.search).get('id');
 
 (async function main() {
-  await mountShell('home');
+  await mountShell('album');
   if (!id) { app.appendChild(emptyState(t('album_no_id'), t('album_no_id_text'))); return; }
 
   app.appendChild(el('div', { class: 'skel', style: 'height:440px;border-radius:22px' }));
@@ -72,74 +72,69 @@ async function render(d) {
       }, t(a.is_event ? 'et_slow_cta' : a.published_at ? 'step_share' : 'draft_resume'), ' →')));
   }
 
-  /* ---- hero ---- */
-  const hero = el('div', { class: 'album-hero' });
-  // Обложка ещё на модерации (058) — посторонним её не подпишут: берём первое
-  // видимое фото альбома, а если и его нет — остаётся фон-заглушка.
-  const firstPhoto = all.find(m => m.kind === 'photo' && urls[m.thumb || m.path]);
-  const heroSrc = urls[a.cover_path] || (firstPhoto && (urls[firstPhoto.path] || urls[firstPhoto.thumb]));
-  if (heroSrc) hero.appendChild(el('img', { src: heroSrc, alt: a.title }));
+  // Keep the cover independent of the title, audio player and owner controls.
+  // Neither long translations nor a second row of tools should crop the card.
+  const visual = all.filter(m => m.kind !== 'audio' && urls[m.path]);
+  const firstPhoto = all.find(m => m.kind === 'photo' && (urls[m.path] || urls[m.thumb]));
+  const cover = urls[a.cover_path] || (firstPhoto && (urls[firstPhoto.path] || urls[firstPhoto.thumb]));
+  const date = a.published_at
+    ? new Date(a.published_at).toLocaleDateString(currentLang(), { month: 'long', year: 'numeric' })
+    : t('draft');
+  const details = el('div', { class: 'album-details' },
+    el('h1', { text: a.title }),
+    el('div', { class: 'album-by' },
+      el('a', { href: '/profile.html?u=' + encodeURIComponent(author.username) },
+        avatarImg(author.avatar, author.name, 30, pro.has(author.username)), author.name || author.username),
+      el('span', { text: date })),
+    el('div', { class: 'album-count', text: composition(a) }),
+    (!d.is_author && a.published_at && a.moderation_status === 'pending')
+      ? el('div', { class: 'pill', text: t('album_on_review') }) : null);
+  const hero = el('section', { class: 'album-hero' + (cover ? '' : ' no-cover') },
+    cover && el('div', { class: 'album-photo' }, el('img', { src: cover, alt: '', fetchpriority:'high' })),
+    details);
+  app.appendChild(hero);
 
-  const actions = el('div', { style: 'display:flex;align-items:center;justify-content:center;gap:12px;margin-top:22px;flex-wrap:wrap' });
-  const watchBtn = el('button', { class: 'btn btn-primary', style: 'height:50px', onclick: watch },
-    playTriangle(14), t('watch_album'));
-  actions.append(watchBtn, likeBtn(a, d.liked), saveBtn(a, d.saved));
-  if (canShare || (d.is_author && sharedDraft)) actions.appendChild(shareBtn());
-
-  // Пост можно собрать только из СВОИХ файлов: в совместном альбоме каждый
-  // публикует лишь то, что залил сам. Правило проверяется ещё и в базе.
-  const own = all.filter(m => m.mine && m.kind !== 'audio');
-  if (own.length) {
-    actions.appendChild(el('button', {
-      class: 'btn btn-ghost', style: 'height:50px',
-      onclick: () => openAlbumComposer(own, urls, a),
-    }, t('post_from_album')));
+  if (d.has_narration || d.has_voices) {
+    const sound = el('div', { class: 'album-sound' });
+    details.append(sound);
+    mountStoryEntry(sound, d, a, all, urls);
   }
-  if (d.can_edit) actions.appendChild(el('a', { class: 'btn btn-ghost', style: 'height:50px', href: `editor.html?id=${a.id}` }, t('edit')));
 
-  // Забрать всё себе может тот, кто альбомом владеет: гость события скачивает
-  // не чужой архив, а только свои кадры — через страницу события.
-  if (d.is_author) {
-    const dl = el('button', { class: 'btn btn-ghost', style: 'height:50px' }, t('ex_download'));
+  const actions = el('div', { class: 'album-actions' });
+  if (visual.length) actions.append(el('button', { class: 'btn btn-primary', onclick: watch },
+    playTriangle(16), t('watch_album')));
+  if (!d.is_author && canShare) actions.append(likeBtn(a, d.liked), saveBtn(a, d.saved));
+  if (canShare || (d.is_author && sharedDraft)) actions.append(shareBtn());
+  if (!d.is_author) actions.append(moreButton('album', a.id, author.username));
+  if (actions.childElementCount) details.append(actions);
+
+  const tools = el('div', { class: 'album-tools' });
+  // The access notice already has a direct link to resume a draft.
+  if (d.can_edit && (!d.is_author || a.published_at || a.is_event)) {
+    tools.append(el('a', { class:'album-edit', href:'/editor.html?id=' + encodeURIComponent(a.id) },
+      icon('edit',17), t('edit')));
+  }
+  const menu = el('details', { class: 'album-more' },
+    el('summary', { 'aria-label': t('album_manage') }, icon('dots',19), t('more')));
+  const own = visual.filter(m => m.mine && !m.is_private && !REJECTED.has(m.am_id));
+  if (own.length && canShare && !a.is_event) menu.append(el('button', {
+    onclick: () => openAlbumComposer(own, urls, a),
+  }, t('post_from_album')));
+  if (d.is_author && all.length) {
+    const dl = el('button', {}, t('ex_download'));
     dl.onclick = async () => {
       dl.disabled = true;
       try { await downloadAlbumArchive(d); } finally { dl.disabled = false; }
     };
-    actions.appendChild(dl);
+    menu.append(dl);
   }
+  if (menu.childElementCount > 1) tools.append(menu);
+  if (tools.childElementCount) details.append(tools);
 
-  if (!d.is_author) actions.appendChild(moreButton('album', a.id, author.username));
-
-  hero.appendChild(el('div', { class: 'hero-card' },
-    el('div', { class: 'hero-inner' },
-      a.category ? el('div', { class: 'kicker', text: a.category.toUpperCase() }) : null,
-      el('div', { class: 'hero-title', text: a.title }),
-      el('div', { class: 'hero-sub', text: `${author.name || author.username} · ${a.published_at ? new Date(a.published_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) : t('draft')}` }),
-      el('div', { class: 'pill', text: composition(a) }),
-      // Неодобренный альбом видят только участники — им честно говорим, почему
-      // его нет в ленте. Отклонённый помечаем автору.
-      (a.published_at && a.moderation_status === 'pending')
-        ? el('div', { class: 'pill', style: 'background:#C9A227;color:#fff;margin-left:8px', text: t('album_on_review') })
-        : null,
-      (d.is_author && a.moderation_status === 'rejected')
-        ? el('div', { class: 'pill', style: 'background:#8A2B14;color:#fff;margin-left:8px', text: t('album_rejected') })
-        : null,
-      actions)));
-  app.appendChild(hero);
-
-  /* ---- две колонки ---- */
-  const left = el('div', { style: 'max-width:800px' });
+  const left = el('div', {});
   const right = el('aside', {});
   app.appendChild(el('div', { class: 'album-cols' }, left, right));
-
   if (a.description) left.appendChild(el('p', { class: 'lede', text: a.description }));
-
-  /* ---- плеер истории: сборка из голосовых или единый рассказ ---- */
-  if (d.has_narration || d.has_voices) {
-    const storyHost = el('div', { style: 'margin-top:24px' });
-    left.appendChild(storyHost);
-    mountStoryEntry(storyHost, d, a, all, urls);
-  }
 
   /* ---- переключатель вида ---- */
   const body = el('div', {});
@@ -147,8 +142,12 @@ async function render(d) {
     const modeRow = el('div', { style: 'margin-top:32px' });
     const toggle = el('div', { class: 'view-toggle' });
     const setMode = (m) => {
-      localStorage.setItem('albumView', m);
-      [...toggle.children].forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+      try { localStorage.setItem('albumView', m); } catch { /* optional */ }
+      for (const button of toggle.children) {
+        const active = button.dataset.mode === m;
+        button.classList.toggle('on', active);
+        button.setAttribute('aria-pressed', String(active));
+      }
       clear(body);
       if (m === 'grid') renderGrid(body, all, urls, d.can_edit);
       else renderStory(body, d, urls, VIEW);
@@ -165,7 +164,9 @@ async function render(d) {
     });
     modeRow.appendChild(toggle);
     left.append(modeRow, body);
-    setMode(localStorage.getItem('albumView') === 'grid' ? 'grid' : 'story');
+    let view;
+    try { view = localStorage.getItem('albumView'); } catch { /* optional */ }
+    setMode(view === 'grid' ? 'grid' : 'story');
   } else {
     left.appendChild(el('p', { class: 'muted', style: 'margin-top:32px', text: t('album_no_media') }));
   }
@@ -192,11 +193,7 @@ async function render(d) {
   left.appendChild(cHost);
   mountComments(cHost, 'album', a.id, { isOwner: d.is_author, creator: { name: author?.name || author?.username, avatar: author?.avatar } });
 
-  function watch() {
-    const first = all.find(m => m.kind !== 'audio');
-    if (!first) { toast(t('nothing_to_watch')); return; }
-    lightbox(all.filter(m => m.kind !== 'audio'), urls, 0);
-  }
+  function watch() { lightbox(visual, urls, 0); }
 }
 
 /**
@@ -208,7 +205,7 @@ async function render(d) {
 async function mountStoryEntry(host, d, a, all, urls) {
   const wantVoices = a.story_mode === 'voices' || (!a.story_mode && d.has_voices);
   if (wantVoices && d.has_voices) {
-    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261220b');
+    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261221a');
     const { segments, total, voiced } = buildVoiceSegments(d, urls);
     if (voiced > 0 && total > 0) {
       clear(host).append(el('div', {
@@ -223,7 +220,7 @@ async function mountStoryEntry(host, d, a, all, urls) {
     }
   }
   if (d.has_narration) {
-    const { mountNarrationPlayer } = await import('./narration.js?v=ink261220b');
+    const { mountNarrationPlayer } = await import('./narration.js?v=ink261221a');
     mountNarrationPlayer(host, a.id, all.filter(m => m.kind !== 'audio'), urls);
     return;
   }
@@ -477,9 +474,11 @@ function lightbox(items, urls, start) {
 function likeBtn(a, liked) {
   let on = !!liked;
   const b = el('button', { class: 'btn-round' + (on ? ' on' : '') });
+  b.setAttribute('aria-label', t('c_like'));
   const paint = () => {
     clear(b);
     b.className = 'btn-round' + (on ? ' on' : '');
+    b.setAttribute('aria-pressed', String(on));
     b.appendChild(icon('heart', 20, { fill: on ? '#C9A227' : 'none', stroke: on ? '#C9A227' : '#141414' }));
   };
   b.onclick = async () => {
@@ -489,8 +488,12 @@ function likeBtn(a, liked) {
     const q = on
       ? sb.from('likes').insert({ subject_type: 'album', subject_id: a.id, user_id: uid })
       : sb.from('likes').delete().eq('subject_type', 'album').eq('subject_id', a.id).eq('user_id', uid);
-    const { error } = await q;
-    if (error) { on = !on; paint(); toast(t('like_error')); }
+    b.disabled = true;
+    try {
+      const { error } = await q;
+      if (error) throw error;
+    } catch { on = !on; paint(); toast(t('like_error')); }
+    finally { b.disabled = false; }
   };
   paint();
   return b;
@@ -499,9 +502,11 @@ function likeBtn(a, liked) {
 function saveBtn(a, saved) {
   let on = !!saved;
   const b = el('button', { class: 'btn-round' });
+  b.setAttribute('aria-label', t('save'));
   const paint = () => {
     clear(b);
     b.className = 'btn-round' + (on ? ' on' : '');
+    b.setAttribute('aria-pressed', String(on));
     b.appendChild(icon('bookmark', 19, { fill: on ? '#C9A227' : 'none', stroke: on ? '#C9A227' : '#141414' }));
   };
   b.onclick = async () => {
@@ -511,8 +516,12 @@ function saveBtn(a, saved) {
     const q = on
       ? sb.from('saves').insert({ album_id: a.id, user_id: uid })
       : sb.from('saves').delete().eq('album_id', a.id).eq('user_id', uid);
-    const { error } = await q;
-    if (error) { on = !on; paint(); toast(t('like_error')); }
+    b.disabled = true;
+    try {
+      const { error } = await q;
+      if (error) throw error;
+    } catch { on = !on; paint(); toast(t('like_error')); }
+    finally { b.disabled = false; }
   };
   paint();
   return b;

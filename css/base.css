@@ -487,7 +487,6 @@ img,video{max-width:100%}
   max-width:560px;margin:6px auto 18px}
 .posts-topbar h2{font-family:var(--font-display);font-size:28px;font-weight:600;letter-spacing:0;margin:0}
 .posts-feed{max-width:560px;margin:0 auto}
-.posts-fab{display:none}
 .post{background:var(--surface);border-radius:18px;box-shadow:var(--shadow);margin-bottom:24px;overflow:hidden}
 .post-head{display:flex;align-items:center;gap:10px;padding:14px 16px}
 .post-name{font-size:14.5px;font-weight:700}
@@ -508,7 +507,7 @@ img,video{max-width:100%}
 .post-caption{padding:6px 16px 16px;font-size:14.5px;line-height:1.55;color:#3A3733;white-space:pre-wrap;overflow-wrap:anywhere}
 
 @media (max-width:720px){
-  body.posts-page #shell{display:none}          /* лента на весь экран */
+  body.posts-page .site-foot{display:none}
   body.posts-page .wrap{padding:0}
   .posts-topbar{display:none}
   .posts-feed{position:fixed;left:0;right:0;top:0;bottom:0;max-width:none;margin:0;
@@ -534,11 +533,7 @@ img,video{max-width:100%}
   .car-nav{display:none}                          /* на телефоне листаем свайпом по горизонтали */
   .modal-bg .car-nav{display:flex}                /* но в лайтбоксе свайпа нет — кнопки нужны */
   .posts-sentinel{height:1px}
-  /* плавающая кнопка нового поста */
-  .posts-fab{display:flex;position:fixed;right:16px;z-index:80;
-    bottom:calc(84px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:999px;
-    border:none;background:var(--accent);align-items:center;justify-content:center;cursor:pointer;
-    box-shadow:0 6px 18px rgba(201,162,39,.4)}
+
 }
 
 /* ---------- медиатека (выбор уже загруженного) ---------- */
@@ -1010,3 +1005,138 @@ button, a { touch-action:manipulation }
 .replace-link input { flex:none; margin-top:3px; height:20px; width:20px; accent-color:var(--accent) }
 .replace-link .btn { width:100%; margin-top:10px; white-space:normal; word-break:normal; height:auto; min-height:46px; padding:12px 15px }
 .replace-link .btn:disabled { opacity:.58; cursor:not-allowed }
+
+/* Community. The photo and the controls always occupy separate grid cells. */
+.community-nav + .wrap { padding-top:clamp(20px,2.5vw,32px) }
+.community-head { display:flex; align-items:center; flex-wrap:wrap; gap:18px; margin-bottom:26px; justify-content:space-between }
+.community-head .social-h1 { margin:0; font:800 clamp(28px,3.7vw,48px)/1.13 var(--font-display); letter-spacing:-.046em; overflow-wrap:anywhere }
+.community-head p { margin:10px 0 0; max-width:620px; line-height:1.55; font-size:16px; color:#515b52 }
+.community-head p a,.continue-album { color:#13534b; font-weight:750 }
+.continue-album { display:inline-flex; gap:6px; align-items:center; margin-top:12px; border-radius:10px; background:#e7f0e9; padding:11px 15px; font-size:14px }
+.community-search { display:flex; align-items:center; flex:1 1 290px; max-width:400px; color:var(--ink); border-radius:36px; border:1px solid #c8cec6; background:white; padding:2px 4px 2px 18px }
+.community-search:focus-within { outline:2px solid #11685d }
+.community-search input, .community-search button { background:none; border:0; font:inherit; color:inherit }
+.community-search input { flex:1; min-width:0; outline:none; font-size:16px }
+.community-search input::placeholder { color:#606960 }
+.community-search button { display:grid; place-items:center; height:42px; width:42px; border-radius:50%; cursor:pointer }
+.community-search button:hover { background:#edf3ed }
+.community-head + #app .grid { gap:34px 26px }
+.view-toggle.feed-tabs { margin:0 0 23px; max-width:100%; background:none; border-radius:0; padding:0; gap:6px }
+.view-toggle.feed-tabs button { height:auto; min-height:44px; padding:10px 18px; color:#505b51; font-weight:750; line-height:1.35; overflow-wrap:anywhere }
+.view-toggle.feed-tabs button.on { background:#1d4139; color:white; box-shadow:none }
+.feed-filters:empty { display:none }
+.feed-filters .chip.on { background:#e1efe9; border-color:#b7d6c7; color:#154e45 }
+.mosaic.tiles-1 .big { grid-column:1/-1 }
+.mosaic.tiles-2 > :last-child { grid-row:1/-1 }
+.card-meta .card-title { font-weight:800; letter-spacing:-.03em; font-size:20px; line-height:1.27; overflow-wrap:anywhere }
+.card-meta .card-stat,.card-meta .card-sub { font-size:14px; color:#5b655c; overflow-wrap:anywhere }
+.card-meta .card-sub { font-weight:650 }
+.card-cover .badge { max-width:calc(100% - 24px); font-weight:650; font-size:13px; border-radius:24px; padding:6px 12px; background:#1a201bce }
+.card-cover .mosaic { gap:3px }
+.album-hero { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(360px,1fr); height:auto; border:1px solid #e1e2db; background:white; border-radius:22px; overflow:visible; align-items:stretch }
+.album-hero.no-cover { grid-template-columns:1fr }
+.album-photo { position:relative; min-height:360px; border-radius:21px 0 0 21px; overflow:hidden; background:var(--ph) }
+.album-photo img { position:absolute; left:0; top:0; width:100%; height:100%; object-fit:cover }
+.album-details { align-self:center; padding:clamp(24px,3.4vw,48px); min-width:0; overflow-wrap:anywhere }
+.album-details h1 { font-size:clamp(28px,3.35vw,48px); letter-spacing:-.045em; line-height:1.12; font-weight:800; margin:0 0 17px }
+.album-by,.album-by a,.album-actions,.album-tools,.album-edit,.album-more summary { display:flex; align-items:center; flex-wrap:wrap; gap:10px }
+.album-by,.album-count { font-size:14px; color:#535f55 }
+.album-by a { font-weight:750; color:var(--ink); gap:8px }
+.album-by a:hover,.album-edit:hover { text-decoration:underline }
+.album-count { margin-top:8px }
+.album-sound:not(:empty) { margin-top:20px }
+.album-sound .narr-player { margin:0; background:#e8f2ed; color:#12443b; border:0; padding:14px 17px; box-shadow:none }
+.album-sound .narr-play { background:#14564c }
+.album-sound .narr-info { min-width:0 }
+.album-sound .narr-info .muted { color:#3b6257 }
+.album-actions { margin-top:20px; gap:9px }
+.album-actions .btn-primary { min-height:46px; height:auto; padding:12px 20px; line-height:1.35; white-space:normal; max-width:100% }
+.album-actions .btn-round,.album-actions .btn-icon { width:45px; height:45px; min-width:45px; padding:0; justify-content:center; display:inline-flex; align-items:center }
+.album-actions .btn-round.on { background:#fff5e7 }
+.album-tools { margin-top:10px; gap:8px 20px; align-items:flex-start }
+.album-tools .album-edit,.album-more summary,.album-more button { padding:8px 3px; font-size:15px; font-weight:700; min-height:44px; line-height:1.4; color:#385146; gap:5px; cursor:pointer }
+.album-more { min-width:0; margin:0; padding:0; border:0; flex:1 }
+.album-more summary { list-style:none; width:fit-content }
+.album-more summary::-webkit-details-marker { display:none }
+.album-more button { display:block; width:100%; background:none; border:0; border-top:1px solid #e3e7e1; text-align:left }
+.album-more button:hover { color:#b33016 }
+.album-cols { margin-top:30px }
+.album-cols > *, .album-cols .side-card { min-width:0; overflow-wrap:anywhere }
+.album-cols .sticky { top:calc(var(--ink-height) + 20px) }
+#voice-tools:not([hidden]) { display:flex; gap:14px; align-items:center; flex-wrap:wrap; background:#e9f2ed; color:#194d42; padding:13px; margin:12px 0 18px; border-radius:16px }
+#voice-tools button { display:inline-flex; align-items:center; gap:8px; min-height:44px; border:none; font-size:14px; font-weight:750; background:#174f45; border-radius:30px; padding:10px 17px; color:white; cursor:pointer }
+#voice-tools span { flex:1 1 180px; font-size:14px; line-height:1.5 }
+@media(max-width:840px) {
+  .album-hero { grid-template-columns:1fr }
+  .album-photo { min-height:0; height:clamp(142px,51vw,325px); border-radius:21px 21px 0 0 }
+  .album-details { padding:20px }
+  .album-details h1 { font-size:clamp(25px,6vw,35px); margin-bottom:12px }
+  .album-actions,.album-sound:not(:empty) { margin-top:15px }
+  .album-tools { margin:6px 0 -8px }
+  .album-cols { margin-top:20px }
+}
+@media(max-width:720px) {
+  .community-nav + .wrap { padding-top:16px }
+  .community-head { align-items:stretch; gap:15px; margin:6px 0 14px }
+  .community-head p { font-size:15px; margin-top:7px }
+  .community-search { max-width:none }
+  .feed-filters { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; gap:7px; scrollbar-width:thin }
+  .feed-filters .chip { flex:none }
+  .view-toggle.feed-tabs { width:100%; gap:3px; margin-bottom:16px }
+  .view-toggle.feed-tabs button { min-width:0; flex:1; padding-inline:6px; font-size:14px; white-space:normal }
+  .community-head + #app .grid { gap:27px 18px }
+  .album-actions .btn-primary { flex:auto }
+  .album-details { padding:17px }
+  .album-details .album-actions { gap:7px }
+  .album-actions .btn-primary:not(:last-child):has(+ .btn-round + .btn-round) { flex-basis:100% }
+  .album-hero .btn-round,.album-hero .btn-icon { width:44px; height:44px }
+  .album-by { gap:7px; font-size:13px }
+  .album-count { font-size:13px }
+  .album-sound .narr-player { gap:11px; padding:12px }
+  .has-mobnav .site-foot { padding-bottom:calc(100px + env(safe-area-inset-bottom))!important }
+  .has-mobnav .wrap { padding-bottom:calc(90px + env(safe-area-inset-bottom)) }
+  .has-mobnav .mobnav { border-top:1px solid #dfe2dc; background:#fffdf8f7; color:#45554c }
+  .has-mobnav .mobnav-item:not(.on) { color:#596359 }
+  .has-mobnav .mobnav-add { box-shadow:0 3px 9px #a5281226 }
+  .has-mobnav .mobnav-item.on, .has-mobnav .mobnav-item.on svg { color:#124d41; stroke:currentColor }
+  body.posts-page .posts-feed { top:calc(var(--ink-height) + 1px); bottom:calc(68px + env(safe-area-inset-bottom)) }
+  body.posts-page .post { height:100% }
+  body.posts-page .post-actions { padding-bottom:12px }
+  body.posts-page .post-caption { bottom:62px }
+  body.posts-page .dots { bottom:105px }
+  .mobnav button.mobnav-add { border:0; padding:0; cursor:pointer }
+  .posts-feed:has(.empty) { background:var(--bg) }
+}
+@media(max-width:350px) {
+  .album-actions .btn-primary { flex:1 1 100% }
+}
+.prof-head { padding:22px 0 12px; align-items:flex-start; gap:25px }
+.prof-head h1 { font-weight:800; letter-spacing:-.04em; line-height:1.15; overflow-wrap:anywhere }
+.prof-handle,.prof-bio { overflow-wrap:anywhere }
+.prof-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); max-width:540px; gap:10px; margin-top:21px }
+.prof-stats b,.prof-stats span { display:block; overflow-wrap:anywhere }
+.prof-stats b { font-size:19px }
+.prof-stats span { color:#515e52; font-size:14px }
+.prof-actions { display:flex; align-items:flex-start; gap:8px; flex-wrap:wrap; max-width:100% }
+.prof-actions .btn { min-height:42px; height:auto; padding:10px 17px; max-width:100%; white-space:normal; text-align:center }
+.prof-more { min-width:0 }
+.prof-more summary,.prof-more a,.prof-more button { display:flex; align-items:center; width:100%; min-height:43px; list-style:none; gap:5px; font-size:14px; line-height:1.35; padding:8px 12px; font-weight:700; background:none; border:0; text-align:left; cursor:pointer; color:#274c40 }
+.prof-more summary::-webkit-details-marker { display:none }
+.prof-more[open] { padding:0 6px 6px; border-radius:14px; background:white; border:1px solid #ddd }
+.prof-more a:hover,.prof-more button:hover,.prof-more summary:hover { color:#a82a11 }
+.pinned-album .album-photo { min-height:200px }
+.pinned-album .album-details h2 { font-size:clamp(24px,3vw,42px); letter-spacing:-.04em; overflow-wrap:anywhere }
+@media(max-width:720px) {
+  .prof-head { padding:10px 0; gap:15px }
+  .prof-head > div:last-child { flex-basis:100%!important }
+  .prof-row { gap:12px; justify-content:space-between }
+  .prof-head h1 { font-size:30px }
+  .prof-head .prof-stats { margin-top:14px; font-size:14px }
+  .prof-stats span { font-size:12px }
+  .prof-actions .btn { padding-inline:13px }
+}
+@media(max-width:555px) {
+  .community-head + #app .grid, #app:has(.prof-head) .grid, .album-cols .sticky .grid { grid-template-columns:minmax(0,1fr) }
+  .community-head + #app .grid .card-meta,.prof-head ~ .grid .card-meta { margin-top:12px }
+  .card-meta .card-stat { font-size:13px }
+}

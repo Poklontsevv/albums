@@ -1,12 +1,12 @@
 // Профиль: шапка, дружба, редактирование своего профиля, сетка альбомов.
-import { sb, currentProfile, isAuthed, signOut } from './sb.js?v=ink261220b';
-import { CATEGORIES, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261220b';
+import { sb, currentProfile, signOut } from './sb.js?v=ink261221a';
+import { CATEGORIES } from './config.js?v=ink261221a';
 import {
   el, $, clear, mountShell, signUrls, albumCard, avatarImg, fmtCount, icon,
   toast, needAuth, emptyState, modal, skeletonGrid, composition, t, catLabel, moreButton, proSet,
-} from './ui.js?v=ink261220b';
-import { uploadAvatar } from './upload.js?v=ink261220b';
-import { trackButton } from './stats.js?v=ink261220b';
+} from './ui.js?v=ink261221a';
+import { uploadAvatar } from './upload.js?v=ink261221a';
+import { trackButton } from './stats.js?v=ink261221a';
 
 const app = $('#app');
 let username = new URLSearchParams(location.search).get('u');
@@ -38,19 +38,20 @@ async function render() {
   const pro = await proSet([p.username]);
 
   /* ---- шапка ---- */
-  const actions = el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' });
+  const actions = el('div', { class:'prof-actions' });
   if (data.is_me) {
+    const secondary = el('details', { class:'prof-more' },
+      el('summary', {}, icon('dots',17), t('more')),
+      el('a', { href:'/stats.html' }, t('st_title')),
+      el('a', { href:'/calendar.html' }, t('calendar_title')),
+      el('button', { onclick:editButtons }, t('pb_title')),
+      el('a', { href:'/friends.html' }, t('nav_friends')),
+      el('button', { onclick:() => signOut() }, t('sign_out')));
     actions.append(
-      el('button', { class: 'btn btn-ghost btn-sm', onclick: editProfile }, t('edit_profile')),
-      el('a', { class: 'btn btn-ghost btn-sm', href: 'stats.html' }, t('st_title')),
-      // Календарь живёт только здесь: он про СВОИ альбомы по времени
-      // (миграция 050), и на общем экране ему делать нечего.
-      el('a', { class: 'btn btn-ghost btn-sm', href: 'calendar.html' }, t('calendar_title')),
-      el('button', { class: 'btn btn-ghost btn-sm', onclick: editButtons }, t('pb_title')),
-      el('a', { class: 'btn btn-ghost btn-sm', href: 'friends.html' }, t('nav_friends')),
-      el('button', { class: 'btn btn-ghost btn-sm', onclick: () => signOut() }, t('sign_out')));
-    mountEventEntry(actions);
-    mountProEntry(actions);
+      el('button', { class:'btn btn-ghost btn-sm', onclick:editProfile }, t('edit_profile')),
+      secondary);
+    mountEventEntry(secondary);
+    mountProEntry(secondary);
   } else {
     actions.append(friendButton(), followButton(), moreButton('profile', p.id, p.username));
   }
@@ -59,7 +60,8 @@ async function render() {
     avatarImg(p.avatar, p.name, 132, pro.has(p.username)),
     el('div', { style: 'min-width:0;flex:1' },
       el('div', { class: 'prof-row' }, el('h1', { text: p.name || p.username }), actions),
-      el('div', { class: 'prof-handle', text: `@${p.username} · ${p.location ? p.location + ' · ' : ''}${t('joined', { year: new Date(p.created_at).getFullYear() })}` }),
+      el('div', { class: 'prof-handle', text: ['@' + p.username, p.location,
+        p.created_at && t('joined', { year:new Date(p.created_at).getFullYear() })].filter(Boolean).join(' · ') }),
       p.bio ? el('div', { class: 'prof-bio', text: p.bio }) : null,
       el('div', { class: 'prof-stats' },
         el('div', {}, el('b', { text: fmtCount(data.albums_count) }), ' ', el('span', { text: t('stat_albums') })),
@@ -80,13 +82,12 @@ async function render() {
 
   if (pinned) {
     const cover = urls[pinned.cover_path] || urls[pinned.thumb1];
-    const hero = el('a', { class: 'album-hero', style: 'display:block;height:340px', href: `album.html?id=${pinned.id}` });
-    if (cover) hero.appendChild(el('img', { src: cover, alt: pinned.title }));
-    hero.appendChild(el('div', { class: 'hero-card' },
-      el('div', { class: 'hero-inner' },
-        el('div', { class: 'hero-title', text: pinned.title }),
-        el('div', { class: 'pill', text: composition(pinned) }),
-        el('div', { style: 'font-size:18px;font-weight:700;margin-top:15px', text: t('watch') }))));
+    const hero = el('a', { class:'album-hero pinned-album' + (cover ? '' : ' no-cover'),
+      href:'/album.html?id=' + encodeURIComponent(pinned.id) },
+      cover && el('div', { class:'album-photo' }, el('img', { src:cover, alt:'' })),
+      el('div', { class:'album-details' },
+        el('h2', { text:pinned.title }), el('p', { text:composition(pinned) }),
+        el('span', { class:'btn btn-primary', text:t('watch_album') })));
     app.append(
       el('div', { style: 'margin-top:32px' },
         el('div', { class: 'kicker kicker-muted', style: 'display:flex;align-items:center;gap:8px;margin-bottom:14px' },
@@ -345,86 +346,26 @@ function friendButton() {
   return btn;
 }
 
-/* ---------------- тариф Pro ---------------- */
-/**
- * У владельца профиля: «Get Pro» (бесплатный тариф) или отметка «Pro» со сроком.
- * Кнопка вызывает edge-функцию create-subscription, которая создаёт подписку в
- * PayPal с custom_id = наш uid и возвращает ссылку на оплату; на неё и уходим.
- * Включение Pro делает не этот переход, а вебхук после реальной оплаты.
- */
-async function mountProEntry(actions) {
+// Show the price and renewal terms before offering a subscription.
+async function mountProEntry(menu) {
   const { data: st } = await sb.rpc('my_settings');
   if (st?.plan === 'pro') {
     const until = st.plan_until ? new Date(st.plan_until).toLocaleDateString() : '';
-    actions.insertBefore(el('span', {
-      class: 'btn btn-ghost btn-sm', style: 'cursor:default',
-      title: until ? t('pro_until', { date: until }) : '',
-    }, '★ Pro'), actions.firstChild);
-    return;
+    menu.append(el('span', { class:'btn btn-ghost btn-sm',
+      title:until ? t('pro_until', { date:until }) : '',
+    }, '★ Pro'));
+  } else {
+    menu.append(el('a', { href:'/pricing.html#pro' }, t('st_see_pro')));
   }
-  const btn = el('button', { class: 'btn btn-primary btn-sm' }, t('pro_get'));
-  btn.onclick = () => startProCheckout(btn);
-  actions.insertBefore(btn, actions.firstChild);
 }
 
-async function startProCheckout(btn) {
-  btn.disabled = true;
-  try {
-    const token = (await sb.auth.getSession()).data.session?.access_token;
-    if (!token) { needAuth(t('signin_to_create')); btn.disabled = false; return; }
-    const resp = await fetch(`${SUPABASE_URL}/functions/v1/paypal-webhook/create-subscription`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + token },
-      body: '{}',
-    });
-    const out = await resp.json().catch(() => ({}));
-    if (resp.ok && out.url) { location.href = out.url; return; }   // на страницу оплаты PayPal
-    toast(t('pro_start_error'));
-  } catch (_) {
-    toast(t('pro_start_error'));
-  }
-  btn.disabled = false;
-}
-
-/* ---------------- вход в общий альбом события ---------------- */
-/**
- * Кнопка появляется только у тех, кому событие уже выдано (после оплаты) или
- * кто его уже проводил. Остальным её показывать незачем — на витрине цен и так
- * рассказано, что это. Проверка асинхронная: профиль не должен её ждать.
- */
-async function mountEventEntry(actions) {
+async function mountEventEntry(menu) {
   const [{ data: credits }, { data: mine }] = await Promise.all([
-    sb.rpc('my_event_credits'),
-    sb.rpc('my_event_albums'),
+    sb.rpc('my_event_credits'), sb.rpc('my_event_albums'),
   ]);
-  const n = Number(credits) || 0;
-  const has = (mine || []).length > 0;
-  // Продукт первым: у кого события ещё нет, кабинет ведёт на его витрину.
-  if (!n && !has) {
-    actions.insertBefore(el('a', {
-      class: 'btn btn-ghost btn-sm', href: '/',
-    }, t('ev_cta_start')), actions.firstChild);
-    return;
+  if (Number(credits) > 0 || mine?.length) {
+    menu.before(el('a', { class:'btn btn-ghost btn-sm', href:'/event.html' }, t('et_slow_cta')));
   }
-
-  // Купленное уже есть, поэтому не гоним ни сразу в покупку, ни сразу в
-  // управление: спрашиваем, что человек хотел — открыть своё или взять ещё.
-  const label = n > 0 ? t('ev_cta_create') : t('ev_cta_manage');
-  const btn = el('button', { class: 'btn btn-primary btn-sm', onclick: chooseEvent }, label);
-  if (n > 0) btn.appendChild(el('span', { class: 'ev-badge', text: String(n) }));
-  actions.insertBefore(btn, actions.firstChild);
-}
-
-/** Открыть своё событие или купить ещё. */
-function chooseEvent() {
-  modal((box, close) => {
-    box.append(
-      el('h2', { text: t('ev_choose_t') }),
-      el('p', { text: t('ev_choose_d') }),
-      el('a', { class: 'btn btn-primary', style: 'width:100%', href: 'event.html' }, t('ev_choose_use')),
-      el('a', { class: 'btn btn-ghost', style: 'width:100%;margin-top:10px', href: '/' }, t('ev_choose_buy')),
-      el('button', { class: 'btn btn-ghost', style: 'width:100%;margin-top:10px', onclick: close }, t('cancel')));
-  });
 }
 
 /* ---------------- редактирование профиля ---------------- */

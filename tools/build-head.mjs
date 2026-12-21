@@ -165,12 +165,28 @@ export const PRICING_FAQ = [
 const PAGES = {
   'index.html': {
     path: '/',
+    title: 'QR Albums for Events and Free Personal Voice Albums | Albums.ink',
+    desc: 'Collect photos from wedding and event guests using a QR code, or make a personal photo album with your own voice for free. Explore stories from the community.',
+    og: 'home',
+    ld: [ORG_LD, APP_LD_HOME],
+    sitemap: { changefreq: 'monthly', priority: '1.0' },
+  },
+  'personal/index.html': {
+    path: '/personal/',
+    title: 'Free Personal Photo Albums with Voice Narration | Albums.ink',
+    desc: 'Try recording a photo story in your browser. Create a free album with your voice, captions and video. Keep it private, share with friends or publish in the feed.',
+    og: 'home',
+    ld: [{ ...APP_LD_HOME, url: SITE + '/personal/', name: 'Albums.ink Personal Albums', description: 'Personal photo albums with voice narration and captions.', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }],
+    sitemap: { changefreq: 'monthly', priority: '0.9' },
+  },
+  'qr/index.html': {
+    path: '/qr/',
     title: 'Event QR Photo Albums — Every Guest Photo with One QR Code | Albums.ink',
     og: 'events',
     ogTitle: 'Every guest photo. One QR code.',
     ogDesc: 'A QR photo album for your wedding or event: guests scan the code on the table and upload photos and videos from their phones — no app, no signup. From $39.99 one-time.',
     desc: 'Collect wedding and event photos from guests with one QR code — no app, no signup, from $39.99 one-time per event. Storage for 6 months from the first upload, extendable; full export anytime, and guests keep their photos too.',
-    ld: [APP_LD, faq(EVENT_FAQ)],
+    ld: [{...APP_LD, url: SITE + '/qr/'}, faq(EVENT_FAQ)],
     sitemap: { changefreq: 'monthly', priority: '1.0' },
   },
   'social/index.html': {
@@ -179,7 +195,7 @@ const PAGES = {
     og: 'home',
     desc: 'Explore photo and story albums, discover creators, and share memories with chapters, videos and voice notes.',
     ogTitle: 'Social — Story Albums and Photo Feed | Albums.ink',
-    ogDesc: CANON,
+    ogDesc: 'Explore public photo albums, voice stories and posts from the Albums.ink community.',
     ld: [ORG_LD, APP_LD_HOME],
     sitemap: { changefreq: 'weekly', priority: '1.0' },
   },
@@ -194,13 +210,13 @@ const PAGES = {
   // Лендинг QR-альбомов. Раньше жил в event-album.html — теперь там только
   // переадресация сюда (noindex + canonical), поэтому в карте её нет.
   'events/index.html': {
-    path: '/',
+    path: '/qr/',
     title: 'Event QR Photo Albums — Every Guest Photo with One QR Code | Albums.ink',
     og: 'events',
     ogTitle: 'Every guest photo. One QR code.',
     ogDesc: 'A QR photo album for your wedding or event: guests scan the code on the table and upload photos and videos from their phones — no app, no signup. From $39.99 one-time.',
     desc: 'Collect wedding and event photos from guests with one QR code — no app, no signup, from $39.99 one-time per event. Storage for 6 months from the first upload, extendable; full export anytime, and guests keep their photos too.',
-    ld: [APP_LD, faq(EVENT_FAQ)],
+    ld: [{...APP_LD, url: SITE + '/qr/'}, faq(EVENT_FAQ)],
   },
   // Гайды (SEO): английские статьи, FAQ-разметка совпадает с видимым текстом.
   'guides/index.html': {

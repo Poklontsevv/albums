@@ -1,60 +1,43 @@
-# Albums
+# Albums.ink
 
-> Albums (albums.ink) collects wedding and event photos from guests: they
-> scan a QR code and upload straight from the phone browser — no app to
-> install, no signup. No per-guest limits, everything exports as
-> one archive, and guests keep their photos in their own free account. Albums
-> also turns photos, videos and voice notes into story albums with chapters
-> and narration. Privacy is built in: an album can be public, friends-only
-> or private. Free plan; Pro is $9.99/month; an Event Album is a one-time
-> payment from $39.99.
+> Choose a QR album to collect guest photos at an event, or create a free
+> personal album with photos, video and your own voice.
 
-Albums is not a photo host and not a feed. The unit of content is the album:
-a curated collection with chapters, captions and the author's voice, read
-like a story.
+## Products
 
-## What it does
-
-- Story albums: chapters, ordered media, a voice note on any photo, slideshow
-  playback with narration.
-- Event albums (weddings, trips, birthdays, corporate events): one QR code
-  for all guests, uploads from the phone browser without registration,
-  a QR code for the venue screen, full export as a single archive.
-  A guest who signs in keeps every uploaded photo in an album of their own,
-  in their own free account — uploading is keeping, not giving away.
-- Posts feed: a second surface with photo/video posts and carousels.
-- Privacy: each album is public, private, friends-only, or friends-except-
-  selected. Media live in a private bucket and are served via signed URLs —
-  a private album cannot be opened by guessing a link.
-- Interface in 12 languages: English, German, Spanish, French, Italian,
-  Brazilian Portuguese, Indonesian, Japanese, Korean, Russian, Vietnamese,
-  Simplified Chinese.
+- [QR albums for events](https://albums.ink/qr/) let guests scan a code
+  or follow a link and add photos and videos in their phone browser.
+  Guests don't need an account or an app. The organizer chooses what is
+  visible and can download the files stored in the album as a ZIP.
+- [Try the guest and host views](https://albums.ink/qr/#demo) with up to
+  12 of your own photos in the current tab. This demo does not upload them.
+- [Free personal albums](https://albums.ink/personal/) let you add a voice
+  note to a photo, narrate a slideshow or organize memories into chapters.
+  The 15-second recording demo runs in the browser. You can invite one
+  co-author for free. Keep the album private, share it with friends or
+  publish it to the community.
+- [Community](https://albums.ink/social/) includes public albums, creator
+  profiles, search and a feed of photo and video posts.
 
 ## Pricing
 
-- Free — story albums with core features.
-- Pro — $9.99/month.
-- Event Album — three sizes, one-time per event, taxes included.
-  Small — 100 GB, $39.99; Medium — 200 GB, $69.99; Large — 400 GB, $129.99;
-  recommended for about 100, 250 and 500 guests. The guest number is only a
-  guide: guests and uploads are not counted or limited, and each guest can
-  upload any number of times; storage is the only limit, and more space can
-  be added if it runs out. Files are stored for 6 months from the first
-  upload (not from the payment), and the owner can extend storage by another
-  6 months. A purchased album can be started whenever you like. Guests never pay.
-  This limit applies only to event (QR) albums; regular albums are stored
-  with no time limit.
+- Free personal albums include voice stories. Pro costs $9.99 per month.
+- Each event is a one-time purchase. Small includes 100 GB for $39.99,
+  Medium 200 GB for $69.99 and Large 400 GB for $129.99. Guests pay nothing.
+  Guest counts are estimates. Choose based on expected storage use.
+- Event storage lasts six months starting with the first upload. The owner
+  can extend storage by another six months. Event photos are optimized to
+  at most 3,840 pixels on the long side. Keep original files separately.
+  Guests retain rights to the photos they take.
 
-## Key pages
+## Useful links
 
-- [Home](https://albums.ink/): what Albums is, live feed of public albums
-- [Event Albums](https://albums.ink/events/): collect every guest photo from a wedding or event with one QR code
-- [Pricing](https://albums.ink/pricing): plans and what's included
-- [Terms of Service](https://albums.ink/terms)
-- [Privacy Policy](https://albums.ink/privacy)
-- [Refund Policy](https://albums.ink/refunds)
-
-## Optional
-
-- [Full product description](https://albums.ink/llms-full.txt): features,
-  use cases and FAQ in one plain-text file
+- [Choose an album](https://albums.ink/)
+- [Personal album editor](https://albums.ink/editor.html)
+- [My albums and sign-in](https://albums.ink/start.html)
+- [Guides](https://albums.ink/guides/)
+- [Pricing](https://albums.ink/pricing)
+- [Terms](https://albums.ink/terms)
+- [Privacy](https://albums.ink/privacy)
+- [Refunds](https://albums.ink/refunds)
+- [Full product description](https://albums.ink/llms-full.txt)

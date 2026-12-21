@@ -1,14 +1,14 @@
 // Общие UI-помощники: безопасный DOM, шапка, подписанные URL, карточки, модалки.
-import { authReturnUrl } from './auth-return.js?v=ink261220b';
+import { authReturnUrl } from './auth-return.js?v=ink261221a';
 import {
   sb, ready, currentUser, currentProfile, isAuthed, isGuest, signIn, signOut,
   takeAuthError, TG_CALLBACK,
-} from './sb.js?v=ink261220b';
-import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261220b';
+} from './sb.js?v=ink261221a';
+import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261221a';
 import {
   t, initI18n, fmtNumber, fmtTimeAgo, composition, catLabel,
   LANGS, currentLang, setLang,
-} from './i18n.js?v=ink261220b';
+} from './i18n.js?v=ink261221a';
 
 // Форматирование и склонения живут в i18n, но исторически импортируются отсюда.
 export { t, composition, catLabel, LANGS, currentLang, setLang };
@@ -39,6 +39,12 @@ export const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); 
 
 /* ---------------- иконки (статические) ---------------- */
 const I = {
+  edit: '<path d="m4 15 12-12a2.8 2.8 0 0 1 4 4L8 19l-5 1zM14 5l4 4"/>',
+  globe: '<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9.5"/><path d="M2.5 12h19"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  book: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M4 17h16M9 3v14"/>',
+  chart: '<path d="M4 19V9m8 10V4m8 15v-6"/>',
+  tag: '<path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1"/>',
   search: '<circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   back: '<path d="M19 12H5M12 19l-7-7 7-7"/>',
@@ -126,7 +132,7 @@ export async function signUrls(paths) {
     const chunk = legacy.slice(i, i + 100);
     jobs.push((async () => {
       const { data } = await sb.storage.from('media').createSignedUrls(chunk, 3600);
-      (data || []).forEach(d => {
+      (Array.isArray(data) ? data : []).forEach(d => {
         if (d.signedUrl) urlCache.set(d.path, { url: d.signedUrl, exp: now + 3400e3 });
       });
     })());
@@ -214,7 +220,8 @@ export function modal(build, opts = {}) {
   const focusable = () => [...box.querySelectorAll('button,a[href],input,select,textarea,iframe,[tabindex]')]
     .filter(n => n.tabIndex >= 0 && !n.disabled && n.getClientRects().length);
   function close() {
-    if (!bg.isConnected) return;
+    if (!bg.isConnected || opts.canClose?.() === false) return;
+    opts.onClose?.();
     bg.remove();
     document.removeEventListener('keydown', onKey);
     if (previous?.isConnected) previous.focus({ preventScroll: true });
@@ -358,115 +365,105 @@ export function needAuth(reason) {
 }
 
 /* ---------------- шапка ---------------- */
-/**
- * Шапка, подвал и нижняя панель.
- *
- * opts.focused — страница с одной задачей (гость пришёл по QR загрузить фото).
- * Гостю на такой странице нижняя панель не показывается: пять кнопок рядом с
- * «добавить фото» сбивают с того единственного, зачем он сюда пришёл. У кого
- * есть настоящий аккаунт, панель остаётся — ему она навигация, а не помеха.
- *
- * opts.footer === false — не добавлять общий подвал (у лендинга /events/ свой).
- * Ссылки шапки и панели — от корня сайта: шапка стоит и на /events/ (подпапка),
- * где относительное «posts.html» вело бы на /events/posts.html.
- */
-export async function mountShell(active, opts = {}) {
+// The logo always returns to the two products. Only the community has a
+// second level (albums/posts/friends). A private invitation stays in its tab.
+export async function mountHeader(active, opts = {}) {
   await Promise.all([ready(), initI18n()]);
-
-  // Внешний вход (Telegram/Яндекс) возвращает человека на ту же страницу; если
-  // по дороге что-то сломалось, он должен об этом узнать, а не гадать.
-  const authErr = takeAuthError();
-  if (authErr) toast(t('auth_error'));
-
   const host = $('#shell');
   if (!host) return;
   const me = isGuest() ? null : currentProfile();
-  if (opts.compact || opts.focused) {
-    // Creation and guest upload have one primary task. Do not compete with it
-    // by showing the feed, promotion, notifications and a second sign-in.
-    const account = me && !opts.focused && !opts.action;
-    const destination = active === 'workspace' && me
-      ? '/profile.html?u=' + encodeURIComponent(me.username) : '/start.html';
-    const lang = el('div', { class: 'compact-language' },
-      el('span', { 'aria-hidden': 'true', text: currentLang().split('-')[0].toUpperCase() }), langPicker());
-    clear(host).append(el('header', { class: 'compact-header' },
-      el('a', { class: 'logo', href: '/' }, 'albums.ink'),
-      lang,
-      opts.action && el('a', { class: 'compact-cta', href: opts.action.href }, t(opts.action.label)),
-      account && el('a', { class: 'compact-account', href: destination },
-        icon('user', 18), el('span', {}, t(active === 'workspace' ? 'nav_profile' : 'my_albums'))),
-    ));
-    document.querySelector('.mobnav')?.remove();
-    document.body.classList.remove('has-mobnav');
-    if (opts.footer !== false) mountFooter();
-    return;
+  const focused = opts.focused;
+  const lang = currentLang();
+  const language = el('div', { class:'ink-language', id:'language' },
+    icon('globe',18), el('span', { 'aria-hidden':'true', id:'language-code' }, lang.split('-')[0].toUpperCase()), langPicker());
+  const profile = me && '/profile.html?u=' + encodeURIComponent(me.username);
+  const guides = (lang === 'en' ? '' : '/' + lang) + '/guides/';
+  const social = ['home','posts','friends','profile','album','stats'].includes(active) && !focused;
+  const group = social ? 'community' : active;
+  const links = [
+    ['qr', '/qr/', 'path_qr', 'qr'],
+    ['personal', '/personal/', 'path_free', 'mic'],
+    ['community', '/social/', 'path_feed', 'grid'],
+    ['guides', guides, 'foot_guides', 'book'],
+    ['pricing','/pricing.html','foot_pricing','tag'],
+  ];
+  const item = ([k, href, label, glyph], showIcon = false) => el('a', {
+    href, 'aria-current': location.pathname === href ? 'page' : null,
+    class:group === k ? 'is-current' : '',
+  }, showIcon && icon(glyph,19), t(label));
+  const wide = el('nav', {class:'ink-links', 'aria-label':t('path_menu')}, links.map(link=>item(link)));
+  const menu = el('details', {class:'ink-menu'});
+  const toggle = el('summary', { 'aria-label':t('path_menu') }, icon('menu',23), icon('x',23));
+  const panel = el('nav', {class:'ink-panel','aria-label':t('path_menu')},
+    links.map(link=>item(link,true)),
+    el('hr'),
+    item(['posts','/posts.html','nav_posts','grid'],true),
+    me && item(['friends','/friends.html','nav_friends','users'],true),
+    me && item(['stats','/stats.html','st_title','chart'],true),
+    me && item(['workspace','/start.html','my_albums','book'],true),
+    me && item(['events','/event.html','et_slow_cta','qr'],true));
+  menu.append(toggle, panel);
+  function dismiss(e) {
+    if (menu.open && !menu.contains(e.target)) menu.open = false;
   }
-
-  const searchInput = el('input', {
-    placeholder: t('search_ph'), 'aria-label': t('search_ph'),
-    value: new URLSearchParams(location.search).get('q') || '',
-    onkeydown: (e) => {
-      if (e.key === 'Enter') {
-        const q = e.currentTarget.value.trim();
-        location.href = q ? `/social/?q=${encodeURIComponent(q)}` : '/social/';
-      }
-    },
+  document.addEventListener('click', dismiss);
+  document.addEventListener('focusin', dismiss);
+  menu.addEventListener('keydown', e=>{
+    if (e.key === 'Escape') { menu.open = false; toggle.focus(); }
   });
-
-  const right = el('div', { class: 'hdr-right' });
-  right.append(
-    el('a', { class: 'btn btn-ghost nav-social' + (active === 'home' ? ' active' : ''), href: '/social/', 'aria-current': active === 'home' ? 'page' : null }, t('nav_social')),
-    el('a', { class: 'nav-link hide-sm' + (active === 'posts' ? ' active' : ''), href: '/posts.html' }, t('nav_posts')),
-    // Цены — единственная ссылка, нужная и вошедшему, и случайному посетителю:
-    // это торговая страница. Ключ общий с подвалом — слово буквально то же,
-    // второй ключ пришлось бы держать синхронным без всякой пользы.
-    el('a', { class: 'nav-link hide-sm' + (active === 'pricing' ? ' active' : ''), href: '/pricing.html' }, t('foot_pricing')),
-    // Друзья и Статистика — только вошедшим: гостю дружить не с кем, а
-    // календарь вообще уехал в личный кабинет (он теперь про свои альбомы).
-    // Раскрываем массивом, а не через null: append() у DOM превращает null
-    // в текст «null» и пишет его прямо в шапку (el() ниже такое фильтрует, а append — нет).
-    ...(me ? [
-      el('a', { class: 'nav-link hide-sm' + (active === 'friends' ? ' active' : ''), href: '/friends.html' }, t('nav_friends')),
-      el('a', { class: 'nav-link hide-sm' + (active === 'stats' ? ' active' : ''), href: '/stats.html' }, t('st_title')),
-    ] : []),
-    // Порядок и цвет читаются как приоритет продукта: золотой QR-альбом —
-    // то, что продаётся, серый «Альбом» — бесплатная соцсеть рядом.
-    // Две отдельные подписи, а не «QR-альбом» + приписка: в японском и
-    // корейском «для событий» стоит ПЕРЕД словом «альбом», склейка из двух
-    // кусков там развалилась бы. CSS показывает ровно одну по ширине экрана.
-    el('a', {
-      class: 'btn btn-primary' + (active === 'events' ? ' active' : ''), href: '/', title: t('qr_album_full'),
-      'aria-current': active === 'events' ? 'page' : null,
-    },
-      icon('qr', 18, { sw: 2 }),
-      el('span', { class: 'qr-long', text: t('qr_album_full') }),
-      el('span', { class: 'qr-short', text: t('qr_album') })),
-    // hide-sm: на телефоне ту же страницу открывает золотой «+» в нижней
-    // панели, и вторая кнопка рядом только занимала строку.
-    el('a', { class: 'btn btn-ghost hide-sm', href: me ? '/start.html' : '/editor.html' }, icon(me ? 'grid' : 'plus', 18, { sw: 2.4 }), t(me ? 'my_albums' : 'new_album')),
-    langPicker(),
-  );
-
-  if (me) {
-    const { notifButton } = await import('./notifications.js?v=ink261220b');
-    right.append(
-      notifButton(),
-      el('a', { href: `/profile.html?u=${encodeURIComponent(me.username)}`, style: 'flex-shrink:0' },
-        avatarImg(me.avatar_url, me.display_name, 38)));
-  } else {
-    right.append(el('a', {
-      class: 'btn btn-ghost', href: '/start.html',
-    }, t('sign_in')));
+  panel.addEventListener('click', () => { menu.open = false; });
+  addEventListener('pageshow', () => { menu.open = false; });
+  const actions = el('div', {class:'ink-tools'});
+  if (me && !focused && active !== 'workspace') {
+    actions.append(el('a', {class:'ink-work', href:'/start.html'}, t('my_albums')));
   }
+  actions.append(language);
+  if (me) {
+    if (!focused && !opts.quiet) {
+      const bell = el('span', {class:'ink-bell'});
+      actions.append(bell);
+      import('./notifications.js?v=ink261221a').then(({notifButton})=>{
+        if (bell.isConnected) bell.append(notifButton());
+      }).catch(()=>bell.remove());
+    }
+    actions.append(el('a', {class:'ink-avatar', href:profile, 'aria-label':t('nav_profile'), title:t('nav_profile')},
+      avatarImg(opts.quiet ? null : me.avatar_url, me.display_name || me.username, 37)));
+  } else if (!focused) {
+    const signing = ['workspace','editor'].includes(active);
+    actions.append(el('a', {class:'ink-login', id:'account', href:signing ? '#signin' : '/start.html',
+      onclick:signing ? e=>{
+        const sign = document.getElementById('signin');
+        if (!sign) return;
+        e.preventDefault();
+        sign.scrollIntoView({block:'center'});
+        sign.querySelector('button')?.focus({preventScroll:true});
+      } : null,
+    }, t('sign_in')));
+  } else if (active === 'join' && !isGuest()) {
+    // Let the invitation flow build its own protected auth return URL.
+    actions.append(el('button', {class:'ink-login',type:'button',onclick:()=>showLogin(t('join_signin_reason'))}, t('sign_in')));
+  }
+  const brand = el('a',{class:'ink-brand',href:'/'},el('img',{src:'/icon.svg',alt:'',width:33,height:33}),'albums.ink');
+  const row = el('div',{class:'ink-row'}, !focused && menu, brand, !focused && wide, actions);
+  clear(host).append(el('header',{class:'ink-head'+(opts.compact || focused ? ' compact-header' : '')},row));
+  if (host.parentElement.classList.contains('wrap')) document.body.prepend(host);
+  host.classList.add('ink-shell');
+  if (social) {
+    const sub = [
+      ['home','/social/','nav_albums','home'],['posts','/posts.html','nav_posts','grid'],
+      ...(me ? [['friends','/friends.html','nav_friends','users'],['stats','/stats.html','st_title','chart']] : []),
+    ];
+    host.after(el('nav',{class:'community-nav','aria-label':t('path_feed')},
+      sub.map(([k,href,label,glyph])=>el('a',{href,'aria-current':k===active?'page':null},icon(glyph,18),t(label))),
+      el('a',{class:'community-add',href:'/editor.html'}, icon('plus',17),t('new_album_title'))));
+  }
+  return me;
+}
 
-  clear(host).append(el('header', { class: 'hdr' },
-    el('a', { class: 'logo', href: '/' }, 'albums.ink'),
-    el('div', { class: 'search-wrap' },
-      el('div', { class: 'search' }, icon('search', 20, { stroke: '#A69D8E', sw: 2 }), searchInput)),
-    right,
-  ));
-
-  mountMobileNav(active, me);
+export async function mountShell(active, opts = {}) {
+  const me = await mountHeader(active,opts);
+  if (takeAuthError()) toast(t('auth_error'));
+  if (!opts.compact && !opts.focused) mountMobileNav(active,me,opts.onCreatePost);
   if (opts.footer !== false) mountFooter();
 }
 
@@ -483,8 +480,8 @@ function mountFooter() {
     el('div', { style: 'margin-bottom:8px;display:flex;flex-wrap:wrap;justify-content:center;column-gap:16px;row-gap:2px' },
       // Ссылка на блог (BLOG_URL, ключ foot_blog) вернётся, когда появится
       // /blog/ — старый поддомен blog.albums.ink не существует в DNS.
-      // Лендинг QR-альбомов живёт на / (раньше /events/ и event-album.html).
-      ['/|foot_events', (currentLang() === 'en' ? '' : '/' + currentLang()) + '/guides/|foot_guides', `/pricing.html|foot_pricing`,
+      // Обе витрины доступны с каждой страницы.
+      ['/qr/|foot_events', '/personal/|path_free', '/social/|path_feed', (currentLang() === 'en' ? '' : '/' + currentLang()) + '/guides/|foot_guides', `/pricing.html|foot_pricing`,
         '/terms.html|foot_terms', '/privacy.html|foot_privacy', '/refunds.html|foot_refunds']
         .map(s => s.split('|'))
         .map(([href, key]) => el('a', {
@@ -502,28 +499,25 @@ function mountFooter() {
  * hide-sm и на узком экране просто исчезали — попасть в ленту постов с телефона
  * было невозможно вообще.
  */
-function mountMobileNav(active, me) {
+function mountMobileNav(active, me, onCreatePost) {
   document.querySelector('.mobnav')?.remove();
   const item = (key, href, iconName, label) => el('a', {
-    class: 'mobnav-item' + (active === key ? ' on' : ''), href,
+    class: 'mobnav-item' + (active === key ? ' on' : ''), href, 'aria-current': active === key ? 'page' : null,
   }, icon(iconName, 22, { sw: active === key ? 2.2 : 1.8 }), el('span', { text: label }));
 
-  document.body.appendChild(el('nav', { class: 'mobnav' },
+  document.body.appendChild(el('nav', { class: 'mobnav', 'aria-label':t('path_feed') },
     item('home', '/social/', 'home', t('nav_albums')),
     item('posts', '/posts.html', 'grid', t('nav_posts')),
     // Скринридеру нужна полная формулировка: у кнопки только «+», и короткое
     // «Альбом» из шапки здесь не объясняло бы, что она делает.
-    el('a', { class: 'mobnav-item mobnav-add', href: '/editor.html', 'aria-label': t('new_album_title') },
-      icon('plus', 24, { sw: 2.6, stroke: '#fff' })),
-    // Гостю вместо «Друзей» — «Цены»: дружить ему не с кем, а торговая
-    // страница нужна. Тот же обмен, что и в шапке.
-    me
-      ? item('friends', '/friends.html', 'users', t('nav_friends'))
-      : item('pricing', '/pricing.html', 'qr', t('foot_pricing')),
-    me
-      ? item('profile', `/profile.html?u=${encodeURIComponent(me.username)}`, 'user', t('nav_profile'))
-      : el('a', { class: 'mobnav-item', href: '/start.html' },
-          icon('user', 22), el('span', { text: t('sign_in') })),
+    el(onCreatePost ? 'button' : 'a', {
+      class:'mobnav-item mobnav-add',
+      'aria-label':t(onCreatePost ? 'new_post' : 'new_album_title'),
+      ...(onCreatePost ? { type:'button', onclick:onCreatePost } : { href:'/editor.html' }),
+    }, icon('plus',24,{sw:2.6, stroke:'#fff'})),
+    me && item('friends','/friends.html','users',t('nav_friends')),
+    me ? item('profile', '/profile.html?u=' + encodeURIComponent(me.username), 'user',t('nav_profile'))
+      : item('personal','/personal/','mic',t('personal_name')),
   ));
   document.body.classList.add('has-mobnav');
 }
@@ -657,10 +651,13 @@ export function albumCard(a, urls = {}, opts = {}) {
   const coverNode = thumbEl(coverPath, cover, coverKind, a.title || '');
   if (coverNode) big.appendChild(coverNode);
 
-  const link = el('a', { class: 'card-cover', href },
-    el('div', { class: 'mosaic' }, big,
-      cell(a.thumb1_path || a.thumb1, t1, a.thumb1_kind || a.thumb1_type),
-      cell(a.thumb2_path || a.thumb2, t2, a.thumb2_kind || a.thumb2_type)),
+  const extras = [
+    [a.thumb1_path || a.thumb1, t1, a.thumb1_kind || a.thumb1_type],
+    [a.thumb2_path || a.thumb2, t2, a.thumb2_kind || a.thumb2_type],
+  ].filter(([path, src],i,all) => src && src !== cover && all.findIndex(row => row[0] === path) === i);
+  const link = el('a', { class: 'card-cover', href, 'aria-label': a.title || t('watch_album') },
+    el('div', { class: 'mosaic tiles-' + (1 + extras.length) }, big,
+      extras.map(row => cell(...row))),
     el('div', { class: 'badge' },
       (a.videos_count > 0 ? playTriangle(11) : null), composition(a)),
     albumBadge(a),
@@ -668,7 +665,7 @@ export function albumCard(a, urls = {}, opts = {}) {
 
   const meta = el('div', { class: 'card-meta' });
   if (!opts.hideAuthor && a.author_username) {
-    meta.appendChild(el('a', { href: `/profile.html?u=${encodeURIComponent(a.author_username)}`, style: 'flex-shrink:0' },
+    meta.appendChild(el('a', { href: `/profile.html?u=${encodeURIComponent(a.author_username)}`, 'aria-label': a.author_name || a.author_username, style: 'flex-shrink:0' },
       avatarImg(a.author_avatar, a.author_name, 44, !!opts.pro?.has(a.author_username))));
   }
   const info = el('div', { style: 'min-width:0' },
@@ -681,7 +678,7 @@ export function albumCard(a, urls = {}, opts = {}) {
   }
   info.appendChild(el('div', {
     class: 'card-stat',
-    text: `${t('n_views', { count: a.views_count || 0 })} · ${fmtTimeAgo(a.published_at)}`,
+    text: [a.views_count && t('n_views', { count: a.views_count }), a.published_at && fmtTimeAgo(a.published_at)].filter(Boolean).join(' · '),
   }));
   meta.appendChild(info);
 

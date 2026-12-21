@@ -1,6 +1,8 @@
-// Local, ephemeral preview. No account, object storage or network requests.
-import { el, t } from './ui.js?v=ink261220b';
+// Ephemeral guest album. Files never leave this tab. Decode a single original
+// at a time and keep only small previews, even for a large camera-roll selection.
+import { el, t } from './ui.js?v=ink261221a';
 
+const max = 12;
 const limits = { 'image/jpeg': [255, 216, 255], 'image/png': [137, 80, 78, 71, 13, 10, 26, 10], 'image/webp': [82, 73, 70, 70] };
 
 async function preview(file) {
@@ -14,12 +16,20 @@ async function preview(file) {
     const probe = new Image();
     probe.src = url;
     await probe.decode();
-    if (!probe.naturalWidth || probe.naturalWidth * probe.naturalHeight > 64000000) throw new Error('resolution');
-    return url;
-  } catch (error) {
-    URL.revokeObjectURL(url);
-    throw error;
-  }
+    const w = probe.naturalWidth, h = probe.naturalHeight;
+    if (!w || !h || w * h > 64000000) throw new Error('resolution');
+    const scale = Math.min(1, 720 / Math.max(w, h));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(w * scale));
+    canvas.height = Math.max(1, Math.round(h * scale));
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(probe, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', .87));
+    if (!blob) throw new Error('image');
+    return URL.createObjectURL(blob);
+  } finally { URL.revokeObjectURL(url); }
 }
 
 export function wireDemo() {
@@ -27,46 +37,47 @@ export function wireDemo() {
   document.body.append(root);
   const items = el('div', { class: 'demo-grid' });
   const status = el('p', { class: 'demo-status', role: 'status', 'aria-live': 'polite' });
-  const hide = new Set();
-  let host = false, added = false, image = null, generation = 0;
+  const hide = new Set(), photos = new Map();
+  let host = false, example = false, generation = 0, next = 4, busy = false;
 
-  const file = el('input', { type: 'file', accept: Object.keys(limits).join(','), hidden: true, 'aria-label': t('demo_choice') });
-  const add = el('button', { class: 'action main-action', type: 'button', onclick: () => file.click() });
-  const sample = el('button', { class: 'action alt-action', type: 'button', onclick: () => insert(null) }, t('sample_photo'));
+  const file = el('input', { type: 'file', multiple: true, accept: Object.keys(limits).join(','), hidden: true, 'aria-label': t('batch_add') });
+  const add = el('button', { class: 'action main-action', type: 'button', onclick: () => file.click() }, '+ ' + t('batch_add'));
+  const sample = el('button', { class: 'action alt-action', type: 'button', onclick: () => {
+    example = true;
+    switchView(false);
+  } }, t('sample_photo'));
   const controls = el('div', { class: 'demo-add' }, file, add, sample);
   const guestBtn = el('button', { type: 'button', onclick: () => switchView(false) }, t('guest_view'));
   const hostBtn = el('button', { type: 'button', onclick: () => switchView(true) }, t('host_view'));
   const reset = el('button', { type: 'button', class: 'demo-reset', onclick: () => { clear(); switchView(false); guestBtn.focus(); } }, t('demo_reset'));
   const close = el('button', { type: 'button', class: 'demo-x', 'aria-label': t('req_close'), onclick: () => root.close() }, '×');
-
+  const hint = el('p', { class: 'demo-disclaimer' }, t('demo_notice'));
   root.append(
-    el('div', { class: 'demo-head' },
-      el('h2', { id: 'demo-title' }, t('demo_album')),
-      reset, close),
+    el('div', { class: 'demo-head' }, el('h2', { id: 'demo-title' }, t('demo_album')), reset, close),
     el('div', { class: 'demo-views', role: 'group', 'aria-label': t('demo_album') }, guestBtn, hostBtn),
-    status, controls, items,
-    el('p', { class: 'demo-disclaimer' }, t('demo_notice')),
-    el('a', { class: 'action demo-own', href: '#buy', onclick: () => root.close() }, t('demo_new'), ' →')
+    status, controls, hint, items,
+    el('a', { class: 'action demo-own', href: '#buy', onclick: () => root.close() }, t('see_prices'), ' →')
   );
 
   function clear() {
     generation++;
-    if (image) URL.revokeObjectURL(image);
-    image = null;
+    for (const url of photos.values()) URL.revokeObjectURL(url);
+    photos.clear();
     hide.clear();
-    added = false;
+    example = busy = false;
+    next = 4;
     items.replaceChildren();
     file.value = '';
-    add.disabled = false;
   }
 
   function paint() {
     items.replaceChildren();
-    for (const i of (added ? [3, 0, 1, 2] : [0, 1, 2])) {
+    const order = [...photos.keys(), ...(example ? [3] : []), 0, 1, 2];
+    for (const i of order) {
       if (!host && hide.has(i)) continue;
       const label = t('file_number', { n: i + 1 });
-      const thumb = i === 3 && image
-        ? el('img', { src: image, alt: label, class: 'demo-upload' })
+      const thumb = photos.has(i)
+        ? el('img', { src: photos.get(i), alt: label, class: 'demo-upload' })
         : el('span', { class: 'moment photo-' + i, role: 'img', 'aria-label': label });
       const cell = el('div', { class: 'demo-cell' }, thumb);
       if (host) {
@@ -84,6 +95,16 @@ export function wireDemo() {
         };
         sync();
         cell.append(toggle);
+      } else if (photos.has(i)) {
+        const remove = el('button', { type: 'button', class: 'demo-delete', 'aria-label':t('remove')+' · '+label, disabled:busy }, '×');
+        remove.onclick = () => {
+          if (busy) return;
+          URL.revokeObjectURL(photos.get(i));
+          photos.delete(i);
+          switchView(false);
+          add.focus({preventScroll:true});
+        };
+        cell.append(remove);
       }
       items.append(cell);
     }
@@ -94,37 +115,35 @@ export function wireDemo() {
     host = asHost;
     hostBtn.setAttribute('aria-pressed', String(host));
     guestBtn.setAttribute('aria-pressed', String(!host));
-    controls.hidden = host;
-    add.textContent = '+ ' + t(added ? 'demo_replace' : 'photo_add');
-    status.textContent = t(host ? 'demo_manage' : !added ? 'demo_choose' : hide.has(3) ? 'demo_hidden' : 'demo_success');
+    controls.hidden = host || photos.size >= max;
+    add.disabled = sample.disabled = busy;
+    sample.hidden = example;
+    status.textContent = host ? t('demo_manage') : busy ? t('batch_busy') :
+      photos.size >= max ? t('batch_full',{max}) :
+      photos.size ? t('batch_ready', { n: photos.size, max }) : example ? t('demo_success') : t('batch_pick', { max });
     paint();
   }
 
-  function insert(url) {
-    generation++;
-    if (image) URL.revokeObjectURL(image);
-    image = url;
-    added = true;
-    hide.delete(3);
-    add.disabled = false;
-    switchView(host);
-  }
-
   file.onchange = async () => {
-    const chosen = file.files?.[0];
-    if (!chosen) return;
+    if (busy || !file.files?.length) return;
+    const chosen = Array.from(file.files).slice(0, max - photos.size);
     file.value = '';
     const id = ++generation;
-    add.disabled = true;
-    try {
-      const url = await preview(chosen);
-      if (!root.open || id !== generation) URL.revokeObjectURL(url);
-      else insert(url);
-    } catch {
-      if (id === generation) status.textContent = t('demo_error');
-    } finally {
-      if (id === generation) add.disabled = false;
+    busy = true;
+    switchView(host);
+    let failed = 0;
+    for (const photo of chosen) {
+      if (id !== generation || !root.open) return;
+      try {
+        const url = await preview(photo);
+        if (!root.open || id !== generation) { URL.revokeObjectURL(url); return; }
+        photos.set(next++, url);
+      } catch { failed++; }
     }
+    if (id !== generation || !root.open) return;
+    busy = false;
+    switchView(host);
+    if (failed) status.textContent = (failed === chosen.length ? '' : t('batch_skipped',{n:failed})+' ') + t('demo_error');
   };
   root.addEventListener('click', e => {
     if (e.target !== root) return;

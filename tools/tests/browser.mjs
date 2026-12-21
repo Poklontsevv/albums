@@ -55,8 +55,8 @@ async function decode(page, selector = '#qr-demo svg', size = 640) {
 
 await runSuite(async check => {
   await check('print QR resolves to a localized, usable demo', {width:1390}, async ({p,go}) => {
-    await go('/?lang=pt-BR');
-    assert.equal(await decode(p),'https://albums.ink/?lang=pt-BR#demo');
+    await go('/qr/?lang=pt-BR');
+    assert.equal(await decode(p),'https://albums.ink/qr/?lang=pt-BR#demo');
     await p.click('#cta-top');
     await p.waitForSelector('.demo[open]');
     await p.keyboard.press('Escape');
@@ -102,7 +102,7 @@ await runSuite(async check => {
     await p.locator('.demo-views button').last().click();
     await p.locator('.demo-cell button').first().click();
     await p.locator('.demo-views button').first().click();
-    assert.equal(await p.locator('.demo-cell').count(), 3);
+    assert.equal(await p.locator('.demo-cell').count(), 4);
     await p.click('.demo-own');
     await p.waitForFunction(() => location.hash === '#buy' && window.released.length);
     assert.ok((await p.evaluate(() => window.released)).includes(src));
@@ -112,7 +112,7 @@ await runSuite(async check => {
 
   for (const user of [null, 'guest']) {
     await check('buy requires account ' + user, {user}, async ({p,go,requests}) => {
-      await go('/');
+      await go('/qr/');
       await p.click('#cta-small');
       await p.waitForSelector('.pay-dialog[open] .pay-primary');
       assert.match(await p.innerText('#pay-title'),/39\.99/);
@@ -142,7 +142,7 @@ await runSuite(async check => {
     {url:'javascript:alert(1)'}, {url:null},
   ].entries()) {
     await check('invalid order ' + i, {...person, payment:response}, async ({p,go,requests}) => {
-      await go('/');
+      await go('/qr/');
       await p.click('#cta-small');
       await p.waitForSelector('.pay-dialog[open] .pay-support');
       assert.equal(requests('/fake-provider').length,0);
@@ -283,7 +283,7 @@ await runSuite(async check => {
     {...person,fail:['/rest/v1/rpc/my_event_credits']}, async ({go,p,requests}) => {
       await go('/event.html#create');
       await p.getByText(en.net_error_retry,{exact:true}).waitFor();
-      assert.equal(await p.locator('.event-balance,.event-create-form,a[href="/#buy"]').count(),0);
+      assert.equal(await p.locator('.event-balance,.event-create-form,a[href="/qr/#buy"]').count(),0);
       assert.equal(requests('/event_album_create').length,0);
     });
 
@@ -449,6 +449,8 @@ await runSuite(async check => {
     assert.equal(await p.getAttribute('html','lang'),'ru');
     await go('/pt-BR/guides/private-social-network-for-family/');
     await p.click('.guide-next a');
+    await p.waitForSelector('.voice-rec:enabled');
+    await p.locator('.voice-cta').first().click();
     await p.waitForSelector('.create-google');
     assert.equal(await p.getAttribute('html','lang'),'pt-BR');
   });

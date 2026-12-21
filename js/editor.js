@@ -1,10 +1,10 @@
 // Редактор альбома: медиа, главы, обложка, видимость (включая «друзьям кроме…»).
-import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261220b';
-import { signInPanel } from './first-album.js?v=ink261220b';
-import { CATEGORIES } from './config.js?v=ink261220b';
-import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261220b';
-import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261220b';
-import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261220b';
+import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261221a';
+import { signInPanel } from './first-album.js?v=ink261221a';
+import { CATEGORIES } from './config.js?v=ink261221a';
+import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261221a';
+import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261221a';
+import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261221a';
 
 // Колонки album_media: media — сам файл, voice — голосовая заметка кадра.
 // Сами поля строки — звёздочкой: так приходит и mod_hold (058: кадр ждёт
@@ -160,6 +160,8 @@ function renderStrip(urls) {
   if (!details) return;
   const total = items.length + texts.length;
   details.hidden = total === 0;
+  const voice = $('#voice-tools');
+  if (voice) voice.hidden = !isOwner || !items.some(i => ['photo', 'video'].includes(i.media?.kind));
   $('#editor-text').hidden = total > 0;
   $('#choose-files').classList.toggle('filled', total > 0);
   $('#preview-count').textContent = t('media_section') + ' · ' + total;
@@ -233,7 +235,10 @@ function render() {
   const addText = el('button', {
     class: 'text-album', id: 'editor-text', type: 'button', onclick: () => storyEd.addText(),
   }, t('text_add'));
-  left.append(strip, addText, titleHead, title);
+  const voice = el('div', { id:'voice-tools', hidden:true },
+    el('button', { type:'button', onclick:openStory }, icon('mic',19), t('album_add_voice')),
+    el('span', { text:t('voice_next') }));
+  left.append(strip, addText, voice, titleHead, title);
   storyEd = createStoryEditor(mlist, storyCtx());
   storyEd.draw();
   fillMissingPosters();
@@ -253,15 +258,16 @@ function render() {
   left.append(extras);
 
   /* ---- история: голосовые, источник, редактор меток рассказа ---- */
-  storyBox = storySettingsBox(storyCtx(), async () => {
+  async function openStory() {
     await ensureAlbum();
     const media = items.map(it => ({
       am_id: it.id, id: it.media?.id, kind: it.media?.kind,
       path: it.media?.storage_path, thumb: it.media?.thumb_path, caption: it.caption,
     }));
-    const { openNarrationEditor } = await import('./narration.js?v=ink261220b');
+    const { openNarrationEditor } = await import('./narration.js?v=ink261221a');
     openNarrationEditor(albumId, media);
-  });
+  }
+  storyBox = storySettingsBox(storyCtx(), openStory);
   extras.append(storyBox.node);
 
   /* ---- главы ---- */
@@ -283,10 +289,7 @@ function render() {
   const sharing = el('details', { class: 'extras collaborators', open: collaborators.length > 0 },
     el('summary', {}, t('collaborators')), collaboratorsBox());
   right.append(sharing);
-  if (isOwner) {
-    if (album?.is_event) right.append(eventBox());
-    else right.append(el('a', { href: '/#demo', class: 'create-link event-learn' }, icon('qr', 18), t('guide_event'), ' →'));
-  }
+  if (isOwner && album?.is_event) right.append(eventBox());
   refreshStatus();
 }
 

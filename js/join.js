@@ -9,13 +9,13 @@
 // файлы можно забрать себе (guest_claim_start/finish) и, по желанию, подписать.
 // Зарегистрированный участник сам выбирает, как подписывать: своим именем или
 // анонимно (album_media.anon).
-import { sb, isAuthed, isGuest, currentUser, signInAnonymously, signIn, isNetworkError } from './sb.js?v=ink261220b';
+import { sb, isAuthed, isGuest, currentUser, signInAnonymously, signIn, isNetworkError } from './sb.js?v=ink261221a';
 import {
   el, $, clear, mountShell, signUrls, toast, showLogin, emptyState, icon, t, thumbEl, dur, avatarImg,
   modal, rejectedBadge,
-} from './ui.js?v=ink261220b';
-import { resumeInvitation } from './auth-return.js?v=ink261220b';
-import { uploadMedia, kindOf } from './upload.js?v=ink261220b';
+} from './ui.js?v=ink261221a';
+import { resumeInvitation } from './auth-return.js?v=ink261221a';
+import { uploadMedia, kindOf } from './upload.js?v=ink261221a';
 
 const app = $('#app');
 let token;
@@ -32,7 +32,7 @@ let satAlbumId = null; // альбом-спутник вызывающего (о
 (async function main() {
   // focused: гость пришёл по QR за одним делом — загрузить фото. Нижняя
   // панель ему только мешает (см. mountShell).
-  await mountShell('home', { focused: true });
+  await mountShell('join', { focused: true });
   token = resumeInvitation();
   document.title = t('join_title') + ' — Albums';
 
@@ -144,10 +144,6 @@ async function render() {
       el('h2', {}, t('guest_start')),
       el('p', {}, t('guest_no_account')),
       guestBtn, joinError,
-      el('button', {
-        class: 'btn btn-ghost', type: 'button',
-        onclick: () => showLogin(t('join_signin_reason')),
-      }, t('sign_in')),
       el('p', { class: 'muted', text: t('guest_signed') })));
     return;
   }
