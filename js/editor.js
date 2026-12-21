@@ -1,10 +1,10 @@
 // Редактор альбома: медиа, главы, обложка, видимость (включая «друзьям кроме…»).
-import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261221b';
-import { signInPanel } from './first-album.js?v=ink261221b';
-import { CATEGORIES } from './config.js?v=ink261221b';
-import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261221b';
-import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261221b';
-import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261221b';
+import { sb, currentUser, isAuthed, isGuest } from './sb.js?v=ink261221c';
+import { signInPanel } from './first-album.js?v=ink261221c';
+import { CATEGORIES } from './config.js?v=ink261221c';
+import { el, $, clear, mountShell, toast, icon, emptyState, avatarImg, t, modal, thumbEl } from './ui.js?v=ink261221c';
+import { uploadMedia, kindOf, backfillPoster } from './upload.js?v=ink261221c';
+import { createStoryEditor, storySettingsBox } from './storyeditor.js?v=ink261221c';
 
 // Колонки album_media: media — сам файл, voice — голосовая заметка кадра.
 // Сами поля строки — звёздочкой: так приходит и mod_hold (058: кадр ждёт
@@ -285,7 +285,7 @@ function render() {
       am_id: it.id, id: it.media?.id, kind: it.media?.kind,
       path: it.media?.storage_path, thumb: it.media?.thumb_path, caption: it.caption,
     }));
-    const { openNarrationEditor } = await import('./narration.js?v=ink261221b');
+    const { openNarrationEditor } = await import('./narration.js?v=ink261221c');
     openNarrationEditor(albumId, media);
   }
   storyBox = storySettingsBox(storyCtx(), openStory);

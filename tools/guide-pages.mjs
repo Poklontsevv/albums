@@ -17,14 +17,24 @@ const clean = s => String(s || '').replace(/<[^>]*>/g, '').replace(/&(?:amp|lt|g
 // the social feed, alternate links, article URLs and breadcrumbs are separate.
 export function articlePage(html, lang, copy) {
   let first, count = 0;
-  const event = '/qr/?lang=' + lang;
+  const event = langRoot(lang) + '/qr/';
   const editor = '/editor.html?lang=' + lang;
   html = html.replace(/\n?<aside class="guide-next">[\s\S]*?<\/aside>/g, '');
+  html = html.replace(/<aside class="guide-tool">[\s\S]*?<\/aside>\n?/g, '');
+  const directStart = /<link rel="canonical" href="[^"]*\/guides\/(?:online-photo-album-free|private-photo-sharing-for-couples)\/">/.test(html);
+  const challenge = /<link rel="canonical" href="[^"]*\/guides\/wedding-photo-scavenger-hunt\/">/.test(html);
+  const cards = /<link rel="canonical" href="[^"]*\/guides\/(?:wedding-qr-code-table-signs|collect-wedding-photos-from-guests)\/">/.test(html);
+  if (cards) {
+    const tool = '<aside class="guide-tool"><a href="' + langRoot(lang)
+      + '/wedding-photo-challenge/">' + escape(copy.hunt_link) + ' →</a><span>' + escape(copy.hunt_intro) + '</span></aside>';
+    html = html.replace(/<div class="cta(?: cta-big)?">/, action => tool + '\n' + action);
+  }
   html = html.replace(/(<a class="btn[^"]*" href=")([^"]+)(">)([^<]*)(<\/a>)/g,
     (match, open, href, end, label, close) => {
       const url = new URL(href, site);
-      if (url.origin !== site || !['/', '/events/', '/qr/', '/social/', '/editor.html'].includes(url.pathname)) return match;
-      const isEvent = ['/', '/qr/', '/events/'].includes(url.pathname);
+      const path = url.pathname === event ? '/qr/' : url.pathname;
+      if (url.origin !== site || !['/', '/events/', '/qr/', '/social/', '/editor.html'].includes(path)) return match;
+      const isEvent = ['/', '/qr/', '/events/'].includes(path);
       if (!first) first = isEvent ? 'event' : 'personal';
       if (!isEvent) return open + editor + end + label + close;
       const demo = count++ === 0;
@@ -32,14 +42,27 @@ export function articlePage(html, lang, copy) {
     });
   if (!first) throw new Error('No product link in ' + html.match(/<title>(.*?)<\/title>/)?.[1]);
   const qr = first === 'event';
-  const personal = '/personal/?lang=' + lang;
+  const personal = langRoot(lang) + '/personal/';
+  const kind = challenge ? 'cards' : qr ? 'qr' : 'personal';
+  const imageURL = site + '/img/og/products/' + kind + '-' + lang + '.jpg';
+  const alt = escape(challenge ? copy.hunt_title : qr ? copy.home_title : copy.voice_title);
+  html = html.replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")[^"]*/g,
+      (_,before) => before + imageURL)
+    .replace(/(<meta (?:property="og|name="twitter):image:alt" content=")[^"]*/g,(_,before)=>before+alt)
+    .replace(/(<meta property="og:locale" content=")[^"]*/g,(_,before)=>before + new Intl.Locale(lang).language + '_' + new Intl.Locale(lang).maximize().region);
   // Deliberately outside the guide translator's <p>, <b> and .btn segments.
-  const next = '<aside class="guide-next"><a href="' + (qr ? event + '#demo' : personal)
-    + '">' + escape(qr ? copy.guide_event : copy.voice_try) + ' →</a><span>'
-    + escape(qr ? copy.demo_note : copy.path_personal_text) + '</span></aside>';
+  const primary = qr ? event+'#demo' : personal;
+  const label = qr ? copy.guide_event : copy.voice_try;
+  const action = directStart ? editor : challenge ? langRoot(lang)+'/wedding-photo-challenge/' : primary;
+  const actionLabel = directStart ? copy.free_action : challenge ? copy.hunt_link : label;
+  const explanation = directStart ? copy.private_start : challenge ? copy.hunt_intro : qr ? copy.demo_note : copy.path_personal_text;
+  const secondary = directStart || challenge ? '<a class="guide-secondary" href="'+primary+'">'+escape(label)+' →</a>' : '';
+  const next = '<aside class="guide-next"><a href="' + action
+    + '">' + escape(actionLabel) + ' →</a><span>' + escape(explanation) + '</span>' + secondary + '</aside>';
   html = html.replace(/<p class="lead">[\s\S]*?<\/p>/, p => p + '\n' + next)
     .replace(/(<nav class="crumbs">[\s\S]*?<\/nav>)/g,
-      nav => nav.replace(/href="(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/guides\/"/g, 'href="' + hub(lang) + '"'))
+      nav => nav.replace(/href="\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?"/g, 'href="' + langRoot(lang) + '/"')
+        .replace(/href="(?:\/[a-z]{2}(?:-[A-Z]{2})?)?\/guides\/"/g, 'href="' + hub(lang) + '"'))
     .replace(/<link [^>]*href="https:\/\/fonts\.[^>]*>\n/g, '')
     .replace('/css/shell.css', '/css/base.css')
     .replace('font-src https://fonts.gstatic.com', "font-src 'self'")
@@ -62,7 +85,9 @@ function directory(lang, langs, copy, articles) {
     '<meta property="og:url" content="' + site + hub(lang) + '">',
     '<meta property="og:title" content="' + title + '">',
     '<meta property="og:description" content="' + description + '">',
-    '<meta property="og:image" content="' + site + '/img/og/og-events.jpg">',
+    '<meta property="og:image" content="' + site + '/img/og/products/home-' + lang + '.jpg">',
+    '<meta property="og:image:alt" content="' + escape(copy.meta_hub) + '">',
+    '<meta name="twitter:image" content="' + site + '/img/og/products/home-' + lang + '.jpg">',
     '<meta name="twitter:card" content="summary_large_image">', '<!-- /seo -->',
     ...langs.map(l => '<link rel="alternate" hreflang="' + l + '" href="' + site + hub(l) + '">'),
     '<link rel="alternate" hreflang="x-default" href="' + site + '/guides/">',
@@ -84,8 +109,8 @@ function directory(lang, langs, copy, articles) {
     <h1>${escape(copy.guides_title)}</h1>
     <p class="lead">${description}</p>
     <div class="guide-actions">
-      <a href="/qr/?lang=${lang}#demo">${escape(copy.guide_event)} →</a>
-      <a href="/personal/?lang=${lang}">${escape(copy.path_free)} →</a>
+      <a href="${langRoot(lang)}/qr/#demo">${escape(copy.guide_event)} →</a>
+      <a href="${langRoot(lang)}/personal/">${escape(copy.path_free)} →</a>
     </div>
     <div class="directory-filter" hidden>
       <div>${filters}</div>
@@ -137,6 +162,8 @@ export async function buildDirectories() {
     '  <!-- /guide-directories -->', ''].join('\n');
   await writeFile(file, map.replace('</urlset>', block + '</urlset>'));
   console.log(count, 'articles,', langs.length, 'directories');
+  const { buildPublicPages } = await import('./public-pages.mjs');
+  await buildPublicPages();
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await buildDirectories();

@@ -1,9 +1,9 @@
-import { initI18n, t } from './i18n.js?v=ink261221b';
-import { mountHeader, el, icon } from './ui.js?v=ink261221b';
-import { formatUsd } from './money.js?v=ink261221b';
-import { TIERS } from './checkout.js?v=ink261221b';
-import { qrSvg } from './qr.js?v=ink261221b';
-import { trackLandingVisit } from './landing-funnel.js?v=ink261221b';
+import { initI18n, t } from './i18n.js?v=ink261221c';
+import { mountHeader, el, icon } from './ui.js?v=ink261221c';
+import { formatUsd } from './money.js?v=ink261221c';
+import { TIERS } from './checkout.js?v=ink261221c';
+import { qrSvg } from './qr.js?v=ink261221c';
+import { trackLandingVisit } from './landing-funnel.js?v=ink261221c';
 
 const hub = !!document.getElementById('path-qr');
 
@@ -53,7 +53,7 @@ async function main() {
     // on the same day is deduplicated by landing_track.
     trackLandingVisit();
   }
-  document.title = (hub ? t('path_qr')+' · '+t('path_free') : t('voice_title'))+' · Albums.ink';
+  document.title = t(hub ? 'meta_hub' : 'meta_personal')+' | Albums.ink';
   document.querySelectorAll('[data-i18n]').forEach(n=>{
     n.textContent=t(n.dataset.i18n,{price:formatUsd(TIERS.small,lang)});
   });

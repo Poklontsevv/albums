@@ -1,11 +1,11 @@
-import { initI18n, t } from './i18n.js?v=ink261221b';
-import { formatUsd } from './money.js?v=ink261221b';
-import { wireCheckout, TIERS } from './checkout.js?v=ink261221b';
+import { initI18n, t } from './i18n.js?v=ink261221c';
+import { formatUsd } from './money.js?v=ink261221c';
+import { wireCheckout, TIERS } from './checkout.js?v=ink261221c';
 
 const lang = await initI18n();
 document.getElementById('pro-price').textContent = formatUsd('9.99', lang);
 document.getElementById('monthly').textContent = formatUsd('9.99', lang);
-document.title = t('pr_title');
+document.title = t('foot_pricing')+' · '+t('path_price', { price: formatUsd(TIERS.small, lang) })+' | Albums.ink';
 document.querySelectorAll('[data-i18n]').forEach(n => {
   n.textContent = t(n.dataset.i18n, { price: formatUsd(TIERS.small, lang) });
 });

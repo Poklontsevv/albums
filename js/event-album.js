@@ -1,15 +1,15 @@
-import { formatUsd } from './money.js?v=ink261221b';
-import { initI18n, currentLang, t } from './i18n.js?v=ink261221b';
-import { sb, ready, currentUser, isGuest } from './sb.js?v=ink261221b';
-import { wireCheckout, TIERS } from './checkout.js?v=ink261221b';
-import { mountHeader } from './ui.js?v=ink261221b';
-import { qrSvg } from './qr.js?v=ink261221b';
-import { trackLandingVisit, wireBuyClickTracking } from './landing-funnel.js?v=ink261221b';
-import { wireDemo } from './guest-demo.js?v=ink261221b';
+import { formatUsd } from './money.js?v=ink261221c';
+import { initI18n, currentLang, t } from './i18n.js?v=ink261221c';
+import { sb, ready, currentUser, isGuest } from './sb.js?v=ink261221c';
+import { wireCheckout, TIERS } from './checkout.js?v=ink261221c';
+import { mountHeader } from './ui.js?v=ink261221c';
+import { qrSvg } from './qr.js?v=ink261221c';
+import { trackLandingVisit, wireBuyClickTracking } from './landing-funnel.js?v=ink261221c';
+import { wireDemo } from './guest-demo.js?v=ink261221c';
 
 async function main() {
   const lang = await initI18n();
-  document.title = t('ea_title');
+  document.title = t('meta_qr')+' | Albums.ink';
   document.querySelectorAll('[data-i18n]').forEach(n => { n.textContent = t(n.dataset.i18n, { price: formatUsd(TIERS.small, lang) }); });
   document.querySelectorAll('[data-i18n-aria]').forEach(n => { n.setAttribute('aria-label', t(n.dataset.i18nAria)); });
   document.querySelectorAll('[data-i18n-n]').forEach(n => { n.textContent = t(n.dataset.i18nN, { n: n.dataset.n }); });

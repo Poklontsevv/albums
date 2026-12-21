@@ -8,8 +8,8 @@
 // Даты и числа не переводим вручную: Intl.RelativeTimeFormat и NumberFormat
 // сами дают «3 дня назад», «3 days ago», «3日前» и 24K / 2.4万.
 
-import EN from './i18n/en.js?v=ink261221b';
-import { captureFirstTouch } from './first-touch.js?v=ink261221b'; // сам вызывает capture при загрузке; импорт — чтобы запускалось на всех страницах
+import EN from './i18n/en.js?v=ink261221c';
+import { captureFirstTouch } from './first-touch.js?v=ink261221c'; // сам вызывает capture при загрузке; импорт — чтобы запускалось на всех страницах
 void captureFirstTouch;
 
 export const LANGS = {
@@ -27,6 +27,27 @@ export const LANGS = {
   id: 'Bahasa Indonesia',
 };
 
+// Match only static translations. Application routes, OAuth returns and
+// invitation URLs must keep their path and query intact.
+const translated = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?(?:qr|personal|pricing|terms|privacy|refunds|wedding-photo-challenge)\/$/;
+const landing = /^\/[a-z]{2}(?:-[A-Z]{2})?\/$/;
+const guideArticle = /^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//;
+export function publicPath(href, locale = lang) {
+  if (!href.startsWith('/') || !Object.hasOwn(LANGS,locale)) return href;
+  const path = href.split(/[?#]/,1)[0];
+  const tail = href.slice(path.length);
+  if (!/^\/(?:qr\/|personal\/|wedding-photo-challenge\/|guides\/|(?:pricing|terms|privacy|refunds)(?:\.html)?)?$/.test(path)) return href;
+  const clean = path.replace(/\.html$/, '');
+  if (locale === 'en') return clean + tail;
+  return '/' + locale + clean + (clean.endsWith('/') ? '' : '/') + tail;
+}
+export function localizeLinks(root = document) {
+  for (const a of root.querySelectorAll('a[href^="/"]:not([hreflang])')) {
+    const href = a.getAttribute('href');
+    const dest = publicPath(href);
+    if (dest !== href) a.setAttribute('href',dest);
+  }
+}
 const STORAGE_KEY = 'albums.lang';
 const COOKIE_KEY = 'albums_lang';
 let lang = 'en';
@@ -51,9 +72,9 @@ function langFromCookie() {
 /** Выбор пользователя, иначе язык браузера, иначе английский. */
 export function detectLang() { return detect(); }
 function detect() {
-  // The static guide is written in a specific language. Don't let a stale
-  // cookie give a Portuguese article a German header and English actions.
-  if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(location.pathname)) {
+  // A localized URL is an explicit choice. English entry points retain
+  // auto-detection for existing bookmarks and incoming campaigns.
+  if (guideArticle.test(location.pathname) || document.documentElement.hasAttribute("data-localized")) {
     const guide = document.documentElement.lang;
     if (Object.hasOwn(LANGS, guide)) { persistLang(guide); return guide; }
   }
@@ -90,7 +111,7 @@ async function doInit() {
   lang = detect();
   if (lang !== 'en') {
     try {
-      const mod = await import(`./i18n/${lang}.js?v=ink261221b`);
+      const mod = await import(`./i18n/${lang}.js?v=ink261221c`);
       dict = { ...EN, ...(mod.default || {}) };   // недостающие ключи падают в английский
     } catch (_) {
       lang = 'en'; dict = EN;
@@ -98,6 +119,7 @@ async function doInit() {
   }
   pr = new Intl.PluralRules(lang);
   document.documentElement.lang = lang;
+  localizeLinks();
   return lang;
 }
 
@@ -106,11 +128,13 @@ export function currentLang() { return lang; }
 export function setLang(l) {
   if (!Object.hasOwn(LANGS, l) || l === lang) return;
   persistLang(l);
-  if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(location.pathname)) {
-    const alt = document.querySelector('link[rel="alternate"][hreflang="' + l + '"]');
-    const path = alt ? new URL(alt.href).pathname : (l === 'en' ? '' : '/' + l) + '/guides/';
-    if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\//.test(path)) {
-      location.assign(path);
+  const alt = document.querySelector('link[rel="alternate"][hreflang="' + l + '"]');
+  if (alt || guideArticle.test(location.pathname)) {
+    const dst = new URL(alt ? new URL(alt.href).pathname : publicPath('/guides/',l),location.origin);
+    if (dst.origin === location.origin && (guideArticle.test(dst.pathname) || translated.test(dst.pathname) ||
+        landing.test(dst.pathname) || /^\/(?:pricing|terms|privacy|refunds)?$/.test(dst.pathname))) {
+      if (['#demo','#buy','#how','#faq','#free','#pro','#voice','#tier-small','#tier-medium','#tier-large'].includes(location.hash)) dst.hash = location.hash;
+      location.assign(dst.href);
       return;
     }
   }

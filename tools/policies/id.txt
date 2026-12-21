@@ -1,0 +1,50 @@
+Terbit 29 Agustus 2026 · Berlaku 1 Oktober 2026 · Diperbarui 21 Desember 2026|Teks lengkap dalam bahasa Inggris
+# Ketentuan penggunaan
+Dengan menggunakan album pribadi, cerita suara, komunitas, atau album QR Albums.ink, kamu menyetujui ketentuan dengan pengelola Vladislav Poklontsev. Jika tidak setuju, jangan gunakan layanan.
+## Akun dan tamu
+Usia minimum 13 tahun atau lebih tinggi sesuai aturan negara kamu. Amankan akses melalui Google atau Telegram jika tersedia. Kamu bertanggung jawab atas aktivitas akun.
+Tamu bisa mengunggah foto dan video dari peramban tanpa mendaftar. Siapa pun yang memiliki tautan atau kode QR aktif dapat bergabung. Bagikan hanya kepada tamu. Perbarui cetakan setelah mengganti kode. Orang yang sudah bergabung tetap punya akses.
+## Konten dan keamanan
+Kamu memegang hak atas foto, video, audio dan tulisanmu, termasuk sebagai tamu. Hanya unggah yang berhak kamu bagikan dan dapatkan izin yang diwajibkan. Kamu memberi kami lisensi non-eksklusif di seluruh dunia untuk menyimpan, memproses dan menampilkan konten kepada audiens pilihan sebatas kebutuhan layanan. Lisensi berakhir saat konten atau akun dihapus, kecuali cadangan dan kewajiban hukum.
+Hanya kamu yang melihat draf pribadi tertutup. Kamu bisa mengundang rekan penulis, berbagi dengan teman atau menerbitkan. Konten publik bisa muncul di feed dan mesin pencari. Penyelenggara meninjau, mengelola dan mengunduh kiriman. Penerima mungkin menyimpan salinan.
+Kami melarang konten ilegal, bahaya atau seksualisasi anak, pornografi, pelanggaran hak, pelecehan, ancaman, kebencian, ajakan kekerasan, penyamaran, penipuan, spam, malware dan upaya mencari celah atau mengganggu layanan. Konten berbahaya bagi anak dihapus dan dilaporkan ke pihak berwenang. Kami memeriksa laporan dan dapat menyembunyikan atau menghapus konten, membatasi fitur, menangguhkan atau menutup akun.
+## Biaya dan penyimpanan
+Album pribadi gratis dalam batas paket. Pro seharga 9,99 USD per bulan, diperpanjang otomatis sampai dibatalkan. Batalkan kapan saja. Akses tetap aktif hingga akhir masa bayar. Jika melebihi batas gratis, unggahan baru mungkin dihentikan tanpa menghapus berkas yang ada.
+Bayar satu kali per acara. Harga untuk 100, 200 dan 400 GB masing-masing 39,99, 69,99 dan 129,99 USD. Jumlah tamu hanya perkiraan. Tamu tidak membayar. Ada batas kapasitas, ukuran berkas dan perlindungan dari penyalahgunaan. Mulai kapan saja. Untuk acara besar atau naik paket dengan membayar selisihnya, hubungi sales@albums.ink.
+Enam bulan dihitung sejak unggahan pertama oleh kamu atau tamu. Simpan berkas asli sendiri. Sisi terpanjang foto hasil pemrosesan maksimal 2.048 piksel pada paket gratis dan 3.840 pada Pro dan acara. Video bisa dikonversi. ZIP berisi versi yang disimpan.
+Kami memberi tahu sebelum masa simpan habis. Unduh ZIP, minta tambahan enam bulan sesuai penawaran melalui support@albums.ink atau pindahkan ke album biasa. Tidak ada perpanjangan otomatis. Tanpa pilihan, album beralih ke kualitas tampilan dan tetap bisa dilihat, dibagikan serta diunduh. Salinan resolusi lebih tinggi dihapus 30 hari setelah perpindahan dengan pemberitahuan sebelumnya.
+Pengelola menjual layanan. PayPal memproses pembayaran. Harga dalam dolar AS termasuk pajak yang berlaku. Kami tidak menerima nomor kartu lengkap dan akan memberi tahu sebelum perubahan harga. Akses langsung tersedia. Lihat batas 14 hari dan pengecualian di kebijakan pengembalian dana. Unggahan pertama mengakhiri pengembalian karena berubah pikiran.
+## Privasi dan tanggung jawab
+Lihat kebijakan privasi. Kami dapat menampilkan penawaran sendiri. Kami tidak memakai album pribadi, berkas atau email untuk menargetkan iklan. Kami meminta persetujuan dahulu jika diperlukan. Menolak tidak membatasi akses.
+Layanan, perangkat lunak, desain dan merek milik pengelola. Gunakan sesuai tujuan. Ketersediaan tanpa gangguan tidak dijamin. Buat cadangan. Sejauh hukum mengizinkan, tanggung jawab total terbatas pada pembayaran 12 bulan sebelum klaim. Hak wajib tetap berlaku.
+Kamu dapat meminta penghapusan kapan saja. Pelanggaran atau kewajiban hukum dapat menyebabkan penutupan akun. Ketentuan penyimpanan, tanggung jawab dan sengketa tetap berlaku jika relevan. Perubahan penting diberitahukan sebelumnya melalui layanan atau email. Melanjutkan penggunaan berarti setuju. Hubungi support@albums.ink.
+# Kebijakan privasi
+Vladislav Poklontsev mengelola Albums.ink dan menjadi pengendali data. Hubungi support@albums.ink untuk pertanyaan atau permintaan.
+## Data dan tujuannya
+Saat masuk, kami mungkin menerima pengenal, nama, foto dan email. Email digunakan untuk akses dan pesan layanan. Nama pengguna, nama tampilan, foto dan bio bisa terlihat publik. Tamu tanpa login menggunakan sesi anonim.
+Kami menyimpan berkas, narasi, tulisan, postingan, komentar, izin, pertemanan, penayangan, suka dan simpanan untuk operasi, moderasi dan rekomendasi. Tahun lahir dan gender bersifat opsional, bisa dihapus dan digunakan hanya untuk statistik gabungan.
+Kami mengukur tayangan, kunjungan, durasi, sumber internal, bahasa dan perkiraan negara dari zona waktu tanpa IP dalam statistik ini. Pembuat melihat angka gabungan. Penyedia dapat memproses IP, perangkat dan waktu untuk distribusi serta keamanan.
+## Berkas dan akses
+Foto dan rekaman percobaan di demo tetap di peramban. Album sebenarnya mengunggah berkas ke layanan. Kami mungkin membaca waktu pengambilan untuk pengurutan. Pemrosesan ulang biasanya menghapus EXIF dan GPS. Sisi terpanjang maksimal 2.048 piksel untuk paket gratis dan 3.840 untuk Pro dan acara. GIF dan video dapat menyimpan metadata. Hapus informasi sensitif sebelum berbagi.
+Penyimpanan privat, pemeriksaan izin dan tautan bertanda tangan sementara melindungi berkas. Hanya pembuat yang melihat draf pribadi tertutup. Akses bisa diperluas ke rekan penulis dan teman dengan pengecualian. Penyelenggara melihat dan mengunduh kiriman. Siapa pun dengan tautan aktif bisa masuk. Menggantinya tidak menghapus peserta sebelumnya. Konten publik bisa muncul di pencarian, pratinjau dan cache. Penerima mungkin menyimpan salinan.
+## Penyedia dan dasar pemrosesan
+Supabase menyediakan autentikasi, basis data dan fungsi server. Cloudflare menyediakan distribusi, perlindungan dan R2. GitHub Pages menjadi host situs. Google dan Telegram menyediakan login. Widget Telegram bisa terhubung saat ditampilkan. Penyedia seperti Resend mengirim pesan layanan.
+PayPal mengikuti kebijakan privasinya. Kami menerima referensi transaksi atau langganan, status dan nilai untuk akses, dukungan dan pengembalian dana. Kami tidak menerima nomor kartu lengkap, menjual data pribadi atau membagikan berkas, album pribadi maupun email kepada pengiklan.
+Pemrosesan bisa dilakukan di luar negeri, termasuk di luar EEA dan Inggris, dengan perlindungan seperti klausul kontrak standar jika diperlukan. Dasar pemrosesan mencakup kontrak, kewajiban hukum, kepentingan sah atas keamanan, moderasi dan pengukuran serta persetujuan bila perlu.
+## Peramban dan hak
+Cookie, penyimpanan lokal dan sesi mendukung login, bahasa, preferensi, undangan, pilihan pembayaran dan urutan feed. Kami mungkin menyimpan pengenal peramban, halaman awal, situs perujuk, kampanye, kunjungan dan klik paket. Kami menampilkan penawaran sendiri dan saat ini tidak memakai jaringan iklan personal pihak ketiga. Menghapus data bisa mengakhiri sesi dan akses tamu.
+Data disimpan selama akun aktif. Konten terhapus ditarik dan salinan sisa dibersihkan dalam waktu wajar dengan pengecualian cadangan dan kewajiban hukum. Acara mencakup enam bulan dari unggahan pertama. Lihat ketentuan untuk perpanjangan, ekspor dan pemberitahuan sebelum penghapusan salinan resolusi tinggi.
+Ajukan akses, koreksi, ekspor, penghapusan, pembatasan, keberatan atau pencabutan persetujuan menurut hukum ke support@albums.ink. Pencabutan tidak memengaruhi pemrosesan sah sebelumnya. Akun dihapus dalam 30 hari kecuali yang wajib disimpan.
+Layanan tidak ditujukan untuk anak di bawah 13 tahun. Kami tidak sengaja mengumpulkan data mereka. Konten yang membahayakan anak dihapus dan dilaporkan. Perubahan penting diumumkan sebelumnya melalui layanan atau email.
+# Kebijakan pengembalian dana
+Vladislav Poklontsev mengelola Albums.ink. PayPal memproses pembayaran. Hak konsumen yang diwajibkan hukum tetap berlaku.
+## Pro
+Batalkan kapan saja. Pro berlangsung sampai masa bayar berakhir tanpa pengembalian prorata. Minta pengembalian penuh dalam 14 hari setelah pembayaran pertama dengan alasan apa pun. Untuk perpanjangan tak terduga, ajukan dalam 14 hari setelah penagihan jika kamu belum menggunakan Pro secara berarti pada periode baru.
+## Album QR
+Minta pengembalian penuh dalam 14 hari sejak pembelian jika belum ada yang mengunggah foto atau video. Demo tidak dihitung. Akses langsung tersedia. Unggahan nyata pertama memulai masa simpan dan mengakhiri pengembalian karena berubah pikiran. Pengecualian hukum dan kendala teknis tetap berlaku. Kamu tetap bisa naik paket dengan membayar selisih.
+## Perpanjangan
+Perpanjangan bersifat opsional. Minta pengembalian penuh dalam 14 hari. Semua berkas tetap dalam kualitas tampilan. Setelah itu tidak ada pengembalian sebagian biaya enam bulan. ZIP tetap tersedia. Perpanjangan tanpa permintaan dikembalikan sepenuhnya kapan pun.
+## Gangguan dan permintaan
+Jika kesalahan kami membuat fitur berbayar tidak bisa dipakai dan tidak dapat kami perbaiki dalam waktu wajar, pembayaran terkait dikembalikan penuh, bahkan setelah unggahan.
+Tulis dari email akun ke support@albums.ink dengan perkiraan tanggal, jumlah dan referensi PayPal jika tersedia. Jangan kirim kata sandi atau nomor kartu. Kami membalas dalam tiga hari kerja. Dana yang disetujui kembali ke metode awal biasanya dalam 5–10 hari kerja sesuai bank dan penyedia.
+Jika tanda terima lama mencantumkan penjual lain, ketentuannya juga berlaku. Gunakan tautan bantuannya atau hubungi kami sebelum membuka sengketa. Kami bisa menolak penyalahgunaan seperti pembelian dan pengembalian berulang atau pelanggaran yang menyebabkan penangguhan.

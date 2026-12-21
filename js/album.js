@@ -1,17 +1,17 @@
 // Страница альбома: обложка, главы, медиа, голосовые заметки, сайдбар, комментарии.
-import { sb, currentUser } from './sb.js?v=ink261221b';
+import { sb, currentUser } from './sb.js?v=ink261221c';
 import {
   el, $, clear, mountShell, signUrls, attachMediaRefresh, icon, playTriangle, toast, needAuth,
   currentLang, composition, fmtCount, timeAgo, dur, avatarImg, emptyState, albumCard, t,
   modal, thumbEl, moreButton, proSet, rejectedBadge,
-} from './ui.js?v=ink261221b';
+} from './ui.js?v=ink261221c';
 
 // am_id кадров события, отклонённых модератором (060)
 const REJECTED = new Set();
-import { mountComments } from './comments.js?v=ink261221b';
-import { trackAlbumView } from './stats.js?v=ink261221b';
-import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261221b';
-import { downloadAlbumArchive } from './export.js?v=ink261221b';
+import { mountComments } from './comments.js?v=ink261221c';
+import { trackAlbumView } from './stats.js?v=ink261221c';
+import { renderStory, audioRow, videoEl, ratioOf, byBadge } from './albumview.js?v=ink261221c';
+import { downloadAlbumArchive } from './export.js?v=ink261221c';
 
 const app = $('#app');
 const id = new URLSearchParams(location.search).get('id');
@@ -205,7 +205,7 @@ async function render(d) {
 async function mountStoryEntry(host, d, a, all, urls) {
   const wantVoices = a.story_mode === 'voices' || (!a.story_mode && d.has_voices);
   if (wantVoices && d.has_voices) {
-    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261221b');
+    const { buildVoiceSegments, openVoicesShow } = await import('./storyplayer.js?v=ink261221c');
     const { segments, total, voiced } = buildVoiceSegments(d, urls);
     if (voiced > 0 && total > 0) {
       clear(host).append(el('div', {
@@ -220,7 +220,7 @@ async function mountStoryEntry(host, d, a, all, urls) {
     }
   }
   if (d.has_narration) {
-    const { mountNarrationPlayer } = await import('./narration.js?v=ink261221b');
+    const { mountNarrationPlayer } = await import('./narration.js?v=ink261221c');
     mountNarrationPlayer(host, a.id, all.filter(m => m.kind !== 'audio'), urls);
     return;
   }

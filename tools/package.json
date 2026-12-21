@@ -8,6 +8,7 @@
     "test:browser": "node tests/browser.mjs",
     "test:paths": "node tests/paths.mjs",
     "test:activation": "node tests/activation.mjs",
+    "test:discovery": "node tests/discovery.mjs",
     "test:layout": "node tests/layout.mjs"
   },
   "devDependencies": {

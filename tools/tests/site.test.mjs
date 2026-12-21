@@ -22,7 +22,7 @@ test('site map has unique canonical addresses and all supported locales', async 
 
 const keys = new Set((await read('js/i18n/en.js')).split('/* Guest demo and first album */')[1]
   .split('/* End first album */')[0].match(/(?<=^  )[\w]+(?=:)/gm));
-for (const file of ['index.html','qr/index.html','personal/index.html','pricing.html','event-thanks.html','pro-thanks.html']) {
+for (const file of ['index.html','qr/index.html','personal/index.html','wedding-photo-challenge/index.html','pricing.html','event-thanks.html','pro-thanks.html']) {
   const html = await read(file);
   for (const match of html.matchAll(/data-i18n(?:-aria|-n)?="([^"]+)"/g)) keys.add(match[1]);
 }
@@ -49,6 +49,7 @@ for (const lang of dirs) {
       assert.ok(sitemap.has(canonical), path);
       assert.ok(html.includes('<html lang="' + lang + '"'), path);
       assert.ok(html.includes('rel="canonical" href="' + canonical + '"'), path);
+      assert.ok(html.match(/property="og:image" content="([^"]+)"/)?.[1].endsWith('-'+lang+'.jpg'), path);
       // Independently written local topics deliberately only refer to themselves.
       for (const {1: language, 2: href} of html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)) {
         assert(sitemap.has(href), 'broken alternate ' + path + ' → ' + language);
@@ -64,13 +65,23 @@ for (const lang of dirs) {
       assert.ok(articlePage(html, lang, dict).html === html, 'rebuild changed ' + path);
       const buttons = [...html.matchAll(/<a class="btn[^"]*" href="([^"]+)">/g)].map(m => m[1]);
       assert.ok(buttons.length, path);
-      const next = buttons[0].startsWith('/qr/') ? '/qr/?lang=' + lang + '#demo' : '/personal/?lang=' + lang;
+      const prefix = lang === 'en' ? '' : '/' + lang;
+      const demo = prefix + '/qr/#demo', buy = prefix + '/qr/#buy';
+      const direct = ['online-photo-album-free','private-photo-sharing-for-couples'].includes(slug);
+      const challenge = slug === 'wedding-photo-scavenger-hunt';
+      const destination = buttons[0]===demo ? demo : prefix+'/personal/';
+      const next = direct ? '/editor.html?lang='+lang : challenge ? prefix+'/wedding-photo-challenge/' : destination;
+      if (direct || challenge) assert.ok(html.includes('class="guide-secondary" href="'+destination+'"'),path);
       assert.ok(html.includes('<aside class="guide-next"><a href="' + next + '">'),path);
       assert.ok(html.includes('/css/navigation.css?v='),path);
       for (const link of buttons) {
-        assert.ok(['/qr/?lang=' + lang + '#demo', '/qr/?lang=' + lang + '#buy', '/editor.html?lang=' + lang].includes(link), path + ' : ' + link);
+        assert.ok([demo, buy, '/editor.html?lang=' + lang].includes(link), path + ' : ' + link);
       }
-      if (slug === 'qr-code-for-photo-sharing') assert.deepEqual(buttons, ['/qr/?lang=' + lang + '#demo', '/qr/?lang=' + lang + '#buy']);
+      if (['collect-wedding-photos-from-guests','wedding-qr-code-table-signs'].includes(slug)) {
+        assert.equal(html.match(/<aside class="guide-tool">/g)?.length,1);
+        assert(html.includes('href="' + prefix + '/wedding-photo-challenge/"'));
+      }
+      if (slug === 'qr-code-for-photo-sharing') assert.deepEqual(buttons, [demo, buy]);
       if (slug === 'private-social-network-for-family') assert.equal(buttons[0], '/editor.html?lang=' + lang);
     }
   });

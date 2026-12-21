@@ -15,6 +15,7 @@ function source(raw) {
 function landing(raw) {
   const path = (raw || '/').split(/[?#]/, 1)[0];
   if (/^\/(?:[a-z]{2}(?:-[A-Z]{2})?\/)?guides\/(?:[a-z0-9-]+\/?)?(?:index\.html)?$/.test(path)) return path.slice(0, 300);
+  if (/^\/[a-z]{2}(?:-[A-Z]{2})?\/(?:qr\/|personal\/|pricing\/|privacy\/|terms\/|refunds\/|wedding-photo-challenge\/)?$/.test(path)) return path;
   if (/^\/(?:[a-z0-9-]+(?:\.html|\/)?)?$/.test(path)) return path;
   return '/';
 }

@@ -1,14 +1,14 @@
 // Общие UI-помощники: безопасный DOM, шапка, подписанные URL, карточки, модалки.
-import { authReturnUrl } from './auth-return.js?v=ink261221b';
+import { authReturnUrl } from './auth-return.js?v=ink261221c';
 import {
   sb, ready, currentUser, currentProfile, isAuthed, isGuest, signIn, signOut,
   takeAuthError, TG_CALLBACK,
-} from './sb.js?v=ink261221b';
-import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261221b';
+} from './sb.js?v=ink261221c';
+import { SUPABASE_URL, SUPABASE_KEY, TELEGRAM_BOT, BLOG_URL } from './config.js?v=ink261221c';
 import {
   t, initI18n, fmtNumber, fmtTimeAgo, composition, catLabel,
-  LANGS, currentLang, setLang,
-} from './i18n.js?v=ink261221b';
+  LANGS, currentLang, setLang, publicPath,
+} from './i18n.js?v=ink261221c';
 
 // Форматирование и склонения живут в i18n, но исторически импортируются отсюда.
 export { t, composition, catLabel, LANGS, currentLang, setLang };
@@ -389,7 +389,7 @@ export async function mountHeader(active, opts = {}) {
     ['pricing','/pricing.html','foot_pricing','tag'],
   ];
   const item = ([k, href, label, glyph], showIcon = false) => el('a', {
-    href, 'aria-current': location.pathname === href ? 'page' : null,
+    href:publicPath(href), 'aria-current': location.pathname === publicPath(href) ? 'page' : null,
     class:[group === k && 'is-current', k === 'community' && 'ink-feed'].filter(Boolean).join(' '),
   }, (showIcon || k === 'community') && icon(glyph,18), t(label));
   const wide = el('nav', {class:'ink-links', 'aria-label':t('path_menu')}, links.map(link=>item(link)));
@@ -423,7 +423,7 @@ export async function mountHeader(active, opts = {}) {
     if (!focused && !opts.quiet) {
       const bell = el('span', {class:'ink-bell'});
       actions.append(bell);
-      import('./notifications.js?v=ink261221b').then(({notifButton})=>{
+      import('./notifications.js?v=ink261221c').then(({notifButton})=>{
         if (bell.isConnected) bell.append(notifButton());
       }).catch(()=>bell.remove());
     }
@@ -444,7 +444,7 @@ export async function mountHeader(active, opts = {}) {
     // Let the invitation flow build its own protected auth return URL.
     actions.append(el('button', {class:'ink-login',type:'button',onclick:()=>showLogin(t('join_signin_reason'))}, t('sign_in')));
   }
-  const brand = el('a',{class:'ink-brand',href:'/', 'aria-label':'albums.ink'},
+  const brand = el('a',{class:'ink-brand',href:publicPath('/'), 'aria-label':'albums.ink'},
     el('img',{src:'/icon.svg',alt:'',width:33,height:33}), el('span',{},'albums.ink'));
   const row = el('div',{class:'ink-row'}, !focused && menu, brand, !focused && wide, actions);
   clear(host).append(el('header',{class:'ink-head'+(opts.compact || focused ? ' compact-header' : '')},row));
@@ -487,7 +487,7 @@ function mountFooter() {
         '/terms.html|foot_terms', '/privacy.html|foot_privacy', '/refunds.html|foot_refunds']
         .map(s => s.split('|'))
         .map(([href, key]) => el('a', {
-          href, style: 'color:var(--muted);text-decoration:underline;white-space:nowrap',
+          href:publicPath(href), style: 'color:var(--muted);text-decoration:underline;white-space:nowrap',
         }, t(key)))),
     el('div', {}, t('foot_support') + ': ',
       el('a', { href: 'mailto:support@albums.ink', style: 'color:var(--muted);text-decoration:underline' }, 'support@albums.ink')),

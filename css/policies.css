@@ -1,0 +1,35 @@
+* { box-sizing:border-box }
+body { margin:0; background:#fffdf8; color:#20251f; font:16px/1.65 Manrope, system-ui, sans-serif; -webkit-font-smoothing:antialiased }
+.wrap,.policy-footer { max-width:48rem; margin:auto; padding:clamp(18px,4.8vw,40px) clamp(17px,4.6vw,28px); overflow-wrap:anywhere }
+a { color:#943416; text-underline-offset:3px }
+a:hover { text-decoration-thickness:2px }
+a:focus-visible { outline:3px solid #086394; outline-offset:3px }
+.policy-nav,.policy-footer { display:flex; align-items:center; flex-wrap:wrap; gap:6px 20px; font-size:.9rem; font-weight:700 }
+.policy-nav { padding-bottom:18px; border-bottom:1px solid #dedfd6 }
+.policy-nav a,.policy-footer a,.doc-english { display:inline-flex; align-items:center; min-height:44px; line-height:1.4 }
+.policy-nav a[aria-current] { color:#fff; background:#17473c; padding:10px 16px; border-radius:22px; text-decoration:none }
+.policy-footer { border-top:1px solid #dedfd6; padding-block:20px 48px }
+h1,h2,h3 { line-height:1.24; text-wrap:balance }
+h1 { margin:clamp(20px,4.6vw,36px) 0 8px; font-size:clamp(1.8rem,5vw,2.65rem); letter-spacing:-.035em }
+h2 { font-size:1.3rem; margin:30px 0 14px; padding-top:22px; border-top:1px solid #dedfd6; color:#183f37 }
+h3 { font-size:1.05rem; margin:24px 0 10px }
+p,ul { margin:0 0 14px }
+ul { padding-left:22px }
+li+li { margin-top:8px }
+.doc-date,.doc-english { font-size:.9rem }
+.doc-date { color:#535c52; margin-bottom:24px }
+.doc-date:has(+.doc-english) { margin-bottom:0 }
+.doc-english { margin:0 0 18px; font-weight:700 }
+@media (max-width:550px) {
+  h1:lang(de) { font-size:clamp(22px,7.3vw,29px); hyphens:auto }
+  .wrap { hyphens:auto }
+  .policy-nav { gap:4px 16px; font-size:.86rem; padding-bottom:12px }
+  .policy-nav a[aria-current] { padding:8px 12px }
+}
+@media print {
+  #shell.ink-shell,.policy-nav,.doc-english,.policy-footer { display:none }
+  body { font-size:11pt; color:#000; background:#fff }
+  .wrap { max-width:none; padding:0 }
+  h1,h2,h3 { break-after:avoid-page }
+  li { break-inside:avoid-page }
+}

@@ -79,3 +79,11 @@ body:not(.directory) .wrap { max-width:810px; padding:32px clamp(20px,4.2vw,40px
   .site-shell .compact-header .logo { font-size:16px }
   .site-shell .compact-cta { padding-inline:10px; font-size:12px }
 }
+
+.guide-tool { display:grid; gap:2px; margin:26px 0; padding:12px 22px 20px; background:#e7f1e9; color:#234a42; border-radius:16px }
+.guide-tool a { display:inline-flex; align-items:center; font-weight:800; color:#144c40; text-decoration:underline; min-height:44px }
+.guide-tool span { font-size:15px; line-height:1.5 }
+
+.guide-next:has(.guide-secondary) { display:grid; justify-items:start; gap:9px; margin:22px 0 28px }
+.guide-next:has(.guide-secondary) a:first-child { background:#174c40; color:white; padding:12px 20px; border-radius:26px; text-align:center }
+.guide-next .guide-secondary { color:#214e45; font-size:15px; min-height:42px; text-decoration:underline }

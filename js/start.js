@@ -1,7 +1,8 @@
-import { formatUsd } from './money.js?v=ink261221b';
-import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261221b';
-import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261221b';
-import { signInPanel } from './first-album.js?v=ink261221b';
+import { formatUsd } from './money.js?v=ink261221c';
+import { sb, currentUser, currentProfile, isGuest } from './sb.js?v=ink261221c';
+import { $, el, icon, mountShell, t, currentLang } from './ui.js?v=ink261221c';
+import { publicPath } from './i18n.js?v=ink261221c';
+import { signInPanel } from './first-album.js?v=ink261221c';
 
 function row(album, draft) {
   const href = (draft ? '/editor.html?id=' : '/album.html?id=') + encodeURIComponent(album.id);
@@ -19,7 +20,7 @@ function choices(hasEvent) {
       el('h2', {}, t('personal_name')),
       el('p', {}, t('personal_reason')),
       el('strong', {}, t('start_new'), ' →')),
-    el('a', { class: 'start-option', href: hasEvent ? '/event.html' : '/qr/#demo' },
+    el('a', { class: 'start-option', href: hasEvent ? '/event.html' : publicPath('/qr/#demo') },
       el('div', { class: 'option-glyph' }, icon('qr', 24)),
       el('h2', {}, t('event_name')),
       el('p', {}, hasEvent ? t('ea_owned_d') : t('event_reason') + ' ' + t('price_hint', { price: formatUsd('39.99', currentLang()) })),

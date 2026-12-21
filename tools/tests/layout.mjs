@@ -67,6 +67,7 @@ await runSuite(async check => {
         ['/qr/', '#owned:visible'], ['/qr/#demo','.demo[open]'], ['/pricing.html','#pro-cta:enabled'],
         ['/event.html','#create-event'], ['/event.html#create','.event-create-form'],
         ['/start.html','.album-link'], ['/editor.html','#choose-files:enabled'], ['/join.html?t=test','.drop'],
+        [prefix + '/wedding-photo-challenge/','#print-cards'],[prefix + (prefix?'/terms/':'/terms'),'.policy-nav'],
         [prefix + '/guides/','.compact-header'], [prefix + '/guides/qr-code-for-photo-sharing/','.compact-header'],
       ]) {
         await go(path);
@@ -87,6 +88,8 @@ await runSuite(async check => {
     ['/qr/', '#cta-small:enabled'],['/qr/#demo','dialog.demo[open]'],['/qr/#buy','#cta-small:enabled'],
     ['/start.html','.create-google'],['/start.html','.album-link','owner'],['/editor.html','.create-google'],
     ['/editor.html','#choose-files:enabled','owner'],['/join.html?t=abc','.guest-choice'],['/join.html?t=xyz','.drop','guest'],
+    ['/wedding-photo-challenge/','#print-cards'],['/ru/terms/','.policy-nav'],['/privacy','.policy-nav'],
+    ['/pt-BR/guides/private-photo-sharing-for-couples/','.guide-secondary'],['/ru/guides/wedding-photo-scavenger-hunt/','.guide-secondary'],
     ['/pricing.html','#pro-cta:enabled'],['/guides/','.compact-header'],['/guides/qr-code-for-photo-sharing/','.compact-header'],
     ['/event-thanks.html','[data-state=manual]:visible'],['/event.html','.side-card','owner'],['/event.html#create','.event-create-form','owner'],
   ]) {

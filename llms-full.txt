@@ -35,8 +35,17 @@ Hosts pay once per event. The plans are Small (100 GB, $39.99), Medium
 the site are estimates to help choose storage. Guests do not pay.
 
 Event storage runs for six months from the first upload, so a host can
-buy in advance. The host can extend it for a further six months.
+buy in advance. Ask support@albums.ink for a quote to extend storage by another six months.
 [Compare event plans](https://albums.ink/qr/#buy).
+
+### What can I leave on the tables?
+
+The [free wedding photo challenge](https://albums.ink/wedding-photo-challenge/)
+makes four printable cards with three prompts each. Change the prompts,
+shuffle them or add a date in the browser. Print the sheet on A4 or US
+Letter, cut out the cards and place them beside the event QR sign. The
+cards work on their own. They do not contain a code or collect photos.
+[More ideas for guest photos](https://albums.ink/guides/wedding-photo-scavenger-hunt/).
 
 ## Personal albums and voice stories
 
@@ -45,12 +54,13 @@ up to 15 seconds over sample photos. The demo requests the microphone only
 when you start. You can listen back, download the audio or delete it. The
 recording stays in the tab unless you choose to save it.
 
-Sign in to [create an album](https://albums.ink/editor.html). Add photos,
+Sign in to [create an album](https://albums.ink/editor.html). Start by
+choosing photos or videos. The first draft is private. Add more photos,
 videos, captions and chapters. For a family history, record a relative's
 memories next to each photo. For a trip, narrate the whole slideshow and
 choose when each photo appears or let the player change them automatically.
 
-New albums start private. The owner can keep an album private, share it with
+The owner can keep an album private, share it with
 friends or publish it in the [community](https://albums.ink/social/).
 A shared draft lets an invited collaborator work on the album before it
 is published. Public albums, people and posts are available in the community.
@@ -71,6 +81,8 @@ Korean, Japanese, Brazilian Portuguese, Italian and Indonesian.
 - [Home](https://albums.ink/)
 - [Sign in or resume an album](https://albums.ink/start.html)
 - [Guides](https://albums.ink/guides/)
+- [Guest upload via QR](https://albums.ink/guides/collect-wedding-photos-from-guests/)
+- [Add voice to a photo](https://albums.ink/guides/add-voice-to-photos/)
 - [Terms](https://albums.ink/terms)
 - [Privacy](https://albums.ink/privacy)
 - [Refunds](https://albums.ink/refunds)

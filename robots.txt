@@ -1,19 +1,13 @@
-# albums.ink — robots policy.
-#
-# AI crawlers are welcome: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot,
-# Claude-User, Claude-SearchBot, PerplexityBot, Perplexity-User,
-# Google-Extended, Applebot, Applebot-Extended, Amazonbot, Meta-ExternalAgent,
-# Bytespider, cohere-ai, YouBot, DuckAssistBot and friends.
-# They are intentionally NOT given their own groups: a per-bot group would
-# replace the * rules below and expose service screens. No group = inherit *.
-#
-# See also: https://albums.ink/llms.txt
-
+# Public product pages, translations and guides are open to search engines
+# and AI search agents including OAI-SearchBot and Claude-SearchBot.
+# A name-specific group would replace these shared exclusions.
 User-agent: *
 Allow: /
 
-# App/service screens — no content for crawlers, some require auth.
+# Keep the application, invitations, checkout returns and account pages out
+# of discovery. Authorization and signed media access are enforced separately.
 Disallow: /editor.html
+Disallow: /start.html
 Disallow: /moderation.html
 Disallow: /stats.html
 Disallow: /pro-thanks.html
@@ -21,14 +15,23 @@ Disallow: /event-thanks.html
 Disallow: /join.html
 Disallow: /calendar.html
 Disallow: /friends.html
+Disallow: /posts.html
+Disallow: /event.html
+Disallow: /profile.html
+Disallow: /a/
+Disallow: /u/
 
-# Parameterized app URLs: albums/profiles render client-side for now
-# (crawlers would only see an empty shell), search is an infinite space.
-# The ?id= / ?u= rules will be lifted once server-side rendering of public
-# albums ships — see internal/SEO-PLAN.md, phase 4.
+# Keep the existing restrictions on individual album/profile URLs, even
+# when a public share preview is available. Exclude searches and tokens.
 Disallow: /*?id=
+Disallow: /*?*&id=
 Disallow: /*?u=
+Disallow: /*?*&u=
 Disallow: /*?q=
+Disallow: /*?*&q=
 Disallow: /*?t=
+Disallow: /*?*&t=
+Disallow: /*?*token=
+Disallow: /*?*code=
 
 Sitemap: https://albums.ink/sitemap.xml

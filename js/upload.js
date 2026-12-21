@@ -7,11 +7,11 @@
 //   HEIC  — конвертируется в браузере через WASM (libheif), статус «в обработке»;
 //   GIF   — заливается как есть (анимация сохраняется), превью — первый кадр;
 //   видео — пока как есть + постер; перекодирование в MP4 через WebCodecs — следующий шаг.
-import { sb, currentUser } from './sb.js?v=ink261221b';
-import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261221b';
-import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js?v=ink261221b';
-import { readCaptureDate } from './exif.js?v=ink261221b';
-import { t } from './i18n.js?v=ink261221b';
+import { sb, currentUser } from './sb.js?v=ink261221c';
+import { LIMITS, SUPABASE_URL, SUPABASE_KEY } from './config.js?v=ink261221c';
+import { canTranscode, needsTranscode, transcodeToMp4, posterFromVideo } from './transcode.js?v=ink261221c';
+import { readCaptureDate } from './exif.js?v=ink261221c';
+import { t } from './i18n.js?v=ink261221c';
 
 const MAX_EDGE = 2048;
 const MAX_EDGE_PRO = 3840;      // 4K по длинной стороне — возможность тарифа Pro
@@ -135,7 +135,7 @@ async function decode(file, onStage) {
   try {
     try { return await createImageBitmap(file, options); }
     catch { /* common in Chromium and Firefox */ }
-    const fallback = import('./vendor/heic-to.js?v=ink261221b')
+    const fallback = import('./vendor/heic-to.js?v=ink261221c')
       .then(({ heicTo }) => heicTo({ blob: file, type: 'bitmap', options }));
     const timeout = new Promise((_, reject) => {
       timer = setTimeout(() => reject(new Error('timeout')), 45000);

@@ -1,12 +1,10 @@
 /**
  * Прошивка SEO-блока в <head> всех страниц + генерация sitemap.xml.
  *
- * Одна карта PAGES — единственный источник правды: title, description,
- * canonical, robots и JSON-LD каждой страницы, и она же даёт список URL
- * для sitemap. Руками эти теги больше не правятся: скрипт вставляет блок
- * между маркерами <!-- seo --> … <!-- /seo --> и при повторном запуске
- * заменяет его целиком. Первый запуск вычищает старые title/description/
- * og/twitter/canonical, где бы они ни стояли.
+ * PAGES описывает служебные экраны, английские статьи и базовый список адресов.
+ * После этого запускайте build-guides-i18n.mjs. Он обновит языковые версии,
+ * а через guide-pages.mjs и public-pages.mjs запишет итоговые метаданные
+ * продуктов, цен и юридических страниц на всех языках, включая английский.
  *
  * Запуск: node tools/build-head.mjs  (build.mjs вызывает его сам).
  */
@@ -154,7 +152,7 @@ export const PRICING_FAQ = [
   ['Do event guests have to pay?',
    'No. Only the event organizer pays once. Guests join and upload for free.'],
   ['How do I get an invoice or a refund?',
-   'Details are in the Refund Policy. For invoices and refund requests, write to sales@albums.ink.'],
+   'Details are in the Refund Policy. For invoices and refund requests, write to support@albums.ink.'],
 ];
 
 /**
@@ -400,7 +398,7 @@ const PAGES = {
     path: '/guides/online-photo-album-free/',
     title: "Online Photo Album Free: Create and Share Albums | Albums.ink",
     desc: "Create an online photo album for free: unlimited albums, chapters, voice notes, privacy per photo and a share link with a cover preview.",
-    ld: [faq([["Where can I make an online photo album for free?","On Albums.ink you can create unlimited online photo albums for free, stored as long as you need, with chapters, voice notes and privacy settings."], ["Is there a limit on photos?","No limit on albums and posts on the free plan. Free photos are saved at up to 2048 px on the long side."], ["Can I share my album with people who don't have an account?","Public albums can be viewed by anyone with the link. For private or friends-only albums, viewers sign in with Google."], ["Can I download my online album?","Yes. You can download a whole album at any time."], ["Can I print a photo book from Albums.ink?","There is no printing service, but you can download the album and print anywhere."]]), article("Online Photo Album Free: Create, Organize and Share Albums", '/guides/online-photo-album-free/')],
+    ld: [faq([["Where can I make an online photo album for free?","On Albums.ink you can create unlimited online photo albums for free, stored as long as you need, with chapters, voice notes and privacy settings."], ["Is there a limit on photos?","No limit on albums and posts on the free plan. Free photos are saved at up to 2048 px on the long side."], ["Can I share my album with people who don't have an account?","Anyone can open a public album with its link. Friends need to sign in to see a friends-only album. Only the owner can open an album set to “Only me”."], ["Can I download my online album?","Yes. You can download a whole album at any time."], ["Can I print a photo book from Albums.ink?","There is no printing service, but you can download the album and print anywhere."]]), article("Online Photo Album Free: Create, Organize and Share Albums", '/guides/online-photo-album-free/')],
     sitemap: { changefreq: 'monthly', priority: '0.7' },
   },
   'guides/photo-blog/index.html': {
@@ -640,7 +638,7 @@ const PAGES = {
 
   /* -------- приложение: индексируемые поверхности без sitemap (пока SPA) -------- */
   'album.html': {
-    path: '/album.html',
+    path: '/album.html', robots: 'noindex,follow', // The edge replaces this only for a public album.
     selfCanonical: true,   // адрес различается параметром — canonical свой у каждого
     title: 'Album — Albums.ink',
     og: 'album',
@@ -649,7 +647,7 @@ const PAGES = {
     desc: 'A story album on Albums: photos, videos and voice notes organized into chapters, with captions and the author’s narration.',
   },
   'profile.html': {
-    path: '/profile.html',
+    path: '/profile.html', robots: 'noindex,follow',
     selfCanonical: true,   // адрес различается параметром — canonical свой у каждого
     title: 'Profile — Albums.ink',
     og: 'album',
@@ -845,7 +843,12 @@ async function writeSitemap() {
   for (const [file, p] of Object.entries(PAGES)) {
     if (!p.sitemap) continue;
     const loc = SITE + p.path;
-    const lastmod = pickLastmod(ROOT, file, prev, loc);
+    // The publisher has already rewritten the generated <head> here.
+    // Use the same article sources as the other languages for lastmod.
+    const slug = file.match(/^guides\/([a-z0-9-]+)\/index\.html$/)?.[1];
+    const source = slug ? join('i18n-guides',slug,'en.json') : file;
+    const lastmod = file==='guides/index.html' && prev.has(loc)
+      ? prev.get(loc) : pickLastmod(ROOT, source, prev, loc);
     rows.push(`  <url><loc>${loc}</loc><lastmod>${lastmod}</lastmod>`
       + `<changefreq>${p.sitemap.changefreq}</changefreq>`
       + `<priority>${p.sitemap.priority}</priority></url>`);

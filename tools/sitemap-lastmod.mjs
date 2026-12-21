@@ -1,8 +1,8 @@
 /**
  * lastmod для sitemap.xml.
  *
- * Правило: если исходник страницы не менялся относительно origin/main —
- * оставляем lastmod из sitemap на origin/main (не бампим «оптом» на дату
+ * Правило: если исходник страницы не менялся относительно HEAD —
+ * оставляем lastmod из sitemap текущей ветки (не бампим «оптом» на дату
  * сборки). Если менялся или URL новый — берём дату последнего git-коммита
  * по файлу, иначе сегодня.
  *
@@ -29,7 +29,7 @@ export function gitLastmod(root, relFile) {
 }
 
 /** Файл отличается от ref (рабочее дерево + индекс) или ещё не в git. */
-export function changedSince(root, relFile, ref = 'origin/main') {
+export function changedSince(root, relFile, ref = 'HEAD') {
   if (!relFile) return true;
   try {
     const diff = execFileSync('git', ['diff', '--name-only', ref, '--', relFile], {
@@ -53,9 +53,9 @@ export function parseLastmods(xml) {
   return map;
 }
 
-/** База: origin/main → HEAD → диск. */
+/** База — текущая ветка, затем origin/main или файл на диске. Форк может отставать. */
 export async function loadBaselineLastmods(root) {
-  for (const ref of ['origin/main:sitemap.xml', 'HEAD:sitemap.xml']) {
+  for (const ref of ['HEAD:sitemap.xml', 'origin/main:sitemap.xml']) {
     try {
       const xml = execFileSync('git', ['show', ref], {
         cwd: root, encoding: 'utf8', maxBuffer: 20 * 1024 * 1024,
@@ -73,7 +73,7 @@ export async function loadBaselineLastmods(root) {
 }
 
 /**
- * Неизменённый относительно origin/main → lastmod с main.
+ * Неизменённый относительно HEAD → lastmod из той же ветки.
  * Изменённый/новый → git-дата файла, иначе сегодня.
  */
 export function pickLastmod(root, relFile, prevMap, loc) {
