@@ -50,13 +50,13 @@ export function wireDemo() {
   const guestBtn = el('button', { type: 'button', onclick: () => switchView(false) }, t('guest_view'));
   const hostBtn = el('button', { type: 'button', onclick: () => switchView(true) }, t('host_view'));
   const reset = el('button', { type: 'button', class: 'demo-reset', onclick: () => { clear(); switchView(false); guestBtn.focus(); } }, t('demo_reset'));
-  const close = el('button', { type: 'button', class: 'demo-x', 'aria-label': t('req_close'), onclick: () => root.close() }, '×');
+  const close = el('button', { type: 'button', class: 'demo-x', 'aria-label': t('req_close'), onclick: dismiss }, '×');
   const hint = el('p', { class: 'demo-disclaimer' }, t('demo_notice'));
   root.append(
     el('div', { class: 'demo-head' }, el('h2', { id: 'demo-title' }, t('demo_album')), reset, close),
     el('div', { class: 'demo-views', role: 'group', 'aria-label': t('demo_album') }, guestBtn, hostBtn),
     status, controls, hint, items,
-    el('a', { class: 'action demo-own', href: '#buy', onclick: () => root.close() }, t('see_prices'), ' →')
+    el('a', { class: 'action demo-own', href: '#buy', onclick: dismiss }, t('see_prices'), ' →')
   );
 
   function clear() {
@@ -148,25 +148,36 @@ export function wireDemo() {
   root.addEventListener('click', e => {
     if (e.target !== root) return;
     const rect = root.getBoundingClientRect();
-    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) root.close();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) dismiss();
+  });
+  // The native close event is queued for a later frame. Release images
+  // before following the pricing link or allowing a rapid reopen.
+  function dismiss() {
+    clear();
+    if (root.open) root.close();
+    if (location.hash === '#demo') history.replaceState(null, '', location.pathname + location.search);
+  }
+  root.addEventListener('cancel', e => {
+    e.preventDefault();
+    dismiss();
   });
   root.addEventListener('close', () => {
-    if (root.open) return;
-    clear();
-    if (location.hash === '#demo') history.replaceState(null, '', location.pathname + location.search);
+    // Also handle native or programmatic dismissals outside these controls.
+    if (!root.open && (photos.size || busy || items.childElementCount)) dismiss();
   });
   function syncHash() {
     if (location.hash === '#demo') {
       if (!root.open) {
+        if (photos.size || busy || items.childElementCount) clear();
         switchView(false);
         root.showModal();
         guestBtn.focus({ preventScroll: true });
         root.scrollTop = 0;
       }
-    } else if (root.open) root.close();
+    } else if (root.open) dismiss();
   }
   addEventListener('hashchange', syncHash);
-  addEventListener('pagehide', () => { clear(); if (root.open) root.close(); });
+  addEventListener('pagehide', dismiss);
   addEventListener('pageshow', syncHash);
   syncHash();
 }

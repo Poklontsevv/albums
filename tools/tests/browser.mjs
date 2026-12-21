@@ -104,9 +104,30 @@ await runSuite(async check => {
     await p.locator('.demo-views button').first().click();
     assert.equal(await p.locator('.demo-cell').count(), 4);
     await p.click('.demo-own');
-    await p.waitForFunction(() => location.hash === '#buy' && window.released.length);
-    assert.ok((await p.evaluate(() => window.released)).includes(src));
+    await p.waitForFunction(preview => location.hash === '#buy' && window.released.includes(preview),src);
+    assert.equal((await p.evaluate(() => window.released)).filter(u=>u===src).length,1);
     assert.equal(await p.locator('.demo-upload').count(),0);
+    assert.equal(all.length,0);
+  });
+
+  await check('closing the demo releases the preview before the next frame', {}, async ({p,go,all})=>{
+    await go('/qr/#demo');
+    await p.waitForSelector('.demo[open]');
+    await p.locator('.demo input').setInputFiles(photo);
+    await p.waitForSelector('.demo-upload');
+    const result=await p.evaluate(()=>{
+      const src=document.querySelector('.demo-upload').src;
+      const released=[];
+      const original=URL.revokeObjectURL;
+      URL.revokeObjectURL=url=>{ released.push(url); original.call(URL,url); };
+      document.querySelector('.demo-x').click();
+      const empty=!document.querySelector('.demo-upload') && !document.querySelector('.demo[open]');
+      const revoked=released.includes(src);
+      location.hash='#demo';
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return {empty,revoked,reopened:!!document.querySelector('.demo[open]'),clean:!document.querySelector('.demo-upload')};
+    });
+    assert.deepEqual(result,{empty:true,revoked:true,reopened:true,clean:true});
     assert.equal(all.length,0);
   });
 
