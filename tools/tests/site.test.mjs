@@ -54,6 +54,12 @@ for (const lang of dirs) {
       for (const {1: language, 2: href} of html.matchAll(/hreflang="([^"]+)" href="([^"]+)"/g)) {
         assert(sitemap.has(href), 'broken alternate ' + path + ' → ' + language);
       }
+      for (const [,href] of html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/g)) {
+        const target = new URL(href,canonical);
+        if (target.origin === 'https://albums.ink' && target.pathname.includes('/guides/')) {
+          assert.ok(sitemap.has(target.origin+target.pathname),'broken guide link ' + path + ' → ' + href);
+        }
+      }
       const required = !slug || slug === 'qr-code-for-photo-sharing' ? dirs : [lang];
       for (const l of required) {
         assert.ok(html.includes('hreflang="' + l + '" href="https://albums.ink/' + pathFor(l) + (slug ? slug + '/' : '') + '"'), path + ' → ' + l);
